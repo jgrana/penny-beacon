@@ -5,7 +5,7 @@ import { useHomeAssistant } from './hooks/useHomeAssistant';
 import { useCalendarEvents, CalendarNotSupportedError } from './hooks/useCalendarEvents';
 import { useEnsureEventRange } from './hooks/useEnsureEventRange';
 import { PennyHome } from './penny/PennyHome';
-import { useParentHass } from './penny/useParentHass';
+import { useParentHass, usePennyOpen } from './penny/useParentHass';
 import { pennyEventRange } from './penny/range';
 import { PennyMenuButton } from './penny/PennyMenuButton';
 import { RecipesView } from './penny/RecipesView';
@@ -456,6 +456,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   const [kioskNavRevealed, setKioskNavRevealed] = useState(false);
   // Penny fork: inside Home Assistant the side menu is a drawer behind the whale button.
   const [pennyNavOpen, setPennyNavOpen] = useState(false);
+  const [pennyRecipe, setPennyRecipe] = useState<string | null>(null);
 
   const handleExitFocus = useCallback(() => {
     clearFocusMode();
@@ -919,6 +920,15 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   const sidebarPos = settings.sidebarPosition || 'left';
   const showNav = kioskNavVisible(settings.kioskMode, settings.kioskRevealGesture, kioskNavRevealed);
   const pennyDrawer = pennyHomeOn && showNav && sidebarPos === 'left';
+  // Penny fork: Home Assistant scripts can open a screen (and a recipe) on the wall.
+  usePennyOpen(pennyHass, ({ view, recipe }) => {
+    if (view === 'recipes') {
+      setPennyRecipe(recipe || null);
+      setActiveView('recipes');
+    } else if (view === 'dashboard' || view === 'meals' || view === 'calendar' || view === 'grocery') {
+      setActiveView(view as SidebarView);
+    }
+  });
   const offerKioskGesture = shouldOfferKioskGesture(settings.kioskMode, settings.kioskRevealGesture);
   const offerGuestGesture = guestPinConfigured(settings.guestPin) || guest.active;
   const nightMode = (
@@ -1161,7 +1171,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
             )}
           </>
         ) : activeView === 'recipes' ? (
-          <RecipesView hass={pennyHass} />
+          <RecipesView hass={pennyHass} openSlug={pennyRecipe} onOpened={() => setPennyRecipe(null)} />
         ) : activeView === 'chores' ? (
           settings.choresEnabled ? (
             <ChoresView guestActive={guest.active} />

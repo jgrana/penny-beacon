@@ -69,7 +69,7 @@ export function shortTime(t: string | null): string | null {
   return t.replace(/hours?/i, 'h').replace(/minutes?|mins?/i, 'min').trim();
 }
 
-export function RecipesView({ hass }: { hass: Hass | null }) {
+export function RecipesView({ hass, openSlug, onOpened }: { hass: Hass | null; openSlug?: string | null; onOpened?: () => void }) {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('name');
@@ -84,6 +84,15 @@ export function RecipesView({ hass }: { hass: Hass | null }) {
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<RecipeSummary | null>(null);
   const [showAllTags, setShowAllTags] = useState(false);
+
+  // Opened by Penny ("show me the cashew chicken"): go straight to that recipe.
+  useEffect(() => {
+    if (!openSlug) return;
+    setOpen({ id: '', slug: openSlug, name: '', description: '', hasImage: false, rating: null, totalTime: null, prepTime: null,
+      servings: null, yield: null, tags: [], categories: [], dateAdded: null, lastMade: null });
+    onOpened?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openSlug]);
 
   // Debounce typing.
   useEffect(() => {
@@ -332,7 +341,7 @@ export function RecipeSheet({ summary, hass, onClose, actions, planFor }: {
     <div className="rc-backdrop" onClick={onClose}>
       <div className="rc-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={x.name}>
         <div className="rc-hero">
-          {x.hasImage ? <img src={recipeImage(x.id, 'original')} alt="" /> : <div className="rc-hero-ph"><ChefHat size={80} /></div>}
+          {x.hasImage && x.id ? <img src={recipeImage(x.id, 'original')} alt="" /> : <div className="rc-hero-ph"><ChefHat size={80} /></div>}
           <button type="button" className="rc-close" onClick={onClose} aria-label="Close"><X size={32} /></button>
           <div className="rc-hero-text">
             <h2>{x.name}</h2>

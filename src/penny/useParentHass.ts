@@ -45,6 +45,7 @@ export interface Hass {
   callWS: <T = any>(msg: Record<string, unknown>) => Promise<T>;
   callApi: <T = any>(method: string, path: string, body?: unknown) => Promise<T>;
   connection: {
+    subscribeEvents: (cb: (event: { data: any }) => void, eventType: string) => Promise<() => void>;
     subscribeMessage: (
       cb: (msg: any) => void,
       msg: Record<string, unknown>,
@@ -91,4 +92,26 @@ export function browserModId(): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Penny fork: Home Assistant can steer this screen with the event `penny_open`
+ * ({view, recipe?, browser_id?}). With browser_id set, only that Browser Mod browser
+ * (the wall is haos_kiosk) reacts.
+ */
+export function usePennyOpen(hass: Hass | null, onOpen: (data: { view: string; recipe?: string }) => void) {
+  const conn = hass?.connection;
+  useEffect(() => {
+    if (!conn) return undefined;
+    let unsub: (() => void) | null = null;
+    let gone = false;
+    conn.subscribeEvents((ev) => {
+      const d = ev.data || {};
+      const target = d.browser_id;
+      if (target && target !== browserModId()) return;
+      if (typeof d.view === 'string') onOpen({ view: d.view, recipe: typeof d.recipe === 'string' ? d.recipe : undefined });
+    }, 'penny_open').then((u) => { if (gone) u(); else unsub = u; }).catch(() => { /* not allowed for this user */ });
+    return () => { gone = true; if (unsub) unsub(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conn]);
 }
