@@ -1120,6 +1120,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
               onOpenWeather={() => setActiveView('weather')}
               onOpenCalendar={() => setActiveView('calendar')}
               onOpenGrocery={() => setActiveView('grocery')}
+              onOpenMeals={() => setActiveView('meals')}
               onEventClick={guest.canSee('editEvents') ? handleEventClick : undefined}
             />
           </>

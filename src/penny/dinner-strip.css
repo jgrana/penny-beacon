@@ -1,0 +1,31 @@
+/* Penny fork: the next seven dinners on the home screen. */
+.ph-dinners { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.ph-dinners .hd { display: flex; align-items: center; gap: 10px; font-size: 20px; height: 26px; flex: none; }
+.ph-dinners .hd svg { color: #fcd34d; }
+.ph-dinners .hd b { font-weight: 600; }
+.ph-dinners .hd span { font-size: 16px; color: #8b9bb8; }
+.penny-home .ph-dinners .hd button { margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 17px; color: #93c5fd; padding: 8px 4px 8px 16px; }
+.ph-dinners .hd button svg { color: inherit; }
+.ph-dinners .days { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.penny-home .ph-dinners .dn {
+  position: relative; overflow: hidden; border-radius: 18px; min-width: 0; display: grid; place-items: center;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.08);
+}
+.penny-home .ph-dinners .dn.none { background: none; border: 2px dashed rgba(148,163,184,.3); }
+.penny-home .ph-dinners .dn.tonight { border: 2px solid #3b82f6; }
+.ph-dinners .dn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ph-dinners .dn.photo::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(8,12,24,.45) 0%, rgba(8,12,24,.25) 30%, rgba(8,12,24,.92) 72%);
+}
+.ph-dinners .dn .day { position: absolute; left: 10px; top: 8px; z-index: 1; font-size: 16px; font-weight: 700; color: #dbe4f7; }
+.ph-dinners .dn.photo .day { text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.ph-dinners .dn.tonight .day { color: #fff; background: #3b82f6; border-radius: 10px; padding: 1px 8px; left: 6px; top: 6px; text-shadow: none; }
+.ph-dinners .dn .ic { color: #64748b; }
+.ph-dinners .dn:not(.none) .ic { margin-bottom: 14px; }
+.ph-dinners .dn .nm {
+  position: absolute; left: 10px; right: 8px; bottom: 8px; z-index: 1; font-size: 16px; line-height: 1.15; font-weight: 600;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* Dialogs are portaled out of the home screen but keep the Meals screen's styles. */
+.rc-view.ds-dialogs { display: contents; }

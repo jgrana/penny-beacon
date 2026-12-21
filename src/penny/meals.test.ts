@@ -23,3 +23,17 @@ describe('meal suggestions', () => {
     expect(suggestMeals(all, new Set(), 'breakfast', today).map((x) => x.id).sort()).toEqual(['p', 'q']);
   });
 });
+
+import { dinnerDays } from './DinnerStrip';
+describe('dinnerDays', () => {
+  const e = (id: number, date: string, mealType: string, title: string) => ({ id, date, mealType, title, text: '', recipe: null });
+  it('starts tonight, puts the dinner before its sides and ignores other meals', () => {
+    const d = dinnerDays([
+      e(1, '2026-12-21', 'side', 'Salad'), e(2, '2026-12-21', 'dinner', 'Tacos'), e(3, '2026-12-22', 'lunch', 'Soup'),
+    ], new Date(2026, 11, 21, 18));
+    expect(d).toHaveLength(7);
+    expect([d[0].label, d[0].main?.title, d[0].more]).toEqual(['Tonight', 'Tacos', 1]);
+    expect([d[1].label, d[1].main]).toEqual(['Tue', null]);
+    expect(d[6].key).toBe('2026-12-27');
+  });
+});
