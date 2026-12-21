@@ -78,3 +78,7 @@
   display: flex;
   align-items: center;
 }
+/* Beacon's floating voice controls sit just past the sidebar; with the drawer they hug the edge. */
+.beacon--penny-drawer .voice-assist.voice-assist--sidebar-left {
+  left: 40px;
+}
