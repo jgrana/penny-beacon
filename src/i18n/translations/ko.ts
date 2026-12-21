@@ -502,6 +502,7 @@ export const ko: Record<TranslationKey, string> = {
   'settings.display.screenSaverModeClock': '시계',
   'settings.display.screenSaverModePhotos': '사진 슬라이드쇼',
   'settings.display.screenSaverModePhotosClock': '시계가 있는 사진 슬라이드쇼',
+  'settings.display.screenSaverModePolaroids': '시계가 있는 떠다니는 폴라로이드', // Penny fork
   'settings.display.alwaysOnLabel': '항상 켜짐 디스플레이',
   'settings.display.alwaysOnSublabel': '화면이 절전 모드로 전환되지 않도록 합니다',
   'settings.display.showSecondsLabel': '시계에 초 표시',

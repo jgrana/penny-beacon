@@ -1,0 +1,127 @@
+/* Penny fork: "Floating polaroids" screen saver. See PolaroidScreenSaver.tsx. */
+
+.penny-polaroids {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  background:
+    radial-gradient(120% 70% at 50% 45%, #16213a 0%, #0b1120 60%, #060a14 100%);
+}
+
+/* A soft light behind the clock so it reads over passing photos. */
+.penny-polaroids-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(40% 22% at 50% 48%, rgba(59, 130, 246, 0.10), transparent 70%);
+}
+
+.penny-polaroid {
+  --polaroid-w: clamp(200px, 30vmin, 380px);
+  position: absolute;
+  top: 100%;
+  width: var(--polaroid-w);
+  margin-left: calc(var(--polaroid-w) / -2);
+  padding: calc(var(--polaroid-w) * 0.055) calc(var(--polaroid-w) * 0.055) 0;
+  background: #fbf9f3;
+  border-radius: 3px;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.25),
+    0 22px 48px rgba(0, 0, 0, 0.5);
+  will-change: transform, opacity;
+  opacity: 0;
+  backface-visibility: hidden;
+}
+
+/* Far cards sit a little darker, for depth (no filter: cheaper to draw). */
+.penny-polaroid--far::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(6, 10, 20, 0.22);
+}
+
+.penny-polaroid-photo {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #1d2433;
+}
+
+.penny-polaroid-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.penny-polaroid-caption {
+  height: calc(var(--polaroid-w) * 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 7%;
+  overflow: hidden;
+}
+
+/* Written in pen on the strip: when, then where. */
+.penny-polaroid-note {
+  width: 100%;
+  text-align: center;
+  font-family: 'Caveat Variable', 'Caveat', cursive;
+  color: #1f2b4d;
+  line-height: 1.02;
+  white-space: nowrap;
+}
+
+.penny-polaroid-date {
+  font-size: calc(var(--polaroid-w) * 0.11);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.penny-polaroid-place {
+  font-size: calc(var(--polaroid-w) * 0.095);
+  font-weight: 500;
+  color: #2c3a63;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.penny-polaroids-clock {
+  position: absolute;
+  z-index: 500;
+  transform: translate(-50%, -50%);
+  padding: clamp(18px, 2.6vmin, 34px) clamp(32px, 5vmin, 64px);
+  border-radius: clamp(24px, 3.4vmin, 44px);
+  background: rgba(8, 13, 26, 0.66);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  white-space: nowrap;
+  transition: left 6s cubic-bezier(0.4, 0, 0.2, 1), top 6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.penny-polaroids-time {
+  font-family: 'Fraunces Variable', 'Fraunces', serif;
+  font-size: clamp(88px, 17vmin, 210px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #f4f6fb;
+  font-variant-numeric: tabular-nums;
+}
+
+.penny-polaroids-date {
+  margin-top: clamp(8px, 1.4vmin, 18px);
+  font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  font-size: clamp(20px, 3.6vmin, 44px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #a9b8d4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .penny-polaroids-clock { transition: none; }
+}

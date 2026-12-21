@@ -118,7 +118,7 @@ export interface BeaconSettings {
   // Display
   screenSaverEnabled: boolean;
   /** What the screensaver shows after idle. Clock matches previous versions. */
-  screenSaverMode: 'clock' | 'photos' | 'photos_clock';
+  screenSaverMode: 'clock' | 'photos' | 'photos_clock' | 'polaroids'; // Penny fork: polaroids
   dimTimeout: number;       // minutes
   screenSaverTimeout: number; // minutes
   alwaysOnDisplay: boolean;

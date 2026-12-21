@@ -502,6 +502,7 @@ export const nl: Record<TranslationKey, string> = {
   'settings.display.screenSaverModeClock': 'Klok',
   'settings.display.screenSaverModePhotos': 'Fotodiavoorstelling',
   'settings.display.screenSaverModePhotosClock': 'Fotodiavoorstelling met klok',
+  'settings.display.screenSaverModePolaroids': 'Zwevende polaroids met klok', // Penny fork
   'settings.display.alwaysOnLabel': 'Altijd aan-scherm',
   'settings.display.alwaysOnSublabel': 'Voorkomt dat het scherm in slaapstand gaat',
   'settings.display.showSecondsLabel': 'Seconden tonen op de klok',

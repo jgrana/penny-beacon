@@ -154,12 +154,21 @@ async function fetchCachedGooglePhotos(): Promise<Photo[]> {
     const base = isAddOn() ? getIngressBasePath() : '';
     const res = await fetch(`${base}/beacon-api/google-photos/photos`);
     if (!res.ok) return [];
-    const data = await res.json() as { photos?: Array<{ url?: string; caption?: string }> };
+    const data = await res.json() as {
+      photos?: Array<{ url?: string; caption?: string; date?: string; place?: string }>;
+    };
     const photos = Array.isArray(data?.photos) ? data.photos : [];
     return photos.flatMap((photo): Photo[] => {
       if (!photo.url) return [];
       const url = photo.url.startsWith('http') ? photo.url : `${base}${photo.url}`;
-      return [{ url, caption: photo.caption, source: 'google_photos' }];
+      // Penny fork: date and place feed the polaroid screen saver.
+      return [{
+        url,
+        caption: photo.caption,
+        source: 'google_photos',
+        ...(typeof photo.date === 'string' ? { date: photo.date } : {}),
+        ...(typeof photo.place === 'string' ? { place: photo.place } : {}),
+      }];
     });
   } catch {
     return [];

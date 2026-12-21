@@ -502,6 +502,7 @@ export const it: Record<TranslationKey, string> = {
   'settings.display.screenSaverModeClock': 'Orologio',
   'settings.display.screenSaverModePhotos': 'Presentazione foto',
   'settings.display.screenSaverModePhotosClock': 'Presentazione foto con orologio',
+  'settings.display.screenSaverModePolaroids': 'Polaroid fluttuanti con orologio', // Penny fork
   'settings.display.alwaysOnLabel': 'Display sempre acceso',
   'settings.display.alwaysOnSublabel': 'Evita che lo schermo vada in sospensione',
   'settings.display.showSecondsLabel': "Mostra secondi nell'orologio",

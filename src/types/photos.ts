@@ -4,6 +4,8 @@ export interface Photo {
   url: string;
   caption?: string;
   date?: string;
+  /** Penny fork: where it was taken, e.g. "Asbury Park, NJ". */
+  place?: string;
   source: PhotoSource;
 }
 

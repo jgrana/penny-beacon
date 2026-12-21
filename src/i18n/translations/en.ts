@@ -543,6 +543,7 @@ export const en = {
   'settings.display.screenSaverModeClock': 'Clock',
   'settings.display.screenSaverModePhotos': 'Photo slideshow',
   'settings.display.screenSaverModePhotosClock': 'Photo slideshow with clock',
+  'settings.display.screenSaverModePolaroids': 'Floating polaroids with clock', // Penny fork
   'settings.display.alwaysOnLabel': 'Always-On Display',
   'settings.display.alwaysOnSublabel': 'Prevent screen from sleeping',
   'settings.display.showSecondsLabel': 'Show Seconds on Clock',

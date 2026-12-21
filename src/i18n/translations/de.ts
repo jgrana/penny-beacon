@@ -502,6 +502,7 @@ export const de: Record<TranslationKey, string> = {
   'settings.display.screenSaverModeClock': 'Uhr',
   'settings.display.screenSaverModePhotos': 'Foto-Diashow',
   'settings.display.screenSaverModePhotosClock': 'Foto-Diashow mit Uhr',
+  'settings.display.screenSaverModePolaroids': 'Schwebende Polaroids mit Uhr', // Penny fork
   'settings.display.alwaysOnLabel': 'Dauerhaft eingeschaltet',
   'settings.display.alwaysOnSublabel': 'Verhindert, dass der Bildschirm in den Ruhezustand geht',
   'settings.display.showSecondsLabel': 'Sekunden in der Uhr anzeigen',

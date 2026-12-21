@@ -76,13 +76,14 @@ Generated from `src/hooks/useSettings.ts`, the English UI strings, and the Home 
 | --- | --- | --- | --- | --- |
 | `dashboardLayout` | Layout | `'default' / 'classic' / 'compact'` | default | Pick a preset layout |
 | `advancedDashboard` | Advanced Dashboard | `boolean` | false | Enable customizable dashboard widgets and layouts |
+| `pennyHome` | Penny home | `boolean` | true | Penny fork: show the Penny wall page as the Dashboard inside Home Assistant. |
 
 ### Display
 
 | Setting | Label | Type | Default | Description |
 | --- | --- | --- | --- | --- |
 | `screenSaverEnabled` | Screen Saver | `boolean` | true | After idle, dims the screen and then shows a clock or your photos |
-| `screenSaverMode` | Screen Saver Mode | `'clock' / 'photos' / 'photos_clock'` | clock | Photo modes use the Photos source, slideshow interval, and transition. If no photos load, the clock is shown. Uses add-on option `screen_saver_mode` when Home Assistant provides it. |
+| `screenSaverMode` | Screen Saver Mode | `'clock' / 'photos' / 'photos_clock' / 'polaroids'` | clock | Photo modes use the Photos source, slideshow interval, and transition. If no photos load, the clock is shown. Uses add-on option `screen_saver_mode` when Home Assistant provides it. |
 | `dimTimeout` | Dim After | `number` | 5 minutes | Minutes of inactivity before dimming |
 | `screenSaverTimeout` | Screen Saver After | `number` | 5 minutes | Minutes before screen saver activates. Uses add-on option `screen_saver_timeout` when Home Assistant provides it. |
 | `alwaysOnDisplay` | Always-On Display | `boolean` | false | Prevent screen from sleeping |

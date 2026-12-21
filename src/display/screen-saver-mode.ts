@@ -1,7 +1,8 @@
 /** What the idle screen saver shows. Clock is the historical behavior. */
-export type ScreenSaverMode = 'clock' | 'photos' | 'photos_clock';
+// Penny fork: 'polaroids' (photos drifting by as polaroids, with the time and date).
+export type ScreenSaverMode = 'clock' | 'photos' | 'photos_clock' | 'polaroids';
 
-const SCREEN_SAVER_MODES: readonly ScreenSaverMode[] = ['clock', 'photos', 'photos_clock'];
+const SCREEN_SAVER_MODES: readonly ScreenSaverMode[] = ['clock', 'photos', 'photos_clock', 'polaroids'];
 
 /** Unknown or missing values stay on the clock so existing installs do not change. */
 export function normalizeScreenSaverMode(value: unknown): ScreenSaverMode {
@@ -9,5 +10,5 @@ export function normalizeScreenSaverMode(value: unknown): ScreenSaverMode {
 }
 
 export function screenSaverModeShowsPhotos(mode: ScreenSaverMode): boolean {
-  return mode === 'photos' || mode === 'photos_clock';
+  return mode === 'photos' || mode === 'photos_clock' || mode === 'polaroids';
 }

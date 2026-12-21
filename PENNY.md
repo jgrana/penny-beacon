@@ -19,6 +19,8 @@ as the Dashboard screen and the Penny look.
 | Meal plan screen on Mealie's meal plan (the one Penny uses by voice): a week of days with breakfast, lunch and dinner, photo cards, a picker with suggested meals (not planned this week, not made in 2 weeks, best rated first), search, all recipes and quick notes (Leftovers, Eating out); tap a meal for the recipe with Swap and Remove; Shop for this week adds the week's ingredients to Grocery without duplicates. Server: `/api/penny/meal-plan` GET/POST/DELETE, which clears Beacon's Mealie cache. Upstream MealsView is still used outside Home Assistant | `src/penny/PennyMealsView.tsx`, `src/penny/meals.css`, `lib/penny-recipes.cjs`, `server.cjs`, `src/App.tsx` |
 | Home Assistant can steer the wall: event `penny_open` (`view`, `recipe`, `browser_id`) switches screens and opens a recipe sheet; penny-ai's `script.penny_show_recipe` uses it, so "show me the cashew chicken" opens the same recipe sheet as the Recipes screen | `src/penny/useParentHass.ts` (`usePennyOpen`), `src/App.tsx`, `src/penny/RecipesView.tsx` |
 | "Penny" theme (dark navy) | `src/styles/themes/penny.ts` |
+| Screen saver mode **Floating polaroids** (`polaroids`): the Photos sources (Google Photos shared albums, the photo folder, HA media) drift up the wall as polaroids at a few depths, each with its date and town handwritten on the strip, under a large clock and date. Photos are shrunk to 560 px thumbnails in the browser so the Pi never holds several 2560 px pictures. Falls back to the plain clock with no photos | `src/penny/PolaroidScreenSaver.tsx`, `src/penny/polaroids.css`, `src/components/ScreenSaver.tsx`, `src/display/screen-saver-mode.ts`, `SettingsView.tsx`, `useSettings.ts`, `lib/runtime-config.cjs`, `screenSaverModePolaroids` in `src/i18n/translations/*`, `penny_beacon/config.yaml` |
+| Date and place of each Google Photos picture: the album cache keeps the capture time (EXIF, else the time Google lists with its UTC offset) and the town nearest the photo's GPS, named offline from GeoNames towns of 1,000+ people (CC BY 4.0) so no position leaves the Pi. Served as `date`/`place` on `/beacon-api/google-photos/photos`. Rebuild the town list with `node scripts/penny-build-places.mjs cities1000.txt` | `lib/penny-exif.cjs`, `lib/penny-places.cjs`, `lib/penny-places.tsv.gz`, `lib/google-photos-cache.cjs` (`photoMeta`), `lib/google-photos-album.cjs` (`parseItem`), `src/api/photos.ts`, `src/types/photos.ts` |
 | Inside Home Assistant the side menu is a drawer: the Penny whale button (top left) opens it; a pick, a tap outside or 30 s idle closes it. The whale replaces the Beacon logo | `src/penny/PennyMenuButton.tsx`, `src/penny/penny-menu.css`, `src/App.tsx`, `src/components/Sidebar.tsx` |
 | Our app manifest, image `ghcr.io/jgrana/penny-beacon`, aarch64 only | `penny_beacon/config.yaml` |
 | Image build: `.github/workflows/penny-build.yml` (root build context, `.dockerignore`). Upstream's workflows are deleted here | `.github/` |
@@ -50,6 +52,8 @@ Conflicts to expect:
 - `.github/workflows/*` that upstream changed: keep them deleted (`git rm`).
 - `src/App.tsx`, `src/components/Sidebar.tsx`, `src/hooks/useSettings.ts`, `src/hooks/useTheme.ts`, `SettingsView.tsx`,
   `scripts/settings-reference.mjs`: re-apply the small "Penny fork" blocks.
+- `src/components/ScreenSaver.tsx`, `src/display/screen-saver-mode.ts`, `lib/google-photos-*.cjs`, `src/api/photos.ts`,
+  `lib/runtime-config.cjs`: the polaroid screen saver's "Penny fork" lines.
 
 Then `npx tsc --noEmit && npx vitest run src/penny && npm run build`, bump
 `penny_beacon/config.yaml` to `<new upstream version>-penny.1`, push.
@@ -85,3 +89,13 @@ pull in / skip / needs John's call.
 ## penny.13 (2026-12-21)
 
 - Room sheets are only as tall as their content (max: the old full height, then they scroll).
+
+## penny.14 (2026-12-21)
+
+- New screen saver mode **Floating polaroids** (Settings > Display > Screen Saver Mode, or app option
+  `screen_saver_mode: polaroids`). Photos float up the wall as polaroids with the date and town written in
+  pen (Caveat font, bundled), the time and date in the middle in a dark panel that moves a little every
+  minute. Near polaroids move faster than far ones. At most 7 on screen, a new one every 7 s.
+- Google Photos albums now carry each photo's date and town. Towns need GPS in the photos: Google removes
+  it from link-shared photos when "Hide photo location data" is on in Google Photos sharing settings.
+  Without GPS the polaroid shows only the date.

@@ -10,6 +10,7 @@ import type { BeaconSettings } from '../hooks/useSettings';
 import { usePhotos } from '../hooks/usePhotos';
 import { useTranslation } from '../i18n';
 import type { PhotoTransition } from '../types/photos';
+import { PolaroidScreenSaver } from '../penny/PolaroidScreenSaver'; // Penny fork
 
 const POSITION_INTERVAL = 30_000; // move clock every 30s
 const PHOTO_SOURCES = ['ha_media', 'local', 'google_photos'] as const;
@@ -89,6 +90,8 @@ export function ScreenSaver({
   const screenSaverAfterMs = screenSaverTimeoutMin * 60 * 1000;
   const photosRequested = screenSaverModeShowsPhotos(requestedMode);
   const showPhotos = phase === 'screensaver' && photosRequested && !photoFallback;
+  // Penny fork: polaroids draw their own clock.
+  const showPolaroids = showPhotos && requestedMode === 'polaroids';
   const showClock = phase === 'screensaver' && (!showPhotos || requestedMode === 'photos_clock');
 
   const wake = useCallback(() => {
@@ -206,7 +209,10 @@ export function ScreenSaver({
       data-screensaver-mode={visibleMode}
       onClick={onOverlayClick}
     >
-      {showPhotos && (
+      {showPolaroids && (
+        <PolaroidScreenSaver photoDirectory={photoDirectory} onUnavailable={onPhotosUnavailable} />
+      )}
+      {showPhotos && !showPolaroids && (
         <ScreenSaverSlideshow
           photoDirectory={photoDirectory}
           intervalSeconds={photoInterval}

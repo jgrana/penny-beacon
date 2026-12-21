@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { normalizeScreenSaverMode, type ScreenSaverMode } from '../display/screen-saver-mode';
 import type { PhotoTransition } from '../types/photos';
 import { ScreenSaver } from './ScreenSaver';
+import { polaroidNote } from '../penny/PolaroidScreenSaver';
 
 const getPhotos = vi.hoisted(() => vi.fn());
 
@@ -79,6 +80,7 @@ describe('screen saver mode', () => {
     expect(normalizeScreenSaverMode('slideshow')).toBe('clock');
     expect(normalizeScreenSaverMode('photos')).toBe('photos');
     expect(normalizeScreenSaverMode('photos_clock')).toBe('photos_clock');
+    expect(normalizeScreenSaverMode('polaroids')).toBe('polaroids');
   });
 
   it('shows the moving clock and does not load photos in clock mode', async () => {
@@ -135,6 +137,88 @@ describe('screen saver mode', () => {
     expect(screen.getByRole('img', { name: 'One' })).toBeInTheDocument();
   });
 
+  // Penny fork: floating polaroids.
+  describe('polaroids', () => {
+    beforeEach(() => {
+      // jsdom never loads images; let the preload settle at once.
+      vi.stubGlobal('Image', class {
+        onload: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        decoding = '';
+        set src(_value: string) {
+          setTimeout(() => this.onload?.(), 0);
+        }
+      });
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('floats the Photos sources by as polaroids under the time and date', async () => {
+      render(<Host mode="polaroids" />);
+
+      await idleFor(60_000);
+      await idleFor(10);
+
+      expect(screen.getByTestId('screensaver-overlay')).toHaveAttribute('data-screensaver-mode', 'polaroids');
+      expect(screen.getByTestId('screensaver-polaroids')).toBeInTheDocument();
+      const cards = screen.getAllByTestId('screensaver-polaroid');
+      expect(cards).toHaveLength(2);
+      expect(cards.map((c) => c.querySelector('img')?.getAttribute('src')).sort())
+        .toEqual(['/photos/one.jpg', '/photos/two.jpg']);
+      expect(screen.getByTestId('screensaver-clock')).toHaveTextContent('2:46');
+      expect(screen.getByTestId('screensaver-clock')).toHaveTextContent('Saturday, December 12');
+      expect(screen.queryByTestId('screensaver-photo')).not.toBeInTheDocument();
+      expect(getPhotos).toHaveBeenCalledWith(['ha_media', 'local', 'google_photos'], '/media/family');
+    });
+
+    it('keeps no more than seven polaroids on screen', async () => {
+      getPhotos.mockResolvedValue(
+        Array.from({ length: 20 }, (_, i) => ({ url: `/photos/${i}.jpg`, source: 'google_photos' as const })),
+      );
+      render(<Host mode="polaroids" />);
+
+      await idleFor(60_000);
+      for (let i = 0; i < 12; i += 1) await idleFor(7_000);
+
+      expect(screen.getAllByTestId('screensaver-polaroid').length).toBeLessThanOrEqual(7);
+    });
+
+    it('falls back to the plain clock when there are no photos', async () => {
+      getPhotos.mockResolvedValue([]);
+      render(<Host mode="polaroids" />);
+
+      await idleFor(60_000);
+
+      expect(screen.getByTestId('screensaver-overlay')).toHaveAttribute('data-screensaver-mode', 'clock');
+      expect(screen.getByTestId('screensaver-clock')).toBeInTheDocument();
+      expect(screen.queryByTestId('screensaver-polaroids')).not.toBeInTheDocument();
+    });
+
+    it('writes when and where each photo was taken on its strip', async () => {
+      getPhotos.mockResolvedValue([
+        { url: '/photos/beach.jpg', date: '2025-06-14T18:02:11', place: 'Asbury Park, NJ', source: 'google_photos' as const },
+      ]);
+      render(<Host mode="polaroids" />);
+
+      await idleFor(60_000);
+      await idleFor(10);
+
+      const card = screen.getByTestId('screensaver-polaroid');
+      expect(card).toHaveTextContent('June 14, 2025');
+      expect(card).toHaveTextContent('Asbury Park, NJ');
+    });
+
+    it('reads the date as the camera wrote it and leaves out what is unknown', () => {
+      expect(polaroidNote({ url: 'a', date: '2016-09-03T23:48:23', source: 'google_photos' }))
+        .toEqual({ date: 'September 3, 2016', place: '' });
+      expect(polaroidNote({ url: 'a', place: 'Lisbon, Portugal', source: 'google_photos' }))
+        .toEqual({ date: '', place: 'Lisbon, Portugal' });
+      expect(polaroidNote({ url: 'a', caption: 'IMG_2041.JPG', source: 'local' })).toEqual({ date: '', place: '' });
+    });
+  });
+
   it('falls back to the clock when no photos load', async () => {
     getPhotos.mockResolvedValue([]);
     render(<Host mode="photos" />);
@@ -181,6 +265,7 @@ describe('screen saver mode', () => {
     ['clock', 'clock', 1, 'screensaver-overlay'],
     ['photos', 'photos', 1, 'screensaver-overlay'],
     ['photos with clock', 'photos_clock', 1, 'screensaver-overlay'],
+    ['polaroids', 'polaroids', 1, 'screensaver-overlay'],
     ['dim', 'clock', 10, 'screensaver-dim'],
   ] as const)('consumes the mouse click used to wake %s', async (_label, mode, timeout, overlayId) => {
     const onParentClick = vi.fn();
@@ -208,6 +293,7 @@ describe('screen saver mode', () => {
     ['clock', 'clock', 1, 'screensaver-overlay'],
     ['photos', 'photos', 1, 'screensaver-overlay'],
     ['photos with clock', 'photos_clock', 1, 'screensaver-overlay'],
+    ['polaroids', 'polaroids', 1, 'screensaver-overlay'],
     ['dim', 'clock', 10, 'screensaver-dim'],
   ] as const)('cancels the touch that wakes %s to prevent a synthesized click', async (_label, mode, timeout, overlayId) => {
     render(<Host mode={mode} screenSaverTimeoutMin={timeout} />);

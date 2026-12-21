@@ -502,6 +502,7 @@ export const ja: Record<TranslationKey, string> = {
   'settings.display.screenSaverModeClock': '時計',
   'settings.display.screenSaverModePhotos': '写真スライドショー',
   'settings.display.screenSaverModePhotosClock': '時計付き写真スライドショー',
+  'settings.display.screenSaverModePolaroids': '時計付きの漂うポラロイド', // Penny fork
   'settings.display.alwaysOnLabel': '常時オンディスプレイ',
   'settings.display.alwaysOnSublabel': '画面がスリープしないようにします',
   'settings.display.showSecondsLabel': '時計に秒を表示',

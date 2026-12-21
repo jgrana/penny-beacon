@@ -2139,6 +2139,8 @@ export function SettingsView({
                 <option value="clock">{t('settings.display.screenSaverModeClock')}</option>
                 <option value="photos">{t('settings.display.screenSaverModePhotos')}</option>
                 <option value="photos_clock">{t('settings.display.screenSaverModePhotosClock')}</option>
+                {/* Penny fork: floating polaroids */}
+                <option value="polaroids">{t('settings.display.screenSaverModePolaroids')}</option>
               </select>
             </div>
             <div className="settings-row">
