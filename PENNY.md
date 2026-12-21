@@ -60,3 +60,13 @@ backup of the app) and save `beacon-dashboard-layout`, `beacon-settings`,
 
 A weekly scheduled task reviews upstream's new commits and sorts them into
 pull in / skip / needs John's call.
+
+## penny.11 (2026-12-21)
+
+- Beacon's own now-playing bar is hidden on the Penny home (it has its own Now Playing card); in drawer
+  mode it spans the full width elsewhere. Before, it squeezed into the empty 52px column and pushed the
+  page up by 240px whenever anything played.
+- White noise a speaker plays on its own ("Hey Google, play white noise", app "Relaxing Sounds") counts as
+  on for the Nursery tile and the header alert (`white_noise_player`, `playsWhiteNoise()` in `config.ts`).
+  Tapping it then stops that speaker rather than starting Penny's track on top.
+

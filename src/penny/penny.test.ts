@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pennyEventRange } from './range';
 import { hexA } from './PennyHome';
-import { PENNY_DEFAULTS } from './config';
+import { PENNY_DEFAULTS, playsWhiteNoise } from './config';
 
 describe('Penny home', () => {
   it('loads today and the next six days', () => {
@@ -17,5 +17,13 @@ describe('Penny home', () => {
 
   it('shows at least as many days as the range loads', () => {
     expect(PENNY_DEFAULTS.calendar.days).toBeLessThanOrEqual(7);
+  });
+});
+
+describe('playsWhiteNoise', () => {
+  it('spots Google white noise and ignores music', () => {
+    expect(playsWhiteNoise({ state: 'playing', attributes: { media_title: 'White noise', app_name: 'Relaxing Sounds' } })).toBe(true);
+    expect(playsWhiteNoise({ state: 'paused', attributes: { media_title: 'White noise' } })).toBe(false);
+    expect(playsWhiteNoise({ state: 'playing', attributes: { media_title: 'Hey Jude', media_artist: 'The Beatles' } })).toBe(false);
   });
 });

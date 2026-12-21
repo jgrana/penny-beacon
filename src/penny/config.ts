@@ -44,6 +44,8 @@ export interface PennyConfig {
   va: string;
   intercom: string;
   white_noise?: string;
+  /** Speaker the white noise plays on. Its own white noise ("Hey Google, play white noise") counts as on too. */
+  white_noise_player?: string;
   people: { name: string; person: string }[];
   cameras: PennyCamera[];
   rooms: PennyRoom[];
@@ -68,6 +70,7 @@ export const PENNY_DEFAULTS: PennyConfig = {
   va: 'sensor.kitchen',
   intercom: 'sensor.307_third_st_front_door_call_status',
   white_noise: 'input_boolean.nursery_white_noise',
+  white_noise_player: 'media_player.nursery_speaker',
   people: [
     { name: 'John', person: 'person.jonathan_grana' },
     { name: 'Steph', person: 'person.stephanie_grana' },
@@ -124,3 +127,11 @@ export const PENNY_DEFAULTS: PennyConfig = {
   door_refresh_min: 5,
   go2rtc_port: 1984,
 };
+
+/** A speaker playing white noise that Penny did not start (Google's "Relaxing Sounds", Spotify and so on). */
+export function playsWhiteNoise(p?: { state: string; attributes: Record<string, any> }): boolean {
+  if (!p || p.state !== 'playing') return false;
+  const a = p.attributes || {};
+  const text = [a.media_title, a.media_artist, a.media_album_name, a.app_name].filter(Boolean).join(' ');
+  return /white noise|brown noise|pink noise|relaxing sounds|rain sounds|ocean sounds|sleep sounds/i.test(text);
+}

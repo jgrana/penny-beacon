@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import type { CalendarEvent } from '../types';
 import type { FamilyMember } from '../types/family';
-import { PENNY_DEFAULTS, type PennyConfig, type PennyRoom } from './config';
+import { PENNY_DEFAULTS, type PennyConfig, type PennyRoom, playsWhiteNoise } from './config';
 import { RoomSheet } from './RoomSheet';
 import { browserModId, type Hass, type HassEntity } from './useParentHass';
 import './penny-home.css';
@@ -134,7 +134,10 @@ export function PennyHome({
     <div className="penny-home">
       <div className="ph-wall">
         <Header hass={hass} cfg={cfg} st={st} member={member} onDoor={() => popup({ type: 'custom:penny-door' })}
-          onNoiseOff={() => cfg.white_noise && toggle(cfg.white_noise, 'turn_off')} />
+          onNoiseOff={() => {
+            if (cfg.white_noise && hass.states[cfg.white_noise]?.state === 'on') toggle(cfg.white_noise, 'turn_off');
+            else if (cfg.white_noise_player) toggle(cfg.white_noise_player, 'media_stop');
+          }} />
         <Weather hass={hass} cfg={cfg} st={st} onOpen={onOpenWeather} />
         <Cameras hass={hass} cfg={cfg} st={st} onOpen={(c) => (c.door
           ? popup({ type: 'custom:penny-door', title: c.name })
@@ -190,7 +193,9 @@ function Header({ cfg, st, member, onDoor, onNoiseOff }: {
     });
   }
   const noise = st(cfg.white_noise);
-  if (noise?.state === 'on') alerts.push({ cls: 'indigo', icon: <AudioWaveform size={26} />, title: 'White noise', sub: 'on in the nursery', act: onNoiseOff });
+  if (noise?.state === 'on' || playsWhiteNoise(st(cfg.white_noise_player))) {
+    alerts.push({ cls: 'indigo', icon: <AudioWaveform size={26} />, title: 'White noise', sub: 'on in the nursery', act: onNoiseOff });
+  }
   const offline = cfg.rooms.flatMap((r) => [r.light, r.cover, r.fan].filter(Boolean) as string[])
     .map((id) => st(id)).filter((s): s is HassEntity => s?.state === 'unavailable')
     .map((s) => s.attributes.friendly_name || s.entity_id);
@@ -494,7 +499,7 @@ function WeekCalendar({ cfg, members, events, onOpen, onEventClick }: {
 
 /* -------------------------------------------------------------------- rooms */
 function Rooms({ cfg, st, toggle, onOpen, onCamera, onDoor }: {
-  cfg: Cfg; st: St; toggle: (id: string) => void; onOpen: (room: Cfg['rooms'][number]) => void;
+  cfg: Cfg; st: St; toggle: (id: string, service?: string) => void; onOpen: (room: Cfg['rooms'][number]) => void;
   onCamera: (stream: string, name: string) => void; onDoor: () => void;
 }) {
   // Optimistic flips while Home Assistant catches up.
@@ -517,7 +522,10 @@ function Rooms({ cfg, st, toggle, onOpen, onCamera, onDoor }: {
         const lightOn = isOn(light, (s) => s.state === 'on');
         const coverOpen = isOn(cover, (s) => s.state !== 'closed' && s.state !== 'unavailable');
         const fanOn = isOn(fan, (s) => s.state === 'on');
-        const noiseOn = isOn(noise, (s) => s.state === 'on');
+        // White noise the speaker plays on its own ("Hey Google, play white noise") counts as on;
+        // tapping then stops the speaker instead of starting Penny's track over it.
+        const otherNoise = !!noise && noise.state !== 'on' && r.noise === cfg.white_noise && playsWhiteNoise(st(cfg.white_noise_player));
+        const noiseOn = isOn(noise, (s) => s.state === 'on') || otherNoise;
         const bits: ReactNode[] = [];
         if (temp && !isNaN(+temp.state)) bits.push(<b key="t">{Math.round(+temp.state)}°</b>);
         if (hum && !isNaN(+hum.state)) bits.push(`${Math.round(+hum.state)}% humidity`);
@@ -555,7 +563,15 @@ function Rooms({ cfg, st, toggle, onOpen, onCamera, onDoor }: {
               {btn('light', light, lightOn ? <Lightbulb size={28} /> : <LightbulbOff size={28} />, lightOn)}
               {btn('cover', cover, <Blinds size={28} />, coverOpen)}
               {btn('fan', fan, <Fan size={28} />, fanOn)}
-              {btn('noise', noise, <AudioWaveform size={28} />, noiseOn)}
+              {otherNoise && cfg.white_noise_player
+                ? (
+                  <button key="noise" type="button" className="rb noise on"
+                    onClick={(e) => { e.stopPropagation(); toggle(cfg.white_noise_player as string, 'media_stop'); }}
+                    aria-label={`${r.name} white noise off`}>
+                    <AudioWaveform size={28} />
+                  </button>
+                )
+                : btn('noise', noise, <AudioWaveform size={28} />, noiseOn)}
               {r.camera && (
                 <button type="button" className="rb cam" onClick={(e) => { e.stopPropagation(); onCamera(r.camera as string, r.name); }} aria-label={`${r.name} camera`}>
                   <Video size={28} />
