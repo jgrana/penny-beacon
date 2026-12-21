@@ -103,3 +103,5 @@ pull in / skip / needs John's call.
 ## penny.15 (2026-12-21)
 
 - Room sheets sit in the middle of the screen instead of at the bottom.
+- `penny_open` with view `refresh_calendar` re-reads the calendar at once (penny-ai `script.penny_calendar_add` fires it after adding an event). The listener now always calls the latest handler.
+

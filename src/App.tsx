@@ -928,6 +928,9 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
       setActiveView('recipes');
     } else if (view === 'dashboard' || view === 'meals' || view === 'calendar' || view === 'grocery' || view === 'pantry') {
       setActiveView(view as SidebarView);
+    } else if (view === 'refresh_calendar') {
+      // Penny just added an event: show it now instead of at the next 5-minute refresh.
+      void refetchActiveRanges();
     }
   });
   const offerKioskGesture = shouldOfferKioskGesture(settings.kioskMode, settings.kioskRevealGesture);
