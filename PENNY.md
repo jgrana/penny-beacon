@@ -99,3 +99,7 @@ pull in / skip / needs John's call.
 - Google Photos albums now carry each photo's date and town. Towns need GPS in the photos: Google removes
   it from link-shared photos when "Hide photo location data" is on in Google Photos sharing settings.
   Without GPS the polaroid shows only the date.
+
+## penny.15 (2026-12-21)
+
+- Room sheets sit in the middle of the screen instead of at the bottom.
