@@ -28,7 +28,7 @@
   border-radius: 3px;
   box-shadow:
     0 2px 4px rgba(0, 0, 0, 0.25),
-    0 22px 48px rgba(0, 0, 0, 0.5);
+    0 18px 36px rgba(0, 0, 0, 0.45);
   will-change: transform, opacity;
   opacity: 0;
   backface-visibility: hidden;
@@ -40,7 +40,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: rgba(6, 10, 20, 0.22);
+  background: rgba(6, 10, 20, 0.3);
 }
 
 .penny-polaroid-photo {
@@ -90,9 +90,19 @@
   text-overflow: ellipsis;
 }
 
+/* Full-size layer the clock rides on: moving it with a transform costs no layout. */
+.penny-polaroids-clock-track {
+  position: absolute;
+  inset: 0;
+  z-index: 500;
+  transition: transform 6s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
 .penny-polaroids-clock {
   position: absolute;
-  z-index: 500;
+  left: 50%;
+  top: 50%;
   transform: translate(-50%, -50%);
   padding: clamp(18px, 2.6vmin, 34px) clamp(32px, 5vmin, 64px);
   border-radius: clamp(24px, 3.4vmin, 44px);
@@ -100,7 +110,6 @@
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
   text-align: center;
   white-space: nowrap;
-  transition: left 6s cubic-bezier(0.4, 0, 0.2, 1), top 6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .penny-polaroids-time {
@@ -123,5 +132,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .penny-polaroids-clock { transition: none; }
+  .penny-polaroids-clock-track { transition: none; }
 }

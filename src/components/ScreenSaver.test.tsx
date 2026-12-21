@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { normalizeScreenSaverMode, type ScreenSaverMode } from '../display/screen-saver-mode';
 import type { PhotoTransition } from '../types/photos';
 import { ScreenSaver } from './ScreenSaver';
-import { polaroidNote } from '../penny/PolaroidScreenSaver';
+import { MAX_CARDS, polaroidKeyframes, polaroidNote } from '../penny/PolaroidScreenSaver';
 
 const getPhotos = vi.hoisted(() => vi.fn());
 
@@ -173,16 +173,42 @@ describe('screen saver mode', () => {
       expect(getPhotos).toHaveBeenCalledWith(['ha_media', 'local', 'google_photos'], '/media/family');
     });
 
-    it('keeps no more than seven polaroids on screen', async () => {
+    it('fills the wall with polaroids but never more than the cap', async () => {
       getPhotos.mockResolvedValue(
-        Array.from({ length: 20 }, (_, i) => ({ url: `/photos/${i}.jpg`, source: 'google_photos' as const })),
+        Array.from({ length: 30 }, (_, i) => ({ url: `/photos/${i}.jpg`, source: 'google_photos' as const })),
       );
       render(<Host mode="polaroids" />);
 
       await idleFor(60_000);
-      for (let i = 0; i < 12; i += 1) await idleFor(7_000);
+      await idleFor(10);
+      const opening = screen.getAllByTestId('screensaver-polaroid').length;
+      for (let i = 0; i < 20; i += 1) await idleFor(4_000);
 
-      expect(screen.getAllByTestId('screensaver-polaroid').length).toBeLessThanOrEqual(7);
+      expect(opening).toBeGreaterThanOrEqual(9);
+      expect(screen.getAllByTestId('screensaver-polaroid').length).toBeLessThanOrEqual(MAX_CARDS);
+    });
+
+    it('sends each card straight up at a steady speed while it sways and leans', () => {
+      const card = {
+        id: 1, photo: { url: 'a', source: 'google_photos' as const }, src: 'a', x: 50, depth: 0.9,
+        rotateFrom: -4, rotateTo: 6, sway: 80, swayCycles: 1.2, swayPhase: 0.3, lean: 6,
+        durationMs: 60_000, progress: 0, note: { date: '', place: '' }, slant: 0,
+      };
+      const frames = polaroidKeyframes(card, 2000);
+      const ys = frames.map((f) => Number(/translate3d\([^,]+, (-?[\d.]+)px/.exec(String(f.transform))![1]));
+      const xs = frames.map((f) => Number(/translate3d\((-?[\d.]+)px/.exec(String(f.transform))![1]));
+      expect(frames[0].opacity).toBe(0);
+      expect(frames[frames.length - 1].opacity).toBe(0);
+      expect(frames[Math.floor(frames.length / 2)].opacity).toBe(1);
+      expect(ys[0]).toBeCloseTo(0);
+      expect(ys[ys.length - 1]).toBeCloseTo(-2000);
+      // Equal steps up: a steady speed, no lurching between keyframes.
+      const steps = ys.slice(1).map((y, i) => ys[i] - y);
+      steps.forEach((step) => expect(step).toBeCloseTo(steps[0], 0));
+      // It enters and leaves on its column and sways in between.
+      expect(Math.abs(xs[0])).toBeLessThan(1);
+      expect(Math.abs(xs[xs.length - 1])).toBeLessThan(1);
+      expect(Math.max(...xs.map(Math.abs))).toBeGreaterThan(40);
     });
 
     it('falls back to the plain clock when there are no photos', async () => {

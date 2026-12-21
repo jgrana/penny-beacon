@@ -141,4 +141,50 @@ describe('google photo cache dates and places', () => {
     expect(noExif).toMatchObject({ date: '2016-09-03T19:48:23' });
     expect(noExif).not.toHaveProperty('place');
   });
+
+  it('fills in towns from the shared album photo info in the background', async () => {
+    const items = [
+      '["AF1QipShermanCT", ["https://lh3.googleusercontent.com/pw/AF1QipShermanCT", 1200, 800], 1797171694243, "d", -18000000, 1]',
+      '["AF1QipNowhere00", ["https://lh3.googleusercontent.com/pw/AF1QipNowhere00", 1200, 800], 1797171694243, "d", -18000000, 1]',
+    ].join(', ');
+    const html = `<html><head><title>Family - Google Photos</title></head><body>
+      <script>var x = {"snAcKc": 1, request: ["AlbumKey1234", null, null, "AuthKey5678"]};</script>
+      <script>AF_initDataCallback({key: 'ds:1', data:[null, [${items}]], sideChannel: {}});</script></body></html>`;
+    const info = (id: string, withPlace: boolean) => {
+      const item = [id, '', 'IMG.HEIC', 1797171694243, -18000000, 1, 4284, 5712, null,
+        withPlace ? [[416176000, -735137000], true, null, 2] : null, null, 'x', [],
+        withPlace ? [null, null, [[null, [['Sherman, CT', null, 1]]]]] : null];
+      return `)]}'\n\n837\n${JSON.stringify([['wrb.fr', 'fDcn4b', JSON.stringify([item]), null, null, null, '1']])}`;
+    };
+    const asked: string[] = [];
+    const fetchImpl = async (url: string, options: { body?: string } = {}) => {
+      if (url.includes('rpcids=fDcn4b')) {
+        const id = decodeURIComponent(options.body || '').includes('AF1QipShermanCT') ? 'AF1QipShermanCT' : 'AF1QipNowhere00';
+        asked.push(id);
+        return { status: 200, headers: { 'content-type': 'application/json' }, body: info(id, id === 'AF1QipShermanCT') };
+      }
+      if (url.includes('rpcids=snAcKc')) return { status: 500, headers: {}, body: '' };
+      if (url.includes('googleusercontent')) {
+        return { status: 200, headers: { 'content-type': 'image/jpeg' }, body: Buffer.from(`jpeg-${'x'.repeat(60)}`) };
+      }
+      return { status: 200, headers: { 'content-type': 'text/html' }, body: html };
+    };
+    const dataDir = await mkdtemp(join(tmpdir(), 'penny-photo-places-'));
+    const cache = createGooglePhotoCache({ dataDir, fetchImpl });
+    await cache.setUrls(['https://photos.app.goo.gl/abc123XYZ']);
+    await cache.refresh();
+    await cache.placesIdle();
+
+    const photos = await cache.listPhotos();
+    const sherman = photos.find((p: { url: string }) => p.url.includes('AF1QipShermanCT'));
+    const nowhere = photos.find((p: { url: string }) => p.url.includes('AF1QipNowhere00'));
+    expect(sherman).toMatchObject({ place: 'Sherman, CT', date: '2026-12-13T09:21:34' });
+    expect(nowhere).not.toHaveProperty('place');
+    expect(asked.sort()).toEqual(['AF1QipNowhere00', 'AF1QipShermanCT']);
+
+    // Photos already checked are not asked about again on the next refresh.
+    await cache.refresh();
+    await cache.placesIdle();
+    expect(asked).toHaveLength(2);
+  });
 });

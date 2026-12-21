@@ -20,7 +20,7 @@ as the Dashboard screen and the Penny look.
 | Home Assistant can steer the wall: event `penny_open` (`view`, `recipe`, `browser_id`) switches screens and opens a recipe sheet; penny-ai's `script.penny_show_recipe` uses it, so "show me the cashew chicken" opens the same recipe sheet as the Recipes screen | `src/penny/useParentHass.ts` (`usePennyOpen`), `src/App.tsx`, `src/penny/RecipesView.tsx` |
 | "Penny" theme (dark navy) | `src/styles/themes/penny.ts` |
 | Screen saver mode **Floating polaroids** (`polaroids`): the Photos sources (Google Photos shared albums, the photo folder, HA media) drift up the wall as polaroids at a few depths, each with its date and town handwritten on the strip, under a large clock and date. Photos are shrunk to 560 px thumbnails in the browser so the Pi never holds several 2560 px pictures. Falls back to the plain clock with no photos | `src/penny/PolaroidScreenSaver.tsx`, `src/penny/polaroids.css`, `src/components/ScreenSaver.tsx`, `src/display/screen-saver-mode.ts`, `SettingsView.tsx`, `useSettings.ts`, `lib/runtime-config.cjs`, `screenSaverModePolaroids` in `src/i18n/translations/*`, `penny_beacon/config.yaml` |
-| Date and place of each Google Photos picture: the album cache keeps the capture time (EXIF, else the time Google lists with its UTC offset) and the town nearest the photo's GPS, named offline from GeoNames towns of 1,000+ people (CC BY 4.0) so no position leaves the Pi. Served as `date`/`place` on `/beacon-api/google-photos/photos`. Rebuild the town list with `node scripts/penny-build-places.mjs cities1000.txt` | `lib/penny-exif.cjs`, `lib/penny-places.cjs`, `lib/penny-places.tsv.gz`, `lib/google-photos-cache.cjs` (`photoMeta`), `lib/google-photos-album.cjs` (`parseItem`), `src/api/photos.ts`, `src/types/photos.ts` |
+| Date and place of each Google Photos picture: the album cache keeps the capture time (EXIF, else the time Google lists with its UTC offset) and the town nearest the photo's GPS, named offline from GeoNames towns of 1,000+ people (CC BY 4.0) so no position leaves the Pi. When Google has stripped the GPS from the files, the position comes from the shared album's own photo info (fetched in the background after each refresh). Served as `date`/`place` on `/beacon-api/google-photos/photos`. Rebuild the town list with `node scripts/penny-build-places.mjs cities1000.txt` | `lib/penny-exif.cjs`, `lib/penny-places.cjs`, `lib/penny-places.tsv.gz`, `lib/google-photos-cache.cjs` (`photoMeta`), `lib/google-photos-album.cjs` (`parseItem`), `src/api/photos.ts`, `src/types/photos.ts` |
 | Inside Home Assistant the side menu is a drawer: the Penny whale button (top left) opens it; a pick, a tap outside or 30 s idle closes it. The whale replaces the Beacon logo | `src/penny/PennyMenuButton.tsx`, `src/penny/penny-menu.css`, `src/App.tsx`, `src/components/Sidebar.tsx` |
 | Our app manifest, image `ghcr.io/jgrana/penny-beacon`, aarch64 only | `penny_beacon/config.yaml` |
 | Image build: `.github/workflows/penny-build.yml` (root build context, `.dockerignore`). Upstream's workflows are deleted here | `.github/` |
@@ -105,3 +105,17 @@ pull in / skip / needs John's call.
 - Room sheets sit in the middle of the screen instead of at the bottom.
 - `penny_open` with view `refresh_calendar` re-reads the calendar at once (penny-ai `script.penny_calendar_add` fires it after adding an event). The listener now always calls the latest handler.
 
+## penny.17 (2026-12-21)
+
+- Polaroid towns: Google strips GPS from the downloaded photos, so after each album refresh the server asks the
+  shared album's own photo info (unofficial `fDcn4b` call, the one behind the Info panel; works when the album
+  shares location) where each photo was taken, turns the position into "Town, ST" with the offline town list,
+  and saves towns in batches of 50 in the background (two at a time, about 7 minutes for 2,000 photos the first
+  time, then only new photos; a photo with no location is asked again after 30 days; stops after 5 failures in
+  a row). `lib/google-photos-album.cjs` (`buildPhotoInfoRequest`, `parsePhotoInfo`), `lib/google-photos-cache.cjs`.
+- More polaroids and more motion: up to 13 on screen, a new one every 3.8 s, 9 already on their way when the
+  saver opens, six columns used evenly, smaller and darker far cards. Each card sways side to side and leans into
+  the swing on a 32-keyframe path at a steady climb.
+- Smoother: photos decode off the main thread (`createImageBitmap` with resize, falling back to `Image`), the
+  clock ticks in its own component instead of re-rendering every card each second, and it moves with a transform
+  instead of `left`/`top`.
