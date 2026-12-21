@@ -44,21 +44,33 @@ export function roomEntities(hass: Hass, cfg: PennyConfig, room: PennyRoom): str
       ids.add(eid);
     }
   }
-  for (const eid of [room.light, room.cover, room.fan, room.noise, room.lock, room.temp, room.humidity, room.climate]) {
+  for (const eid of [room.light, room.cover, room.fan, room.noise, room.lock, room.temp, room.humidity, room.climate, ...(room.extra || [])]) {
     if (eid && hass.states[eid]) ids.add(eid);
   }
   return [...ids].filter((eid) => !hidden.has(eid) && DOMAINS.includes(eid.split('.')[0]));
 }
 
-/** "Master Bedroom John's light" -> "John's light". */
+const KIND: Record<string, string> = {
+  light: 'Light', cover: 'Shade', fan: 'Fan', camera: 'Camera', media_player: 'Speaker', switch: 'Switch', input_boolean: 'Switch',
+};
+
+/** "Master Bedroom John's light" -> "John's light"; "Living Room 1" -> "Shade 1"; "Living Room" -> "Main lights". */
+let SHEET_NAMES: Record<string, string> = {};
 function shortName(s: HassEntity, room: PennyRoom, area?: string): string {
-  let n = String(s.attributes.friendly_name || s.entity_id.split('.')[1].replace(/_/g, ' '));
+  if (SHEET_NAMES[s.entity_id]) return SHEET_NAMES[s.entity_id];
+  const domain = s.entity_id.split('.')[0];
+  const full = String(s.attributes.friendly_name || s.entity_id.split('.')[1].replace(/_/g, ' '));
+  if ([room.name, area].filter(Boolean).some((x) => (x as string).toLowerCase() === full.toLowerCase())) {
+    return domain === 'light' ? 'Main lights' : domain === 'cover' ? 'All shades' : full;
+  }
+  let n = full;
   for (const prefix of [area, room.name, 'Master Bedroom'].filter(Boolean) as string[]) {
     if (n.toLowerCase().startsWith(prefix.toLowerCase() + ' ') && n.length > prefix.length + 1) {
       n = n.slice(prefix.length + 1);
       break;
     }
   }
+  if (/^\d+$/.test(n)) n = `${KIND[domain] || 'Device'} ${n}`;
   return n.charAt(0).toUpperCase() + n.slice(1);
 }
 
@@ -106,6 +118,7 @@ function wallScreen() {
 
 export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props) {
   const [opened] = useState(() => Date.now());
+  SHEET_NAMES = cfg.sheet_names;
   const areaName = room.area ? hass.areas?.[room.area]?.name : undefined;
   const ids = useMemo(() => roomEntities(hass, cfg, room), [hass, cfg, room]);
   const st = (id: string) => hass.states[id];
@@ -144,7 +157,7 @@ export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props)
   const players = useMemo(() => {
     const groups = new Map<string, HassEntity[]>();
     for (const p of of('media_player')) {
-      const key = p.entity_id.replace(/(_music|_\d)$/, '');
+      const key = shortName(p, room, areaName).toLowerCase();
       groups.set(key, [...(groups.get(key) || []), p]);
     }
     return [...groups.values()].map((g) => g.find((p) => p.state === 'playing') || g.find((p) => p.state === 'paused')
@@ -152,7 +165,10 @@ export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ids, hass.states]);
 
-  const anyLightOn = lights.some((l) => l.state === 'on');
+  // Count real bulbs; a Hue room group can say "on" while every bulb in it is off or offline.
+  const bulbs = lights.filter((l) => !isGroup(l));
+  const anyLightOn = (bulbs.length ? bulbs : lights).some((l) => l.state === 'on');
+  const bulbsOn = bulbs.filter((l) => l.state === 'on').length;
   const lightIds = (lightGroup ? [lightGroup] : lightList).map((l) => l.entity_id);
 
   const section = (title: string, icon: ReactNode, body: ReactNode, action?: ReactNode) => (
@@ -320,7 +336,7 @@ export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props)
                 <span key={s.entity_id}>{s.attributes.device_class === 'temperature' ? <Thermometer size={20} /> : null}
                   {Math.round(+s.state)}{s.attributes.device_class === 'temperature' ? '°' : '% humidity'}</span>
               ))}
-              {lights.length > 0 && <span>{lights.filter((l) => !isGroup(l) && l.state === 'on').length || (anyLightOn ? 'Some' : 'No')} lights on</span>}
+              {lights.length > 0 && <span>{bulbs.length ? (bulbsOn ? `${bulbsOn} of ${bulbs.length} lights on` : 'Lights off') : anyLightOn ? 'Lights on' : 'Lights off'}</span>}
             </div>
           </div>
           <div className="rs-head-btns">
@@ -338,7 +354,7 @@ export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props)
           {climates.length > 0 && section('Climate', <Thermometer size={24} />, climates.map(climateCard))}
           {lightList.length > 0 && section('Lights', <Lightbulb size={24} />, <div className="rs-grid">{lightList.map(lightRow)}</div>)}
           {covers.length > 0 && section('Shades', <Blinds size={24} />,
-            <div className="rs-grid">{coverList.map(coverRow)}</div>,
+            <div className="rs-grid one">{coverList.map(coverRow)}</div>,
             coverGroup && covers.length > 1 ? (
               <div className="rs-hd-btns">
                 <button type="button" onClick={() => call('cover', 'open_cover', coverGroup.entity_id)}><ChevronUp size={22} />Open all</button>

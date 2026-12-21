@@ -23,6 +23,8 @@ export interface PennyRoom {
   temp?: string;
   humidity?: string;
   climate?: string;
+  /** More entities for the room sheet that have no area (or another one). */
+  extra?: string[];
   /** go2rtc stream for a camera button on the tile. */
   camera?: string;
   door?: boolean;
@@ -48,6 +50,8 @@ export interface PennyConfig {
   tasks: PennyTaskList[];
   /** Home Assistant camera entity -> go2rtc stream name, for live view and wall snapshots. */
   camera_streams: Record<string, string>;
+  /** Friendlier names in room sheets. */
+  sheet_names: Record<string, string>;
   /** Never shown in a room sheet: helpers, the wall itself, duplicate players. */
   sheet_hidden: string[];
   calendar: { days: number; start: number; end: number };
@@ -84,7 +88,10 @@ export const PENNY_DEFAULTS: PennyConfig = {
     { name: 'Nursery', area: 'nursery', light: 'light.nursery', noise: 'input_boolean.nursery_white_noise', camera: 'nursery' },
     { name: 'Office', area: 'office', light: 'light.office_fan_light', fan: 'fan.office_fan' },
     { name: 'Bedroom', area: 'master_bedroom', light: 'light.master_bedroom_master_bedroom', cover: 'cover.bedroom_shades' },
-    { name: 'Front Door', area: 'entryway', lock: 'lock.307_third_st_front_door_main_door_station_lock', door: true },
+    {
+      name: 'Front Door', area: 'entryway', lock: 'lock.307_third_st_front_door_main_door_station_lock', door: true,
+      extra: ['camera.307_third_st_front_door_main_door_station'],
+    },
   ],
   tasks: [
     { title: 'John', entity: 'todo.john_tasks', member: 'John' },
@@ -100,7 +107,13 @@ export const PENNY_DEFAULTS: PennyConfig = {
     'camera.roof_roof_camera': 'roof',
     'camera.roof_roof_camera_2': 'roof_2',
   },
+  sheet_names: {
+    'lock.307_third_st_front_door_main_door_station_lock': 'Front door lock',
+    'camera.307_third_st_front_door_main_door_station': 'Front door',
+    'camera.entryway_elevator': 'Elevator',
+  },
   sheet_hidden: [
+    'switch.penny_timer_ringing', 'switch.office_fan_away_mode', 'switch.office_fan_adaptive_learning',
     'light.haos_kiosk_screen', 'media_player.haos_kiosk', 'media_player.penny_media_player', 'media_player.penny_preview',
     'switch.living_room_shades', 'switch.dining_room_shades', 'switch.bedroom_shades', 'switch.nursery_camera',
   ],

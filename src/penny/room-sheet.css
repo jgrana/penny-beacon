@@ -115,7 +115,7 @@
   padding: 24px 26px; border-radius: 28px; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.08);
 }
 .rs-climate-now .big { font-family: Fraunces, Georgia, serif; font-size: 84px; font-weight: 600; line-height: 1; display: block; }
-.rs-climate-now .sub { font-size: 19px; color: #8b9bb8; text-transform: capitalize; }
+.rs-climate-now .sub { font-size: 19px; color: #8b9bb8; }
 .rs-climate-set { display: flex; align-items: center; gap: 16px; }
 .rs-sheet .rs-climate-set button { width: 72px; height: 72px; border-radius: 24px; background: rgba(255,255,255,.08); display: grid; place-items: center; }
 .rs-climate-set .val { text-align: center; min-width: 110px; }
