@@ -130,3 +130,6 @@ pull in / skip / needs John's call.
   (`object-position: 50% 30%`). Photos without a copy (photo folder, HA media) keep the canvas shrink. The
   `createImageBitmap` path from penny.17 is gone: it was no faster on the Pi.
 
+## penny.21 (2026-12-21)
+
+- The date under the clock on the Penny home is a little bigger (32px, was 28px).
