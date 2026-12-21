@@ -181,3 +181,4 @@
 .ph-np .ctl { display: flex; gap: 8px; }
 .penny-home .ph-np .ctl button { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.08); display: grid; place-items: center; }
 .penny-home .ph-np .ctl button.pp { background: #3b82f6; color: #fff; }
+.ph-room { cursor: pointer; } .ph-room:active { transform: scale(.985); }

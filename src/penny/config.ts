@@ -13,6 +13,8 @@ export interface PennyCamera {
 
 export interface PennyRoom {
   name: string;
+  /** Home Assistant area: its devices fill the room sheet that opens when the tile is tapped. */
+  area?: string;
   light?: string;
   cover?: string;
   fan?: string;
@@ -44,6 +46,10 @@ export interface PennyConfig {
   cameras: PennyCamera[];
   rooms: PennyRoom[];
   tasks: PennyTaskList[];
+  /** Home Assistant camera entity -> go2rtc stream name, for live view and wall snapshots. */
+  camera_streams: Record<string, string>;
+  /** Never shown in a room sheet: helpers, the wall itself, duplicate players. */
+  sheet_hidden: string[];
   calendar: { days: number; start: number; end: number };
   busy_calendars: string[];
   hidden_players: string[];
@@ -68,23 +74,35 @@ export const PENNY_DEFAULTS: PennyConfig = {
     { name: 'Elevator', stream: 'entryway' },
   ],
   rooms: [
-    { name: 'Living Room', light: 'light.living_room', cover: 'cover.living_room_shades' },
-    { name: 'Dining Room', light: 'light.dining_room', cover: 'cover.dining_room_shades' },
-    { name: 'Kitchen', light: 'light.kitchen' },
+    { name: 'Living Room', area: 'living_room', light: 'light.living_room', cover: 'cover.living_room_shades' },
+    { name: 'Dining Room', area: 'dining_room', light: 'light.dining_room', cover: 'cover.dining_room_shades' },
+    { name: 'Kitchen', area: 'kitchen', light: 'light.kitchen' },
     {
-      name: 'Hallway', light: 'light.hallway_hallway', temp: 'sensor.hallway_hallway_temperature',
+      name: 'Hallway', area: 'hallway', light: 'light.hallway_hallway', temp: 'sensor.hallway_hallway_temperature',
       humidity: 'sensor.hallway_hallway_humidity', climate: 'climate.hallway_hallway',
     },
-    { name: 'Nursery', light: 'light.nursery', noise: 'input_boolean.nursery_white_noise', camera: 'nursery' },
-    { name: 'Office', light: 'light.office_fan_light', fan: 'fan.office_fan' },
-    { name: 'Bedroom', light: 'light.master_bedroom_master_bedroom', cover: 'cover.bedroom_shades' },
-    { name: 'Front Door', lock: 'lock.307_third_st_front_door_main_door_station_lock', door: true },
+    { name: 'Nursery', area: 'nursery', light: 'light.nursery', noise: 'input_boolean.nursery_white_noise', camera: 'nursery' },
+    { name: 'Office', area: 'office', light: 'light.office_fan_light', fan: 'fan.office_fan' },
+    { name: 'Bedroom', area: 'master_bedroom', light: 'light.master_bedroom_master_bedroom', cover: 'cover.bedroom_shades' },
+    { name: 'Front Door', area: 'entryway', lock: 'lock.307_third_st_front_door_main_door_station_lock', door: true },
   ],
   tasks: [
     { title: 'John', entity: 'todo.john_tasks', member: 'John' },
     { title: 'Steph', entity: 'todo.steph_tasks', member: 'Steph' },
     { title: 'Family', entity: 'todo.tasks', member: 'Family' },
     { title: 'Grocery', entity: 'todo.shopping_list', emoji: '🛒' },
+  ],
+  camera_streams: {
+    'camera.nursery_nursery': 'nursery',
+    'camera.living_room_living_room': 'living_room',
+    'camera.entryway_elevator': 'entryway',
+    'camera.kitchen_kitchen': 'kitchen',
+    'camera.roof_roof_camera': 'roof',
+    'camera.roof_roof_camera_2': 'roof_2',
+  },
+  sheet_hidden: [
+    'light.haos_kiosk_screen', 'media_player.haos_kiosk', 'media_player.penny_media_player', 'media_player.penny_preview',
+    'switch.living_room_shades', 'switch.dining_room_shades', 'switch.bedroom_shades', 'switch.nursery_camera',
   ],
   calendar: { days: 5, start: 8, end: 20 },
   busy_calendars: ['calendar.john_busy'],

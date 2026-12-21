@@ -16,7 +16,8 @@ import {
 } from 'lucide-react';
 import type { CalendarEvent } from '../types';
 import type { FamilyMember } from '../types/family';
-import { PENNY_DEFAULTS, type PennyConfig } from './config';
+import { PENNY_DEFAULTS, type PennyConfig, type PennyRoom } from './config';
+import { RoomSheet } from './RoomSheet';
 import { browserModId, type Hass, type HassEntity } from './useParentHass';
 import './penny-home.css';
 
@@ -127,6 +128,8 @@ export function PennyHome({
     hass.callService(domain, service, {}, { entity_id: entityId }).catch((e) => console.warn('Penny: toggle', e));
   }, [hass]);
 
+  const [openRoom, setOpenRoom] = useState<PennyRoom | null>(null);
+
   return (
     <div className="penny-home">
       <div className="ph-wall">
@@ -137,12 +140,24 @@ export function PennyHome({
           ? popup({ type: 'custom:penny-door', title: c.name })
           : popup({ type: 'custom:penny-camera', stream: c.stream, name: c.name }))} />
         <WeekCalendar cfg={cfg} members={members} events={events} onOpen={onOpenCalendar} onEventClick={onEventClick} />
-        <Rooms cfg={cfg} st={st} toggle={toggle}
+        <Rooms cfg={cfg} st={st} toggle={toggle} onOpen={setOpenRoom}
           onCamera={(stream, name) => popup({ type: 'custom:penny-camera', stream, name })}
           onDoor={() => popup({ type: 'custom:penny-door' })} />
         <Tasks hass={hass} cfg={cfg} st={st} member={member} onOpenGrocery={onOpenGrocery} />
         <NowPlaying hass={hass} cfg={cfg} />
       </div>
+      {openRoom && (
+        <RoomSheet
+          hass={hass}
+          cfg={cfg}
+          room={openRoom}
+          onClose={() => setOpenRoom(null)}
+          onDoor={() => popup({ type: 'custom:penny-door' })}
+          onCamera={(stream, _entity, name) => (stream
+            ? popup({ type: 'custom:penny-camera', stream, name })
+            : popup({ type: 'custom:penny-door', title: name }))}
+        />
+      )}
     </div>
   );
 }
@@ -478,8 +493,9 @@ function WeekCalendar({ cfg, members, events, onOpen, onEventClick }: {
 }
 
 /* -------------------------------------------------------------------- rooms */
-function Rooms({ cfg, st, toggle, onCamera, onDoor }: {
-  cfg: Cfg; st: St; toggle: (id: string) => void; onCamera: (stream: string, name: string) => void; onDoor: () => void;
+function Rooms({ cfg, st, toggle, onOpen, onCamera, onDoor }: {
+  cfg: Cfg; st: St; toggle: (id: string) => void; onOpen: (room: Cfg['rooms'][number]) => void;
+  onCamera: (stream: string, name: string) => void; onDoor: () => void;
 }) {
   // Optimistic flips while Home Assistant catches up.
   const [pending, setPending] = useState<Record<string, number>>({});
@@ -517,12 +533,20 @@ function Rooms({ cfg, st, toggle, onCamera, onDoor }: {
         }
         const btn = (kind: string, ent: HassEntity | undefined, icon: ReactNode, on: boolean) => ent && (
           <button key={kind} type="button" className={`rb ${kind} ${on ? 'on' : ''} ${ent.state === 'unavailable' ? 'off-line' : ''}`}
-            onClick={() => flip(ent.entity_id)} aria-label={`${r.name} ${kind}`}>
+            onClick={(e) => { e.stopPropagation(); flip(ent.entity_id); }} aria-label={`${r.name} ${kind}`}>
             {icon}
           </button>
         );
         return (
-          <div key={r.name} className={`ph-card ph-room ${lightOn ? 'lit' : ''}`}>
+          <div
+            key={r.name}
+            className={`ph-card ph-room ${lightOn ? 'lit' : ''}`}
+            role="button"
+            tabIndex={0}
+            aria-label={`${r.name} details`}
+            onClick={() => onOpen(r)}
+            onKeyDown={(e) => { if (e.key === 'Enter') onOpen(r); }}
+          >
             <div>
               <div className="nm">{r.name}</div>
               <div className="st">{bits.map((b, i) => <span key={i}>{i > 0 && ' · '}{b}</span>)}</div>
@@ -533,12 +557,12 @@ function Rooms({ cfg, st, toggle, onCamera, onDoor }: {
               {btn('fan', fan, <Fan size={28} />, fanOn)}
               {btn('noise', noise, <AudioWaveform size={28} />, noiseOn)}
               {r.camera && (
-                <button type="button" className="rb cam" onClick={() => onCamera(r.camera as string, r.name)} aria-label={`${r.name} camera`}>
+                <button type="button" className="rb cam" onClick={(e) => { e.stopPropagation(); onCamera(r.camera as string, r.name); }} aria-label={`${r.name} camera`}>
                   <Video size={28} />
                 </button>
               )}
               {lock && (
-                <button type="button" className={`rb lock ${lock.state}`} onClick={onDoor} aria-label="Front door">
+                <button type="button" className={`rb lock ${lock.state}`} onClick={(e) => { e.stopPropagation(); onDoor(); }} aria-label="Front door">
                   {lock.state === 'unlocked' ? <LockOpen size={28} /> : <Lock size={28} />}
                 </button>
               )}

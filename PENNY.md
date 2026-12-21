@@ -12,6 +12,7 @@ as the Dashboard screen and the Penny look.
 |---|---|
 | Penny home: clock, alerts, presence, weather, cameras, 5-day calendar, room tiles, per-person lists, now playing. Shown as the Dashboard when Beacon runs inside Home Assistant (setting "Penny home", on by default). Uses the Home Assistant frontend's own `hass` from the parent page, so state is live and service calls run as the signed-in user | `src/penny/` |
 | Entities the Penny home shows (rooms, cameras, lists, people) | `src/penny/config.ts` |
+| Room sheet: tapping a room tile opens a full dashboard for that room, built from its Home Assistant area (each light with brightness, each shade with position, thermostat, fan speed, switches, speakers and TVs with volume, cameras) | `src/penny/RoomSheet.tsx`, `src/penny/room-sheet.css` (room `area` and `sheet_hidden` in `config.ts`) |
 | Loads today + 6 days of events while the Penny home is up | `src/App.tsx` (search "Penny fork") |
 | `pennyHome` setting and its toggle in Settings > Appearance | `src/hooks/useSettings.ts`, `src/components/SettingsView.tsx`, `scripts/settings-reference.mjs` |
 | "Penny" theme (dark navy) | `src/styles/themes/penny.ts` |

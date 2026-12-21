@@ -21,8 +21,21 @@ export interface HassEntity {
   last_updated: string;
 }
 
+export interface HassRegistryEntity {
+  entity_id: string;
+  area_id?: string | null;
+  device_id?: string | null;
+  hidden?: boolean;
+  entity_category?: string | null;
+  name?: string | null;
+}
+
 export interface Hass {
   states: Record<string, HassEntity>;
+  /** Registries the frontend keeps in memory (HA 2023.11+). */
+  entities?: Record<string, HassRegistryEntity>;
+  devices?: Record<string, { id: string; area_id?: string | null; name?: string | null; name_by_user?: string | null }>;
+  areas?: Record<string, { area_id: string; name: string }>;
   callService: (
     domain: string,
     service: string,
