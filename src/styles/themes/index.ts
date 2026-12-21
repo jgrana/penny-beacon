@@ -42,6 +42,7 @@ import { dracula } from './dracula';
 import { monokai } from './monokai';
 import { rose } from './rose';
 import { forest } from './forest';
+import { penny } from './penny';
 
 /** All available themes, ordered for display in the picker. */
 export const themes: Theme[] = [
@@ -53,6 +54,7 @@ export const themes: Theme[] = [
   monokai,
   rose,
   forest,
+  penny,
 ];
 
 const themeMap = new Map<string, Theme>(themes.map((t) => [t.id, t]));

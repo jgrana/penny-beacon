@@ -4,6 +4,9 @@ import { useFollowToday, useLocalCalendarDay } from './hooks/useLocalCalendarDay
 import { useHomeAssistant } from './hooks/useHomeAssistant';
 import { useCalendarEvents, CalendarNotSupportedError } from './hooks/useCalendarEvents';
 import { useEnsureEventRange } from './hooks/useEnsureEventRange';
+import { PennyHome } from './penny/PennyHome';
+import { useParentHass } from './penny/useParentHass';
+import { pennyEventRange } from './penny/range';
 import { rangesForView } from './utils/event-fetch-range';
 import { useFamily } from './hooks/useFamily';
 import { useWeather } from './hooks/useWeather';
@@ -510,16 +513,22 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   // Which windows to load. The calendar week follows visibleWeekStart; the
   // month grid follows visibleMonthStart (including adjacent-month days);
   // the dashboard follows dashboardDate.
+  // Penny fork: the Penny home shows the next days, so load them too.
+  const pennyHass = useParentHass();
+  const pennyHomeOn = settings.pennyHome !== false && pennyHass !== null && !focusMemberId;
   const eventRanges = useMemo(
-    () => rangesForView({
-      activeView,
-      dashboardDate,
-      visibleWeekStart,
-      weekStartsOn: settings.weekStartsOn,
-      calendarLayout,
-      visibleMonthStart,
-    }),
-    [activeView, dashboardDate, visibleWeekStart, settings.weekStartsOn, calendarLayout, visibleMonthStart],
+    () => [
+      ...rangesForView({
+        activeView,
+        dashboardDate,
+        visibleWeekStart,
+        weekStartsOn: settings.weekStartsOn,
+        calendarLayout,
+        visibleMonthStart,
+      }),
+      ...(pennyHomeOn && activeView === 'dashboard' ? [pennyEventRange(calendarToday)] : []),
+    ],
+    [activeView, dashboardDate, visibleWeekStart, settings.weekStartsOn, calendarLayout, visibleMonthStart, pennyHomeOn, calendarToday],
   );
   const eventRangeKey = eventRanges.map((range) => `${range.startMs}:${range.endMs}`).join('|');
   const eventRangesRef = useRef(eventRanges);
@@ -1079,7 +1088,19 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
 
       {/* Main content area */}
       <div className="beacon-main">
-        {activeView === 'dashboard' ? (
+        {activeView === 'dashboard' && pennyHomeOn && pennyHass ? (
+          <>
+            <PennyHome
+              hass={pennyHass}
+              members={members}
+              events={dashboardEvents}
+              onOpenWeather={() => setActiveView('weather')}
+              onOpenCalendar={() => setActiveView('calendar')}
+              onOpenGrocery={() => setActiveView('grocery')}
+              onEventClick={guest.canSee('editEvents') ? handleEventClick : undefined}
+            />
+          </>
+        ) : activeView === 'dashboard' ? (
           <>
             <DashboardView
               events={dashboardEvents}

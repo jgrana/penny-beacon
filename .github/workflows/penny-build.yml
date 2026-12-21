@@ -1,0 +1,80 @@
+name: Build Penny Beacon
+
+# Builds the Penny Beacon app image for the wall's Raspberry Pi (aarch64)
+# and pushes ghcr.io/jgrana/penny-beacon:<version from penny_beacon/config.yaml>.
+# Home Assistant pulls that tag when the app is installed or updated.
+# Upstream Beacon's workflows are removed in this fork (see PENNY.md).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "penny_beacon/config.yaml"
+      - "src/**"
+      - "lib/**"
+      - "public/**"
+      - "server.cjs"
+      - "mcp-server.cjs"
+      - "package.json"
+      - "package-lock.json"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "run.sh"
+      - "index.html"
+      - "vite.config.ts"
+      - ".github/workflows/penny-build.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: penny-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(grep '^version:' penny_beacon/config.yaml | sed -E 's/version:[[:space:]]*"?([^"]*)"?/\1/')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building $VERSION"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Type-check and test the Penny code
+        run: |
+          npm ci --ignore-scripts
+          npx tsc --noEmit
+          npx vitest run src/penny
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/arm64
+          build-args: |
+            BUILD_FROM=ghcr.io/hassio-addons/base:16.3.2
+          labels: |
+            org.opencontainers.image.source=https://github.com/jgrana/penny-beacon
+          tags: |
+            ghcr.io/jgrana/penny-beacon:${{ steps.version.outputs.version }}
+            ghcr.io/jgrana/penny-beacon:latest

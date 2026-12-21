@@ -112,6 +112,8 @@ export interface BeaconSettings {
   // Dashboard
   dashboardLayout: 'default' | 'classic' | 'compact';
   advancedDashboard: boolean;
+  /** Penny fork: show the Penny wall page as the Dashboard inside Home Assistant. */
+  pennyHome: boolean;
 
   // Display
   screenSaverEnabled: boolean;
@@ -241,6 +243,7 @@ function buildDefaults(): BeaconSettings {
 
     dashboardLayout: 'default',
     advancedDashboard: false,
+    pennyHome: true,
 
     screenSaverEnabled: true,
     screenSaverMode: config.screen_saver_mode,

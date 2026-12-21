@@ -1,0 +1,81 @@
+/**
+ * Penny: borrow the Home Assistant frontend's own `hass` object.
+ *
+ * Beacon runs as an ingress panel, in an iframe on the same origin as the
+ * Home Assistant frontend. The frontend's <home-assistant> element holds a
+ * live `hass` object (states pushed over its websocket, callService, callWS,
+ * callApi) for the signed-in user. Using it means the Penny home sees state
+ * changes instantly and acts with that user's own permissions, instead of
+ * going through Beacon's polling proxy.
+ *
+ * Returns null outside Home Assistant (phone app, standalone Docker), where
+ * the Penny home falls back to Beacon's regular dashboard.
+ */
+import { useEffect, useState } from 'react';
+
+export interface HassEntity {
+  entity_id: string;
+  state: string;
+  attributes: Record<string, any>;
+  last_changed: string;
+  last_updated: string;
+}
+
+export interface Hass {
+  states: Record<string, HassEntity>;
+  callService: (
+    domain: string,
+    service: string,
+    data?: Record<string, unknown>,
+    target?: Record<string, unknown>,
+  ) => Promise<unknown>;
+  callWS: <T = any>(msg: Record<string, unknown>) => Promise<T>;
+  callApi: <T = any>(method: string, path: string, body?: unknown) => Promise<T>;
+  connection: {
+    subscribeMessage: (
+      cb: (msg: any) => void,
+      msg: Record<string, unknown>,
+    ) => Promise<() => void>;
+  };
+}
+
+function findHass(): Hass | null {
+  try {
+    if (window.parent === window) return null;
+    const el = window.parent.document.querySelector('home-assistant') as (Element & { hass?: Hass }) | null;
+    return el?.hass ?? null;
+  } catch {
+    // Cross-origin parent: not inside Home Assistant's frontend.
+    return null;
+  }
+}
+
+/** The parent frontend's `hass`, refreshed when its states change. */
+export function useParentHass(pollMs = 1000): Hass | null {
+  const [hass, setHass] = useState<Hass | null>(() => findHass());
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const next = findHass();
+      setHass((prev) => (prev === next ? prev : next));
+    }, pollMs);
+    return () => window.clearInterval(id);
+  }, [pollMs]);
+
+  return hass;
+}
+
+/** True once, at startup, if this page sits inside Home Assistant's frontend. */
+export function insideHomeAssistant(): boolean {
+  return findHass() !== null;
+}
+
+/** The Browser Mod browser id of the screen this page is on, if any. */
+export function browserModId(): string | null {
+  try {
+    const bm = (window.parent as any).browser_mod;
+    return bm?.browserID ?? null;
+  } catch {
+    return null;
+  }
+}

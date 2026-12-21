@@ -890,6 +890,16 @@ export function SettingsView({
             onChange={(v) => onUpdateSettings({ advancedDashboard: v })}
           />
         </div>
+        <div className="settings-row">
+          <div>
+            <div className="settings-row-label">Penny home</div>
+            <div className="settings-row-sublabel">Use the Penny wall page as the Dashboard inside Home Assistant</div>
+          </div>
+          <Toggle
+            checked={settings.pennyHome !== false}
+            onChange={(v) => onUpdateSettings({ pennyHome: v })}
+          />
+        </div>
       </div>
     </>
   );

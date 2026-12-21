@@ -1,0 +1,57 @@
+# Penny Beacon
+
+The Grana family's fork of [asachs01/beacon](https://github.com/asachs01/beacon)
+(MIT). It runs on the wall screen as the Home Assistant app **Penny Beacon**
+(slug `penny_beacon`, panel "Penny"). Beacon stays the family's data store
+(members, chores, meals, grocery, settings); this fork adds the Penny wall page
+as the Dashboard screen and the Penny look.
+
+## What's different from upstream
+
+| Change | Where |
+|---|---|
+| Penny home: clock, alerts, presence, weather, cameras, 5-day calendar, room tiles, per-person lists, now playing. Shown as the Dashboard when Beacon runs inside Home Assistant (setting "Penny home", on by default). Uses the Home Assistant frontend's own `hass` from the parent page, so state is live and service calls run as the signed-in user | `src/penny/` |
+| Entities the Penny home shows (rooms, cameras, lists, people) | `src/penny/config.ts` |
+| Loads today + 6 days of events while the Penny home is up | `src/App.tsx` (search "Penny fork") |
+| `pennyHome` setting and its toggle in Settings > Appearance | `src/hooks/useSettings.ts`, `src/components/SettingsView.tsx`, `scripts/settings-reference.mjs` |
+| "Penny" theme (dark navy) | `src/styles/themes/penny.ts` |
+| Our app manifest, image `ghcr.io/jgrana/penny-beacon`, aarch64 only | `penny_beacon/config.yaml` |
+| Image build: `.github/workflows/penny-build.yml` (root build context, `.dockerignore`). Upstream's workflows are deleted here | `.github/` |
+| Store name | `repository.yaml` |
+
+Upstream's `beacon/` folder (its add-on copy of the sources) is left exactly
+as upstream ships it and is **not** synced with our changes. It still shows up
+as a "Beacon" app in this repository's store; don't install that one.
+
+## Versions
+
+`penny_beacon/config.yaml` `version` is `<upstream version>-penny.<n>`, for
+example `1.74.0-penny.1`. Bump `n` for every change of ours; reset it to 1 when
+merging a new upstream release. Every push to `main` that touches app files
+builds and pushes the image for that version, then Home Assistant offers the
+update.
+
+## Pulling in upstream changes
+
+```bash
+git remote add upstream https://github.com/asachs01/beacon   # once
+git fetch upstream
+git log --oneline main..upstream/main      # what's new
+git merge upstream/main                    # or cherry-pick single fixes
+```
+
+Conflicts to expect:
+
+- `.github/workflows/*` that upstream changed: keep them deleted (`git rm`).
+- `src/App.tsx`, `src/hooks/useSettings.ts`, `SettingsView.tsx`,
+  `scripts/settings-reference.mjs`: re-apply the small "Penny fork" blocks.
+
+Then `npx tsc --noEmit && npx vitest run src/penny && npm run build`, bump
+`penny_beacon/config.yaml` to `<new upstream version>-penny.1`, push.
+
+Before updating the app on the wall, back up Beacon's data (Home Assistant
+backup of the app) and save `beacon-dashboard-layout`, `beacon-settings`,
+`beacon_family_members`.
+
+A weekly scheduled task reviews upstream's new commits and sorts them into
+pull in / skip / needs John's call.

@@ -74,6 +74,7 @@ const COPY = {
   },
   dashboardLayout: { labelKey: 'settings.general.layoutLabel', descriptionKey: 'settings.general.layoutSublabel' },
   advancedDashboard: { labelKey: 'settings.appearance.advancedDashboardLabel', descriptionKey: 'settings.appearance.advancedDashboardSublabel' },
+  pennyHome: { label: 'Penny home', description: 'Penny fork: show the Penny wall page as the Dashboard inside Home Assistant.' },
   screenSaverEnabled: { labelKey: 'settings.display.screenSaverLabel', descriptionKey: 'settings.display.screenSaverSublabel' },
   screenSaverMode: { labelKey: 'settings.display.screenSaverModeLabel', descriptionKey: 'settings.display.screenSaverModeSublabel' },
   dimTimeout: { labelKey: 'settings.display.dimAfterLabel', descriptionKey: 'settings.display.dimAfterSublabel', unit: 'minutes' },
