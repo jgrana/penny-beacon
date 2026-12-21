@@ -142,8 +142,9 @@ export function applyStoredTheme(): void {
 
 export function useTheme(options?: { forceId?: string | null }) {
   const forceId = options?.forceId ?? null;
+  // Penny fork: fall back to the app's theme option (penny), like applyStoredTheme does.
   const [themeId, setThemeIdState] = useState<string>(() =>
-    loadStored(THEME_STORAGE_KEY, 'skylight'),
+    loadStored(THEME_STORAGE_KEY, publicBootTheme()),
   );
 
   // The dark theme used by auto mode when it switches to night

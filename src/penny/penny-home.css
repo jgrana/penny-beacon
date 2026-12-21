@@ -170,7 +170,8 @@
 .ph-list .more, .ph-list .empty { font-size: 16px; color: #64748b; margin-top: auto; padding-top: 4px; }
 
 /* now playing */
-.ph-np { display: flex; align-items: center; gap: 16px; padding: 10px 14px; min-width: 0; }
+.ph-np { display: flex; align-items: center; gap: 16px; padding: 10px 14px 10px 88px; min-width: 0; }
+/* 88px: Beacon's floating "Type a command" button sits over the card's left end. */
 .ph-np .art {
   width: 62px; height: 62px; border-radius: 14px; background: #1e293b center/cover; flex: none; display: grid; place-items: center; color: #64748b;
 }
