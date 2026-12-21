@@ -211,6 +211,19 @@ describe('screen saver mode', () => {
       expect(Math.max(...xs.map(Math.abs))).toBeGreaterThan(40);
     });
 
+    it('uses the small copy of an album photo when there is one', async () => {
+      getPhotos.mockResolvedValue([
+        { url: '/big/one.jpg', thumb: '/small/one.jpg', source: 'google_photos' as const },
+      ]);
+      render(<Host mode="polaroids" />);
+
+      await idleFor(60_000);
+      await idleFor(10);
+
+      const card = screen.getByTestId('screensaver-polaroid');
+      expect(card.querySelector('img')?.getAttribute('src')).toBe('/small/one.jpg');
+    });
+
     it('falls back to the plain clock when there are no photos', async () => {
       getPhotos.mockResolvedValue([]);
       render(<Host mode="polaroids" />);

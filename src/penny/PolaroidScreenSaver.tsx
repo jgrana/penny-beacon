@@ -120,50 +120,44 @@ const THUMB_CACHE = 40;
 
 /**
  * Load a photo and shrink it to a square thumbnail, so the Pi never holds
- * several 2560 px Google pictures at once. Resolves to an object URL, to the
+ * several 2560 px pictures at once. Resolves to an object URL, to the
  * original URL when the shrink is not possible, or null when the photo does
  * not load (it is skipped this time round).
+ *
+ * Only for photos with no small copy: decoding a 2560 px photo takes the
+ * wall's browser about 300 ms, which shows as a jolt in the moving cards.
  */
-async function loadPolaroidImage(url: string): Promise<string | null> {
-  const fast = await loadWithBitmap(url);
-  if (fast !== undefined) return fast;
+function loadPolaroidImage(url: string): Promise<string | null> {
   return loadWithImage(url);
 }
 
-/** Pixels the photo is decoded at before cropping (its width). */
-const DECODE_PX = 900;
-
 /**
- * Decode through createImageBitmap, which resizes while decoding and does it
- * off the main thread, so a new card never makes the ones in flight stutter.
- * Resolves to undefined when this browser can't, so the caller falls back.
+ * A photo that already comes small (Google album copies): load and decode it
+ * before its card appears, so the card's first frame costs nothing. The card
+ * shows it as it is and CSS crops it square.
  */
-async function loadWithBitmap(url: string): Promise<string | null | undefined> {
-  if (typeof createImageBitmap !== 'function' || typeof fetch !== 'function' || typeof document === 'undefined') {
-    return undefined;
-  }
-  const controller = typeof AbortController === 'function' ? new AbortController() : null;
-  const timer = setTimeout(() => controller?.abort(), 20_000);
-  try {
-    const response = await fetch(url, { signal: controller?.signal, credentials: 'same-origin' });
-    if (!response.ok) return null;
-    const blob = await response.blob();
-    let bitmap: ImageBitmap;
-    try {
-      bitmap = await createImageBitmap(blob, { resizeWidth: DECODE_PX, resizeQuality: 'high' });
-    } catch {
-      return undefined;
+function preloadSmallImage(url: string): Promise<string | null> {
+  return new Promise((resolve) => {
+    if (typeof Image === 'undefined') {
+      resolve(url);
+      return;
     }
-    try {
-      return (await cropToSquare(bitmap, bitmap.width, bitmap.height)) ?? undefined;
-    } finally {
-      bitmap.close();
+    const img = new Image();
+    const timer = setTimeout(() => finish(null), 20_000);
+    function finish(result: string | null) {
+      clearTimeout(timer);
+      img.onload = null;
+      img.onerror = null;
+      resolve(result);
     }
-  } catch {
-    return undefined;
-  } finally {
-    clearTimeout(timer);
-  }
+    img.decoding = 'async';
+    img.onload = () => {
+      const decoded = typeof img.decode === 'function' ? img.decode() : Promise.resolve();
+      decoded.then(() => finish(url), () => finish(url));
+    };
+    img.onerror = () => finish(null);
+    img.src = url;
+  });
 }
 
 function loadWithImage(url: string): Promise<string | null> {
@@ -194,7 +188,7 @@ function shrink(img: HTMLImageElement): Promise<string | null> {
   return cropToSquare(img, img.naturalWidth, img.naturalHeight);
 }
 
-async function cropToSquare(source: CanvasImageSource, w: number, h: number): Promise<string | null> {
+async function cropToSquare(source: HTMLImageElement, w: number, h: number): Promise<string | null> {
   try {
     const side = Math.min(w, h);
     if (!side) return null;
@@ -254,7 +248,9 @@ export function PolaroidScreenSaver({
       thumbs.set(photo.url, cached);
       return cached;
     }
-    const src = await loadPolaroidImage(withDeviceSession(photo.url));
+    const src = photo.thumb
+      ? await preloadSmallImage(withDeviceSession(photo.thumb))
+      : await loadPolaroidImage(withDeviceSession(photo.url));
     if (!src) return null;
     thumbs.set(photo.url, src);
     if (thumbs.size > THUMB_CACHE) {

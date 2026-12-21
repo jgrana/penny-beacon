@@ -155,7 +155,7 @@ async function fetchCachedGooglePhotos(): Promise<Photo[]> {
     const res = await fetch(`${base}/beacon-api/google-photos/photos`);
     if (!res.ok) return [];
     const data = await res.json() as {
-      photos?: Array<{ url?: string; caption?: string; date?: string; place?: string }>;
+      photos?: Array<{ url?: string; caption?: string; date?: string; place?: string; thumb?: string }>;
     };
     const photos = Array.isArray(data?.photos) ? data.photos : [];
     return photos.flatMap((photo): Photo[] => {
@@ -168,6 +168,9 @@ async function fetchCachedGooglePhotos(): Promise<Photo[]> {
         source: 'google_photos',
         ...(typeof photo.date === 'string' ? { date: photo.date } : {}),
         ...(typeof photo.place === 'string' ? { place: photo.place } : {}),
+        ...(typeof photo.thumb === 'string'
+          ? { thumb: photo.thumb.startsWith('http') ? photo.thumb : `${base}${photo.thumb}` }
+          : {}),
       }];
     });
   } catch {

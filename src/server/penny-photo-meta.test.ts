@@ -116,7 +116,9 @@ describe('google photo cache dates and places', () => {
     ].join(', ');
     const html = `<html><head><title>Friends and family - Google Photos</title></head><body>
       <script>AF_initDataCallback({key: 'ds:1', data:[null, [${items}]], sideChannel: {}});</script></body></html>`;
+    const asked: string[] = [];
     const fetchImpl = async (url: string) => {
+      asked.push(url);
       if (url.includes('AF1QipWithGps1')) {
         return {
           status: 200,
@@ -138,6 +140,15 @@ describe('google photo cache dates and places', () => {
     const withGps = photos.find((p: { url: string }) => p.url.includes('AF1QipWithGps1'));
     const noExif = photos.find((p: { url: string }) => p.url.includes('AF1QipNoExif22'));
     expect(withGps).toMatchObject({ date: '2025-06-14T18:02:11', place: 'Asbury Park, NJ' });
+    // Penny fork: a small copy for the polaroids, served from its own route.
+    expect(withGps.thumb).toMatch(/^\/beacon-api\/google-photos\/thumb\/[a-f0-9]{16}\/AF1QipWithGps1\.jpg\?v=/);
+    const [, hash, file] = withGps.thumb.match(/thumb\/([a-f0-9]+)\/([^?]+)/);
+    expect(await cache.resolveFile(hash, file, true)).toBe(join(dataDir, hash, 'thumbs', file));
+    expect(await cache.resolveFile(hash, file)).toBe(join(dataDir, hash, file));
+    expect(asked.filter((u) => u.includes('=w800'))).toHaveLength(2);
+    // The small copies are fetched once, not on every refresh.
+    await cache.refresh();
+    expect(asked.filter((u) => u.includes('=w800'))).toHaveLength(2);
     expect(noExif).toMatchObject({ date: '2016-09-03T19:48:23' });
     expect(noExif).not.toHaveProperty('place');
   });

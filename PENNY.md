@@ -119,3 +119,14 @@ pull in / skip / needs John's call.
 - Smoother: photos decode off the main thread (`createImageBitmap` with resize, falling back to `Image`), the
   clock ticks in its own component instead of re-rendering every card each second, and it moves with a transform
   instead of `left`/`top`.
+
+## penny.19 (2026-12-21)
+
+- Polaroid stutter on the wall: measured on the Pi, each new card froze the animation for 130-340 ms, and the
+  cause was decoding the 2560 px photo (about 300 ms in the wall's WebKit, on the main thread; turning off the
+  shadow or hiding the photos changed nothing). The album cache now also keeps an 800 px copy of each photo
+  (`thumbs/` next to the photos, fetched once with `=w800`, served at `/beacon-api/google-photos/thumb/...`,
+  listed as `thumb`). The polaroids decode that copy before the card appears and crop it with CSS
+  (`object-position: 50% 30%`). Photos without a copy (photo folder, HA media) keep the canvas shrink. The
+  `createImageBitmap` path from penny.17 is gone: it was no faster on the Pi.
+

@@ -6,6 +6,8 @@ export interface Photo {
   date?: string;
   /** Penny fork: where it was taken, e.g. "Asbury Park, NJ". */
   place?: string;
+  /** Penny fork: a small copy for the polaroids (Google Photos albums only). */
+  thumb?: string;
   source: PhotoSource;
 }
 
