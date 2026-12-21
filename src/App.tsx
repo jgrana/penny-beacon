@@ -9,6 +9,7 @@ import { useParentHass, usePennyOpen } from './penny/useParentHass';
 import { pennyEventRange } from './penny/range';
 import { PennyMenuButton } from './penny/PennyMenuButton';
 import { RecipesView } from './penny/RecipesView';
+import { PantryView } from './penny/PantryView';
 import { PennyMealsView } from './penny/PennyMealsView';
 import { rangesForView } from './utils/event-fetch-range';
 import { useFamily } from './hooks/useFamily';
@@ -925,7 +926,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
     if (view === 'recipes') {
       setPennyRecipe(recipe || null);
       setActiveView('recipes');
-    } else if (view === 'dashboard' || view === 'meals' || view === 'calendar' || view === 'grocery') {
+    } else if (view === 'dashboard' || view === 'meals' || view === 'calendar' || view === 'grocery' || view === 'pantry') {
       setActiveView(view as SidebarView);
     }
   });
@@ -1170,6 +1171,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
               </button>
             )}
           </>
+        ) : activeView === 'pantry' ? (
+          <PantryView hass={pennyHass} onOpenGrocery={() => setActiveView('grocery')} />
         ) : activeView === 'recipes' ? (
           <RecipesView hass={pennyHass} openSlug={pennyRecipe} onOpened={() => setPennyRecipe(null)} />
         ) : activeView === 'chores' ? (

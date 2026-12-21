@@ -13,6 +13,7 @@ import {
   CloudSun,
   UtensilsCrossed,
   ChefHat,
+  Package,
   MoreHorizontal,
   X,
 } from 'lucide-react';
@@ -50,6 +51,8 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'meals', icon: <UtensilsCrossed size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.meals' },
   // Penny fork: Mealie recipe book.
   { id: 'recipes', icon: <ChefHat size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.recipes' },
+  // Penny fork: staples in Grocy.
+  { id: 'pantry', icon: <Package size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.pantry' },
   { id: 'tasks', icon: <ClipboardList size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.tasks' },
   { id: 'leaderboard', icon: <Trophy size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.leaderboard' },
   { id: 'music', icon: <Music size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.music' },

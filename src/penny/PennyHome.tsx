@@ -142,7 +142,7 @@ export function PennyHome({
         <Cameras hass={hass} cfg={cfg} st={st} onOpen={(c) => (c.door
           ? popup({ type: 'custom:penny-door', title: c.name })
           : popup({ type: 'custom:penny-camera', stream: c.stream, name: c.name }))} />
-        <WeekCalendar cfg={cfg} members={members} events={events} onOpen={onOpenCalendar} onEventClick={onEventClick} />
+        <WeekCalendar cfg={cfg} st={st} members={members} events={events} onOpen={onOpenCalendar} onEventClick={onEventClick} />
         <Rooms cfg={cfg} st={st} toggle={toggle} onOpen={setOpenRoom}
           onCamera={(stream, name) => popup({ type: 'custom:penny-camera', stream, name })}
           onDoor={() => popup({ type: 'custom:penny-door' })} />
@@ -167,6 +167,21 @@ export function PennyHome({
 
 type St = (id?: string) => HassEntity | undefined;
 type Cfg = PennyConfig;
+
+
+/** Photo of a family member from their Home Assistant person (cfg.people), if it has one. */
+function personPhoto(cfg: Cfg, st: St, name?: string): string | undefined {
+  if (!name) return undefined;
+  const p = cfg.people.find((x) => x.name.toLowerCase() === name.toLowerCase());
+  const pic = p ? st(p.person)?.attributes.entity_picture : undefined;
+  return typeof pic === 'string' && pic ? pic : undefined;
+}
+
+function Face({ photo, fallback }: { photo?: string; fallback: ReactNode }) {
+  const [broken, setBroken] = useState(false);
+  if (photo && !broken) return <img className="face" src={photo} alt="" onError={() => setBroken(true)} />;
+  return <>{fallback}</>;
+}
 
 /* ------------------------------------------------------------------- header */
 function Header({ cfg, st, member, onDoor, onNoiseOff }: {
@@ -226,7 +241,9 @@ function Header({ cfg, st, member, onDoor, onNoiseOff }: {
           const color = m?.color || '#64748b';
           return (
             <div key={p.person} className={`ph-card ph-person ${cls}`}>
-              <div className="av" style={{ background: hexA(color, 0.22), borderColor: color }}>{m?.avatar || p.name[0]}</div>
+              <div className="av" style={{ background: hexA(color, 0.22), borderColor: color }}>
+                <Face photo={personPhoto(cfg, st, p.name)} fallback={m?.avatar || p.name[0]} />
+              </div>
               <div className="n">{p.name}</div>
               <div className="s">{label}</div>
             </div>
@@ -358,8 +375,8 @@ function Cameras({ cfg, st, onOpen }: { hass: Hass; cfg: Cfg; st: St; onOpen: (c
 /* ----------------------------------------------------------------- calendar */
 interface Ev { src: CalendarEvent; title: string; s: Date; e: Date; allDay: boolean; color: string; busy: boolean }
 
-function WeekCalendar({ cfg, members, events, onOpen, onEventClick }: {
-  cfg: Cfg; members: FamilyMember[]; events: CalendarEvent[]; onOpen: () => void; onEventClick?: (e: CalendarEvent) => void;
+function WeekCalendar({ cfg, st, members, events, onOpen, onEventClick }: {
+  cfg: Cfg; st: St; members: FamilyMember[]; events: CalendarEvent[]; onOpen: () => void; onEventClick?: (e: CalendarEvent) => void;
 }) {
   const now = useNow(60000);
   const calColor = useMemo(() => {
@@ -425,6 +442,19 @@ function WeekCalendar({ cfg, members, events, onOpen, onEventClick }: {
         <button type="button" className="rng" onClick={onOpen}><CalendarDays size={30} />{rng}</button>
         {next && (
           <div className="next"><Clock size={24} /><span><b>Next up:</b> {next.title} · {whenLabel(next.s)}</span></div>
+        )}
+      </div>
+      <div className="legend">
+        {members.filter((m) => m.calendar_entity || (m.additional_calendar_entities || []).length).map((m) => (
+          <span key={m.id || m.name} className="lg">
+            <i style={{ background: hexA(m.color, 0.35), borderColor: m.color }}>
+              <Face photo={personPhoto(cfg, st, m.name)} fallback={m.avatar || m.name[0]} />
+            </i>
+            {m.name}
+          </span>
+        ))}
+        {cfg.busy_calendars.length > 0 && (
+          <span className="lg busy"><i /> Busy (work)</span>
         )}
       </div>
       <div className="days">
@@ -538,6 +568,7 @@ function Rooms({ cfg, st, toggle, onOpen, onCamera, onDoor }: {
           if (fanOn) bits.push('Fan on');
           if (noiseOn) bits.push('White noise');
           if (lock) bits.push(lock.state === 'locked' ? 'Locked' : lock.state === 'unlocked' ? 'Unlocked' : lock.state);
+          if (!bits.length && r.camera) bits.push(`${1 + (r.more_cameras || []).length} camera${(r.more_cameras || []).length ? 's' : ''}`);
         }
         const btn = (kind: string, ent: HassEntity | undefined, icon: ReactNode, on: boolean) => ent && (
           <button key={kind} type="button" className={`rb ${kind} ${on ? 'on' : ''} ${ent.state === 'unavailable' ? 'off-line' : ''}`}
@@ -573,10 +604,15 @@ function Rooms({ cfg, st, toggle, onOpen, onCamera, onDoor }: {
                 )
                 : btn('noise', noise, <AudioWaveform size={28} />, noiseOn)}
               {r.camera && (
-                <button type="button" className="rb cam" onClick={(e) => { e.stopPropagation(); onCamera(r.camera as string, r.name); }} aria-label={`${r.name} camera`}>
+                <button type="button" className="rb cam" onClick={(e) => { e.stopPropagation(); onCamera(r.camera as string, r.camera_name || r.name); }} aria-label={`${r.camera_name || r.name} camera`}>
                   <Video size={28} />
                 </button>
               )}
+              {(r.more_cameras || []).map((c) => (
+                <button key={c.stream} type="button" className="rb cam" onClick={(e) => { e.stopPropagation(); onCamera(c.stream, c.name); }} aria-label={`${c.name} camera`}>
+                  <Video size={28} />
+                </button>
+              ))}
               {lock && (
                 <button type="button" className={`rb lock ${lock.state}`} onClick={(e) => { e.stopPropagation(); onDoor(); }} aria-label="Front door">
                   {lock.state === 'unlocked' ? <LockOpen size={28} /> : <Lock size={28} />}
@@ -632,6 +668,7 @@ function Tasks({ hass, cfg, st, member, onOpenGrocery }: {
         const m = t.member ? member(t.member) : undefined;
         const color = m?.color || '#64748b';
         const emoji = t.emoji || m?.avatar || t.title[0];
+        const photo = t.emoji ? undefined : personPhoto(cfg, st, t.member);
         const items = todos[t.entity];
         const list = items || [];
         const shown = list.slice(0, 4);
@@ -639,7 +676,7 @@ function Tasks({ hass, cfg, st, member, onOpenGrocery }: {
         return (
           <div key={t.entity} className="ph-card ph-list">
             <button type="button" className="hd" onClick={grocery ? onOpenGrocery : undefined} disabled={!grocery}>
-              <div className="dot" style={{ background: hexA(color, 0.25) }}>{grocery && !t.emoji ? <ShoppingCart size={20} /> : emoji}</div>
+              <div className="dot" style={{ background: hexA(color, 0.25) }}>{grocery && !t.emoji ? <ShoppingCart size={20} /> : <Face photo={photo} fallback={emoji} />}</div>
               <div className="t">{t.title}</div>
               <div className="c">{list.length || ''}</div>
             </button>

@@ -26,6 +26,7 @@ export const fr: Record<TranslationKey, string> = {
   'nav.grocery': 'Listes',
   'nav.meals': 'Repas',
   'nav.recipes': 'Recettes',
+  'nav.pantry': 'Garde-manger',
   'nav.tasks': 'Tâches',
   'nav.leaderboard': 'Classement',
   'nav.music': 'Musique',

@@ -98,7 +98,7 @@
 .ph-cam .live i { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; }
 
 /* calendar */
-.ph-cal { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); padding: 18px 22px 16px; min-height: 0; }
+.ph-cal { display: grid; grid-template-rows: auto auto auto auto minmax(0, 1fr); padding: 18px 22px 16px; min-height: 0; }
 .ph-cal .top { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; min-width: 0; }
 .penny-home .ph-cal .rng { display: flex; align-items: center; gap: 12px; font-family: Fraunces, Georgia, serif; font-size: 32px; font-weight: 600; white-space: nowrap; }
 .ph-cal .rng svg { color: #93c5fd; }
@@ -182,3 +182,20 @@
 .penny-home .ph-np .ctl button { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.08); display: grid; place-items: center; }
 .penny-home .ph-np .ctl button.pp { background: #3b82f6; color: #fff; }
 .ph-room { cursor: pointer; } .ph-room:active { transform: scale(.985); }
+
+/* Family photos (Home Assistant person pictures) in place of emoji avatars */
+.penny-home img.face { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.ph-person .av { overflow: hidden; }
+.ph-list .dot { overflow: hidden; }
+
+/* Calendar legend: whose color is whose */
+.ph-cal .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: -4px 0 10px; font-size: 17px; color: #b8c4dc; }
+.ph-cal .legend .lg { display: inline-flex; align-items: center; gap: 8px; }
+.ph-cal .legend i {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid; display: grid; place-items: center;
+  font-size: 14px; font-style: normal; overflow: hidden;
+}
+.ph-cal .legend .busy i {
+  border-radius: 6px; border-color: #94a3b8;
+  background: repeating-linear-gradient(135deg, rgba(148,163,184,.35) 0 4px, transparent 4px 8px);
+}

@@ -70,3 +70,15 @@ pull in / skip / needs John's call.
   on for the Nursery tile and the header alert (`white_noise_player`, `playsWhiteNoise()` in `config.ts`).
   Tapping it then stops that speaker rather than starting Penny's track on top.
 
+## penny.12 (2026-12-21)
+
+- **Pantry** menu item (`src/penny/PantryView.tsx`, `pantry.css`): the staples kept in Grocy, read from
+  `sensor.penny_pantry` (penny-view-assist `penny/pantry.py`). Low staples first, then by group; − marks one used,
+  + one bought, through `view_assist.penny_pantry` (which also adds low staples to Grocery and ticks bought ones off).
+  `penny_open` with view `pantry` opens it. Labels in all 9 languages; `hidden-tabs` and Sidebar tests updated.
+- Family photos: John's and Steph's Home Assistant person pictures replace the emoji avatars on the Penny home
+  (people, task cards, calendar legend), falling back to the emoji.
+- Week calendar legend: whose color is whose, plus the striped "Busy (work)" blocks.
+- Room tiles: camera buttons on Living Room, Kitchen and Hallway (the elevator); the Front Door tile is replaced by
+  Roof with both roof cameras (`camera_name`, `more_cameras` in `config.ts`).
+

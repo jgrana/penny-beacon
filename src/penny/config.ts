@@ -27,6 +27,10 @@ export interface PennyRoom {
   extra?: string[];
   /** go2rtc stream for a camera button on the tile. */
   camera?: string;
+  /** Title of that camera's popup (defaults to the room name). */
+  camera_name?: string;
+  /** More go2rtc streams: one extra camera button each (e.g. the second roof camera). */
+  more_cameras?: { stream: string; name: string }[];
   door?: boolean;
 }
 
@@ -81,19 +85,21 @@ export const PENNY_DEFAULTS: PennyConfig = {
     { name: 'Elevator', stream: 'entryway' },
   ],
   rooms: [
-    { name: 'Living Room', area: 'living_room', light: 'light.living_room', cover: 'cover.living_room_shades' },
+    { name: 'Living Room', area: 'living_room', light: 'light.living_room', cover: 'cover.living_room_shades', camera: 'living_room' },
     { name: 'Dining Room', area: 'dining_room', light: 'light.dining_room', cover: 'cover.dining_room_shades' },
-    { name: 'Kitchen', area: 'kitchen', light: 'light.kitchen' },
+    { name: 'Kitchen', area: 'kitchen', light: 'light.kitchen', camera: 'kitchen' },
     {
       name: 'Hallway', area: 'hallway', light: 'light.hallway_hallway', temp: 'sensor.hallway_hallway_temperature',
       humidity: 'sensor.hallway_hallway_humidity', climate: 'climate.hallway_hallway',
+      camera: 'entryway', camera_name: 'Elevator', extra: ['camera.entryway_elevator'],
     },
     { name: 'Nursery', area: 'nursery', light: 'light.nursery', noise: 'input_boolean.nursery_white_noise', camera: 'nursery' },
     { name: 'Office', area: 'office', light: 'light.office_fan_light', fan: 'fan.office_fan' },
     { name: 'Bedroom', area: 'master_bedroom', light: 'light.master_bedroom_master_bedroom', cover: 'cover.bedroom_shades' },
+    // The front door (lock + intercom) lives on the Front door camera tile and its alerts now.
     {
-      name: 'Front Door', area: 'entryway', lock: 'lock.307_third_st_front_door_main_door_station_lock', door: true,
-      extra: ['camera.307_third_st_front_door_main_door_station'],
+      name: 'Roof', area: 'roof', camera: 'roof', camera_name: 'Roof',
+      more_cameras: [{ stream: 'roof_2', name: 'Roof 2' }],
     },
   ],
   tasks: [
@@ -114,6 +120,8 @@ export const PENNY_DEFAULTS: PennyConfig = {
     'lock.307_third_st_front_door_main_door_station_lock': 'Front door lock',
     'camera.307_third_st_front_door_main_door_station': 'Front door',
     'camera.entryway_elevator': 'Elevator',
+    'camera.roof_roof_camera': 'Roof',
+    'camera.roof_roof_camera_2': 'Roof 2',
   },
   sheet_hidden: [
     'switch.penny_timer_ringing', 'switch.office_fan_away_mode', 'switch.office_fan_adaptive_learning',

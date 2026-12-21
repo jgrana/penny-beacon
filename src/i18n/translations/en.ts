@@ -31,6 +31,7 @@ export const en = {
   'nav.grocery': 'Lists',
   'nav.meals': 'Meals',
   'nav.recipes': 'Recipes',
+  'nav.pantry': 'Pantry',
   'nav.tasks': 'Tasks',
   'nav.leaderboard': 'Leaderboard',
   'nav.music': 'Music',
