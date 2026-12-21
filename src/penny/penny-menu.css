@@ -1,0 +1,55 @@
+/* Penny fork: Beacon's side menu as a drawer behind the whale button. */
+.beacon.beacon--penny-drawer {
+  grid-template-columns: minmax(0, 1fr);
+}
+.beacon--penny-drawer .beacon-main {
+  grid-column: 1;
+}
+.beacon--penny-drawer .sidebar.sidebar--desktop {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--sidebar-width);
+  z-index: 1001;
+  transform: translateX(-100%);
+  transition: transform 0.22s ease;
+  box-shadow: none;
+  padding-top: 84px; /* room for the whale button, which sits where the logo was */
+}
+.beacon--penny-drawer .sidebar .sidebar-logo {
+  display: none;
+}
+.beacon--penny-drawer-open .sidebar.sidebar--desktop {
+  transform: translateX(0);
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45);
+}
+.penny-menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(3, 7, 18, 0.45);
+}
+.penny-menu-btn {
+  position: fixed;
+  top: 14px;
+  left: 12px;
+  z-index: 1002;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.07);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s, transform 0.1s;
+}
+.penny-menu-btn:active { transform: scale(0.94); }
+.penny-menu-btn--open { background: rgba(59, 130, 246, 0.25); border-color: rgba(96, 165, 250, 0.45); }
+.penny-menu-btn img { display: block; pointer-events: none; }
+
+/* Keep each screen's top-left content clear of the button. */
+.beacon--penny-home .ph-head { padding-left: 76px; }

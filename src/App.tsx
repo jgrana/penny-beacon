@@ -7,6 +7,7 @@ import { useEnsureEventRange } from './hooks/useEnsureEventRange';
 import { PennyHome } from './penny/PennyHome';
 import { useParentHass } from './penny/useParentHass';
 import { pennyEventRange } from './penny/range';
+import { PennyMenuButton } from './penny/PennyMenuButton';
 import { rangesForView } from './utils/event-fetch-range';
 import { useFamily } from './hooks/useFamily';
 import { useWeather } from './hooks/useWeather';
@@ -451,6 +452,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
 
   const focusInvalid = !!focusMemberId && !focusMember && (members.length > 0 || focusLoadTimedOut);
   const [kioskNavRevealed, setKioskNavRevealed] = useState(false);
+  // Penny fork: inside Home Assistant the side menu is a drawer behind the whale button.
+  const [pennyNavOpen, setPennyNavOpen] = useState(false);
 
   const handleExitFocus = useCallback(() => {
     clearFocusMode();
@@ -913,6 +916,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
 
   const sidebarPos = settings.sidebarPosition || 'left';
   const showNav = kioskNavVisible(settings.kioskMode, settings.kioskRevealGesture, kioskNavRevealed);
+  const pennyDrawer = pennyHomeOn && showNav && sidebarPos === 'left';
   const offerKioskGesture = shouldOfferKioskGesture(settings.kioskMode, settings.kioskRevealGesture);
   const offerGuestGesture = guestPinConfigured(settings.guestPin) || guest.active;
   const nightMode = (
@@ -1051,7 +1055,10 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   return (
     <I18nContext.Provider value={i18n}>
     <TimerProvider>
-    <div className={`beacon ${showNav ? `beacon--sidebar-${sidebarPos}` : 'beacon--kiosk'} ${isIngress ? 'beacon--ingress' : ''} ${compact ? 'beacon--compact' : ''}`}>
+    <div className={`beacon ${showNav ? `beacon--sidebar-${sidebarPos}` : 'beacon--kiosk'} ${isIngress ? 'beacon--ingress' : ''} ${compact ? 'beacon--compact' : ''}${pennyDrawer ? ` beacon--penny-drawer${pennyNavOpen ? ' beacon--penny-drawer-open' : ''}${activeView === 'dashboard' && pennyHomeOn ? ' beacon--penny-home' : ''}` : ''}`}>
+      {pennyDrawer && (
+        <PennyMenuButton open={pennyNavOpen} onToggle={() => setPennyNavOpen((o) => !o)} onClose={() => setPennyNavOpen(false)} />
+      )}
       {/* Kiosk hides the sidebar until the corner gesture (or Escape) reveals it. */}
       {(offerKioskGesture || offerGuestGesture) && (
         <HiddenCornerGesture
@@ -1079,7 +1086,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
       {showNav && (
         <Sidebar
           activeView={activeView}
-          onChangeView={handleChangeView}
+          onChangeView={(view) => { setPennyNavOpen(false); handleChangeView(view); }}
           position={sidebarPos}
           showSettings={guest.canSee('settings')}
           hiddenTabs={settings.hiddenTabs}

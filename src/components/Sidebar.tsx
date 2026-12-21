@@ -15,7 +15,8 @@ import {
   MoreHorizontal,
   X,
 } from 'lucide-react';
-import beaconIcon from '../assets/beacon-app-icon.svg';
+// Penny fork: Penny the whale instead of the Beacon logo.
+import beaconIcon from '../penny/penny-whale.svg';
 import { useTranslation, type TranslationKey } from '../i18n';
 import { isTabHidden, splitMobileTabs, type HideableTab } from '../display/hidden-tabs';
 
@@ -85,7 +86,7 @@ export function Sidebar({
       >
         {/* Beacon logo */}
         <div className="sidebar-logo">
-          <img src={beaconIcon} alt="Beacon" width={32} height={32} />
+          <img src={beaconIcon} alt="Penny" width={40} height={40} />
         </div>
 
         {/* Main nav icons */}
