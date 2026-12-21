@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-import { createPennyRecipes } from '../../lib/penny-recipes.cjs';
+import { createPennyRecipes, planStats } from '../../lib/penny-recipes.cjs';
+import { madeLine, whenMade, whenPlanned } from './RecipesView';
 
 const env = { MEALIE_URL: 'http://mealie:9000', MEALIE_TOKEN: 'secret-token-123' };
 
@@ -70,5 +71,63 @@ describe('penny meal plan server', () => {
     await svc.planRemove('7');
     expect(writes[1]).toMatchObject({ method: 'DELETE', url: 'http://mealie:9000/api/households/mealplans/7' });
     await expect(svc.planRemove('../x')).rejects.toThrow('bad_id');
+  });
+});
+
+describe('times made, from the meal plan', () => {
+  it('counts different days up to today and finds the next planned day', () => {
+    const stats = planStats([
+      { recipeId: 'a', date: '2026-12-10' },
+      { recipeId: 'a', date: '2026-12-10' }, // lunch and dinner the same day: once
+      { recipe: { id: 'a' }, date: '2026-12-14' },
+      { recipeId: 'a', date: '2026-12-28' },
+      { recipeId: 'a', date: '2026-12-24' },
+      { recipeId: 'b', date: '2026-12-22' },
+      { title: 'Leftovers', date: '2026-12-12' },
+    ], '2026-12-21');
+    expect(stats.a).toEqual({ count: 2, last: '2026-12-14', next: '2026-12-24' });
+    expect(stats.b).toEqual({ count: 0, last: null, next: '2026-12-22' });
+  });
+
+  it('adds counts to the list, sorts recently made itself, and refreshes after a plan change', async () => {
+    let plan = [{ recipeId: 'a1', date: '2026-12-10' }];
+    const urls: string[] = [];
+    const svc = createPennyRecipes({
+      env: { ...env, TZ: 'America/New_York' },
+      request: async (url: string) => {
+        urls.push(url);
+        if (url.includes('/mealplans')) return { status: 200, headers: {}, body: Buffer.from(JSON.stringify({ items: plan })) };
+        return { status: 200, headers: {}, body: Buffer.from(JSON.stringify({
+          page: 1, total_pages: 1, total: 2,
+          items: [{ id: 'a1', slug: 'tacos', name: 'Tacos' }, { id: 'b2', slug: 'soup', name: 'Soup' }],
+        })) };
+      },
+      write: async () => ({ status: 200, body: Buffer.from('{}') }),
+    });
+    const res = fakeRes();
+    await svc.handle({ method: 'GET' } as never, res as never, '/api/penny/recipes', new URLSearchParams('sort=recent'));
+    const items = JSON.parse(res.body as string).items;
+    expect(items.map((x: { slug: string }) => x.slug)).toEqual(['tacos', 'soup']);
+    expect(items[0]).toMatchObject({ timesMade: 1, lastMade: '2026-12-10' });
+    expect(items[1]).toMatchObject({ timesMade: 0, lastMade: null });
+    expect(urls.find((u) => u.includes('/api/recipes?'))).toContain('perPage=-1');
+
+    plan = [...plan, { recipeId: 'b2', date: '2026-12-11' }];
+    await svc.planAdd({ date: '2026-12-11', mealType: 'dinner', recipeId: '00000000-0000-0000-0000-000000000000' });
+    const res2 = fakeRes();
+    await svc.handle({ method: 'GET' } as never, res2 as never, '/api/penny/recipes', new URLSearchParams('sort=recent'));
+    expect(JSON.parse(res2.body as string).items[0]).toMatchObject({ slug: 'soup', timesMade: 1 });
+  });
+
+  it('words the made line', () => {
+    const now = new Date(2026, 11, 21, 18);
+    expect(whenMade('2026-12-21', now)).toBe('today');
+    expect(whenMade('2026-12-20', now)).toBe('yesterday');
+    expect(whenMade('2026-12-16', now)).toBe('5 days ago');
+    expect(whenMade('2026-11-02', now)).toBe('Nov 2');
+    expect(whenPlanned('2026-12-22', now)).toBe('tomorrow');
+    expect(whenPlanned('2026-12-21', now)).toBeNull();
+    expect(madeLine(0, null)).toBe('Not made yet');
+    expect(madeLine(3, null)).toBe('Made 3 times');
   });
 });

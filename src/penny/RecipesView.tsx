@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  CalendarPlus, Check, ChefHat, Clock, ExternalLink, Search, ShoppingCart, Star, Users, X,
+  CalendarPlus, Check, ChefHat, Clock, ExternalLink, History, Search, ShoppingCart, Star, Users, X,
 } from 'lucide-react';
 import { getIngressBasePath, isAddOn } from '../utils/ha-env';
 import { withDeviceSession } from '../api/device-session';
@@ -19,6 +19,10 @@ export interface RecipeSummary {
   id: string; slug: string; name: string; description: string; hasImage: boolean; rating: number | null;
   totalTime: string | null; prepTime: string | null; servings: number | null; yield: string | null;
   tags: Organizer[]; categories: Organizer[]; dateAdded: string | null; lastMade: string | null;
+  /** Different days up to today it was on the meal plan. lastMade is the latest of those (YYYY-MM-DD). */
+  timesMade?: number;
+  /** Its next day on the meal plan after today (YYYY-MM-DD). */
+  nextPlanned?: string | null;
 }
 interface RecipeDetail extends RecipeSummary {
   performTime: string | null; cookTime: string | null; orgURL: string | null;
@@ -69,6 +73,47 @@ export function shortTime(t: string | null): string | null {
   return t.replace(/hours?/i, 'h').replace(/minutes?|mins?/i, 'min').trim();
 }
 
+/** "today", "yesterday", "5 days ago", else "Dec 14" (with the year when it is not this year). */
+/** A meal plan day (YYYY-MM-DD) is a local date; anything else is a timestamp. */
+function parseDay(v: string): Date {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(v);
+}
+
+export function whenMade(iso: string | null | undefined, now = new Date()): string | null {
+  if (!iso) return null;
+  const d = parseDay(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const ago = Math.round((day(now) - day(d)) / 86400000);
+  if (ago <= 0) return 'today';
+  if (ago === 1) return 'yesterday';
+  if (ago < 14) return `${ago} days ago`;
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
+}
+
+/** "tomorrow", "Friday" (within a week), else "Jan 4". */
+export function whenPlanned(day: string | null | undefined, now = new Date()): string | null {
+  if (!day) return null;
+  const d = parseDay(day);
+  if (Number.isNaN(d.getTime())) return null;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const ahead = Math.round((d.getTime() - start) / 86400000);
+  if (ahead <= 0) return null;
+  if (ahead === 1) return 'tomorrow';
+  if (ahead < 7) return d.toLocaleDateString('en-US', { weekday: 'long' });
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+/** "Made 3 times · last 5 days ago", "Not made yet · planned tomorrow", or "Not made yet". From the meal plan. */
+export function madeLine(times: number | undefined, last: string | null | undefined, next?: string | null): string {
+  const when = whenMade(last);
+  const n = times || (when ? 1 : 0);
+  const made = n ? `Made ${n === 1 ? 'once' : `${n} times`}${when ? ` · last ${when}` : ''}` : 'Not made yet';
+  const planned = whenPlanned(next);
+  return planned ? `${made} · planned ${planned}` : made;
+}
+
 export function RecipesView({ hass, openSlug, onOpened }: { hass: Hass | null; openSlug?: string | null; onOpened?: () => void }) {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
@@ -89,7 +134,7 @@ export function RecipesView({ hass, openSlug, onOpened }: { hass: Hass | null; o
   useEffect(() => {
     if (!openSlug) return;
     setOpen({ id: '', slug: openSlug, name: '', description: '', hasImage: false, rating: null, totalTime: null, prepTime: null,
-      servings: null, yield: null, tags: [], categories: [], dateAdded: null, lastMade: null });
+      servings: null, yield: null, tags: [], categories: [], dateAdded: null, lastMade: null, timesMade: 0, nextPlanned: null });
     onOpened?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openSlug]);
@@ -239,6 +284,9 @@ export function RecipesView({ hass, openSlug, onOpened }: { hass: Hass | null; o
                 <span>
                   {[shortTime(r.totalTime), r.categories[0]?.name].filter(Boolean).join(' · ') || r.tags.slice(0, 2).map((t) => t.name).join(' · ')}
                 </span>
+                <span className={`rc-made ${r.timesMade || r.lastMade || r.nextPlanned ? '' : 'never'}`}>
+                  <History size={16} /><span>{madeLine(r.timesMade, r.lastMade, r.nextPlanned)}</span>
+                </span>
               </div>
             </button>
           ))}
@@ -329,7 +377,7 @@ export function RecipeSheet({ summary, hass, onClose, actions, planFor }: {
   });
 
   const x = (r || { description: '', hasImage: true, rating: null, totalTime: null, prepTime: null, servings: null, yield: null,
-    tags: [], categories: [], dateAdded: null, lastMade: null, ...summary }) as RecipeSummary;
+    tags: [], categories: [], dateAdded: null, lastMade: null, timesMade: 0, nextPlanned: null, ...summary }) as RecipeSummary;
   const times = [
     shortTime(x.prepTime) && `Prep ${shortTime(x.prepTime)}`,
     r && shortTime(r.cookTime || r.performTime) && `Cook ${shortTime(r.cookTime || r.performTime)}`,
@@ -349,6 +397,7 @@ export function RecipeSheet({ summary, hass, onClose, actions, planFor }: {
               {times.map((t) => <span key={t}><Clock size={18} />{t}</span>)}
               {serves && <span><Users size={18} />{serves}</span>}
               {x.rating ? <span><Star size={18} fill="currentColor" />{x.rating}</span> : null}
+              {r && <span><History size={18} />{madeLine(r.timesMade, r.lastMade, r.nextPlanned)}</span>}
             </div>
           </div>
         </div>
