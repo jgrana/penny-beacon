@@ -38,7 +38,7 @@ export function PennyMenuButton({ open, onToggle, onClose }: Props) {
         aria-label={open ? 'Close menu' : 'Open menu'}
         aria-expanded={open}
       >
-        <img src={whale} alt="" width={52} height={52} />
+        <img src={whale} alt="" width={48} height={48} />
       </button>
     </>
   );

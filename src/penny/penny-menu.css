@@ -1,21 +1,22 @@
 /* Penny fork: Beacon's side menu as a drawer behind the whale button. */
 .beacon.beacon--penny-drawer {
   grid-template-columns: minmax(0, 1fr);
+  --sidebar-width: 76px;
 }
-.beacon--penny-drawer .beacon-main {
-  grid-column: 1;
+.beacon.beacon--penny-drawer .beacon-main {
+  grid-column: 1 / -1;
 }
 .beacon--penny-drawer .sidebar.sidebar--desktop {
   position: fixed;
   top: 0;
   bottom: 0;
   left: 0;
-  width: var(--sidebar-width);
+  width: 124px;
   z-index: 1001;
   transform: translateX(-100%);
   transition: transform 0.22s ease;
   box-shadow: none;
-  padding-top: 84px; /* room for the whale button, which sits where the logo was */
+  padding-top: 80px; /* room for the whale button, which sits where the logo was */
 }
 .beacon--penny-drawer .sidebar .sidebar-logo {
   display: none;
@@ -32,11 +33,11 @@
 }
 .penny-menu-btn {
   position: fixed;
-  top: 14px;
+  top: 8px;
   left: 12px;
   z-index: 1002;
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
   border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.07);
@@ -52,4 +53,28 @@
 .penny-menu-btn img { display: block; pointer-events: none; }
 
 /* Keep each screen's top-left content clear of the button. */
-.beacon--penny-home .ph-head { padding-left: 76px; }
+.beacon--penny-home .ph-head { padding-left: 74px; }
+
+/* Bigger touch targets now that the menu is an overlay, not a column. */
+.beacon--penny-drawer .sidebar--desktop .sidebar-icon {
+  width: 100px;
+  height: 72px;
+  margin: 2px auto;
+}
+.beacon--penny-drawer .sidebar--desktop .sidebar-icon svg { width: 30px; height: 30px; }
+.beacon--penny-drawer .sidebar--desktop .sidebar-icon-label { font-size: 14px; }
+.beacon--penny-drawer .beacon-header {
+  min-height: 76px;
+  padding-left: 88px;
+}
+.beacon--penny-drawer .chores-view-header,
+.beacon--penny-drawer .meals-view-header {
+  padding-left: 88px;
+  min-height: 76px;
+}
+.beacon--penny-drawer .settings-nav-header {
+  padding-left: 84px;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+}
