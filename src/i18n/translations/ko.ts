@@ -25,6 +25,7 @@ export const ko: Record<TranslationKey, string> = {
   'nav.chores': '집안일',
   'nav.grocery': '목록',
   'nav.meals': '식사',
+  'nav.recipes': '레시피',
   'nav.tasks': '할 일',
   'nav.leaderboard': '순위표',
   'nav.music': '음악',

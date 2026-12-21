@@ -8,6 +8,7 @@ import { PennyHome } from './penny/PennyHome';
 import { useParentHass } from './penny/useParentHass';
 import { pennyEventRange } from './penny/range';
 import { PennyMenuButton } from './penny/PennyMenuButton';
+import { RecipesView } from './penny/RecipesView';
 import { rangesForView } from './utils/event-fetch-range';
 import { useFamily } from './hooks/useFamily';
 import { useWeather } from './hooks/useWeather';
@@ -1158,6 +1159,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
               </button>
             )}
           </>
+        ) : activeView === 'recipes' ? (
+          <RecipesView hass={pennyHass} />
         ) : activeView === 'chores' ? (
           settings.choresEnabled ? (
             <ChoresView guestActive={guest.active} />

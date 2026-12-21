@@ -11,6 +11,7 @@ export const HIDEABLE_TABS = [
   'chores',
   'grocery',
   'meals',
+  'recipes', // Penny fork: Mealie recipe book
   'tasks',
   'leaderboard',
   'music',

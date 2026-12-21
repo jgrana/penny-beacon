@@ -113,6 +113,8 @@ const googlePhotos = createGooglePhotoCache({
 // Mealie URL and token stay in the environment. Nothing here writes them
 // into runtime-config.js or a JSON response.
 const mealieService = createMealieService({ env: process.env });
+// Penny fork: read-only recipe book (lib/penny-recipes.cjs).
+const pennyRecipes = require('./lib/penny-recipes.cjs').createPennyRecipes({ env: process.env });
 
 const MIME_TYPES = {
   '.html': 'text/html',
@@ -1825,6 +1827,13 @@ function handleRequest(req, res) {
   // Google Photos shared-album cache. The browser never calls Google.
   if (req.url.startsWith('/beacon-api/google-photos')) {
     googlePhotos.handle(req, res);
+    return;
+  }
+
+  // Penny fork: recipe book routes, same session gate as Mealie.
+  if (pathname.startsWith('/api/penny/')) {
+    if (!requireSession(req, res)) return;
+    pennyRecipes.handle(req, res, pathname, new URL(req.url, 'http://localhost').searchParams);
     return;
   }
 
