@@ -82,3 +82,6 @@ pull in / skip / needs John's call.
 - Room tiles: camera buttons on Living Room, Kitchen and Hallway (the elevator); the Front Door tile is replaced by
   Roof with both roof cameras (`camera_name`, `more_cameras` in `config.ts`).
 
+## penny.13 (2026-12-21)
+
+- Room sheets are only as tall as their content (max: the old full height, then they scroll).

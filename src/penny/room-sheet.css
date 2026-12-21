@@ -7,7 +7,8 @@
 }
 @keyframes rs-fade { from { opacity: 0; } }
 .rs-sheet {
-  width: calc(100% - 48px); max-width: 1040px; height: calc(100% - 140px);
+  /* Only as tall as the room needs; big rooms scroll inside. */
+  width: calc(100% - 48px); max-width: 1040px; height: auto; max-height: calc(100% - 140px);
   margin-bottom: 24px; border-radius: 36px; overflow: hidden;
   display: flex; flex-direction: column;
   color: #eaf0ff; font-family: Inter, 'DejaVu Sans', system-ui, sans-serif;
@@ -39,7 +40,7 @@
 .rs-sheet .rs-all.on { background: rgba(251,191,36,.2); color: #fcd34d; }
 .rs-sheet .rs-close { width: 64px; height: 64px; border-radius: 22px; background: rgba(255,255,255,.08); display: grid; place-items: center; }
 
-.rs-body { flex: 1; overflow-y: auto; padding: 8px 32px 36px; -webkit-overflow-scrolling: touch; }
+.rs-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 8px 32px 36px; -webkit-overflow-scrolling: touch; }
 .rs-section { margin-top: 26px; }
 .rs-section-hd { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; color: #93c5fd; }
 .rs-section-hd h3 { margin: 0; font-size: 19px; letter-spacing: .14em; text-transform: uppercase; color: #8b9bb8; font-weight: 600; }
