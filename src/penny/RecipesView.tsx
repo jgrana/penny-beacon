@@ -5,7 +5,7 @@
  * Data comes from Beacon's server (lib/penny-recipes.cjs), which holds the
  * Mealie token; grocery and meal plan writes go through Home Assistant.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   CalendarPlus, Check, ChefHat, Clock, ExternalLink, Search, ShoppingCart, Star, Users, X,
 } from 'lucide-react';
@@ -37,7 +37,7 @@ const SORTS = [
 const PAGE = 36;
 const GROCERY_LIST = 'todo.shopping_list';
 
-function apiBase(): string {
+export function apiBase(): string {
   try {
     return isAddOn() ? getIngressBasePath().replace(/\/$/, '') : '';
   } catch {
@@ -47,7 +47,7 @@ function apiBase(): string {
 export const recipeImage = (id: string, size: 'tiny' | 'min' | 'original') =>
   withDeviceSession(`${apiBase()}/api/penny/recipe-image/${encodeURIComponent(id)}/${size}`);
 
-async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(`${apiBase()}${path}`, { cache: 'no-store', signal });
   if (!res.ok) {
     let code = `http_${res.status}`;
@@ -243,7 +243,28 @@ export function RecipesView({ hass }: { hass: Hass | null }) {
 }
 
 /* ------------------------------------------------------------------ recipe sheet */
-function RecipeSheet({ summary, hass, onClose }: { summary: RecipeSummary; hass: Hass | null; onClose: () => void }) {
+export async function postJson<T>(path: string, method: 'POST' | 'DELETE', body?: unknown): Promise<T> {
+  const res = await fetch(`${apiBase()}${path}`, {
+    method,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`http_${res.status}`);
+  return res.json() as Promise<T>;
+}
+
+export const dayKeyOf = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+export function RecipeSheet({ summary, hass, onClose, actions, planFor }: {
+  summary: Pick<RecipeSummary, 'id' | 'slug' | 'name'> & Partial<RecipeSummary>;
+  hass: Hass | null;
+  onClose: () => void;
+  /** Extra buttons (the meal plan uses this for Remove and Swap). */
+  actions?: ReactNode;
+  /** Hide the Plan for dinner button when the recipe is already planned. */
+  planFor?: false;
+}) {
   const [r, setR] = useState<RecipeDetail | null>(null);
   const [error, setError] = useState(false);
   const [have, setHave] = useState<Set<number>>(new Set());
@@ -283,15 +304,10 @@ function RecipeSheet({ summary, hass, onClose }: { summary: RecipeSummary; hass:
   };
 
   const plan = async (date: Date, label: string) => {
-    if (!hass || !r) return;
+    if (!r) return;
     setPlanning(false);
     try {
-      const entries = await hass.callWS<{ entry_id: string }[]>({ type: 'config_entries/get', domain: 'mealie' });
-      if (!entries.length) throw new Error('no mealie');
-      const d = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-      await hass.callService('mealie', 'set_mealplan', {
-        config_entry_id: entries[0].entry_id, date: d, entry_type: 'dinner', recipe_id: r.id,
-      });
+      await postJson('/api/penny/meal-plan', 'POST', { date: dayKeyOf(date), mealType: 'dinner', recipeId: r.id });
       say(`Planned for dinner ${label.toLowerCase()}.`);
     } catch {
       say('Couldn’t add it to the meal plan.');
@@ -303,7 +319,8 @@ function RecipeSheet({ summary, hass, onClose }: { summary: RecipeSummary; hass:
     return { d, label: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.toLocaleDateString('en-US', { weekday: 'long' }) };
   });
 
-  const x = r || summary;
+  const x = (r || { description: '', hasImage: true, rating: null, totalTime: null, prepTime: null, servings: null, yield: null,
+    tags: [], categories: [], dateAdded: null, lastMade: null, ...summary }) as RecipeSummary;
   const times = [
     shortTime(x.prepTime) && `Prep ${shortTime(x.prepTime)}`,
     r && shortTime(r.cookTime || r.performTime) && `Cook ${shortTime(r.cookTime || r.performTime)}`,
@@ -336,10 +353,13 @@ function RecipeSheet({ summary, hass, onClose }: { summary: RecipeSummary; hass:
             </div>
           )}
 
-          {hass && r && (
+          {r && (
             <div className="rc-actions">
-              <button type="button" onClick={addToGrocery}><ShoppingCart size={22} />Add ingredients to Grocery</button>
-              <button type="button" onClick={() => setPlanning((v) => !v)} className={planning ? 'on' : ''}><CalendarPlus size={22} />Plan for dinner</button>
+              {actions}
+              {hass && <button type="button" onClick={addToGrocery}><ShoppingCart size={22} />Add ingredients to Grocery</button>}
+              {planFor !== false && (
+                <button type="button" onClick={() => setPlanning((v) => !v)} className={planning ? 'on' : ''}><CalendarPlus size={22} />Plan for dinner</button>
+              )}
               {r.orgURL && <span className="rc-src"><ExternalLink size={18} />{new URL(r.orgURL).hostname.replace(/^www\./, '')}</span>}
             </div>
           )}

@@ -112,9 +112,11 @@ const googlePhotos = createGooglePhotoCache({
 });
 // Mealie URL and token stay in the environment. Nothing here writes them
 // into runtime-config.js or a JSON response.
-const mealieService = createMealieService({ env: process.env });
-// Penny fork: read-only recipe book (lib/penny-recipes.cjs).
-const pennyRecipes = require('./lib/penny-recipes.cjs').createPennyRecipes({ env: process.env });
+// Penny fork: the meal plan cache is shared so Penny's meal plan writes clear it.
+const pennyMealieCache = new Map();
+const mealieService = createMealieService({ env: process.env, cache: pennyMealieCache });
+// Penny fork: recipe book and meal plan (lib/penny-recipes.cjs).
+const pennyRecipes = require('./lib/penny-recipes.cjs').createPennyRecipes({ env: process.env, mealieCache: pennyMealieCache });
 
 const MIME_TYPES = {
   '.html': 'text/html',

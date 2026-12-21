@@ -9,6 +9,7 @@ import { useParentHass } from './penny/useParentHass';
 import { pennyEventRange } from './penny/range';
 import { PennyMenuButton } from './penny/PennyMenuButton';
 import { RecipesView } from './penny/RecipesView';
+import { PennyMealsView } from './penny/PennyMealsView';
 import { rangesForView } from './utils/event-fetch-range';
 import { useFamily } from './hooks/useFamily';
 import { useWeather } from './hooks/useWeather';
@@ -1184,7 +1185,9 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
         ) : activeView === 'settings' ? (
           settingsView
         ) : activeView === 'meals' ? (
-          <MealsView
+          pennyHomeOn ? (
+            <PennyMealsView hass={pennyHass} weekStartsOn={settings.weekStartsOn} />
+          ) : <MealsView
             weekStartsOn={settings.weekStartsOn}
             groceryListId={settings.defaultGroceryList || 'beacon-shopping'}
             mealieSkipDuplicates={settings.mealieSkipDuplicates === true}
