@@ -15,6 +15,7 @@ as the Dashboard screen and the Penny look.
 | Loads today + 6 days of events while the Penny home is up | `src/App.tsx` (search "Penny fork") |
 | `pennyHome` setting and its toggle in Settings > Appearance | `src/hooks/useSettings.ts`, `src/components/SettingsView.tsx`, `scripts/settings-reference.mjs` |
 | "Penny" theme (dark navy) | `src/styles/themes/penny.ts` |
+| Inside Home Assistant the side menu is a drawer: the Penny whale button (top left) opens it; a pick, a tap outside or 30 s idle closes it. The whale replaces the Beacon logo | `src/penny/PennyMenuButton.tsx`, `src/penny/penny-menu.css`, `src/App.tsx`, `src/components/Sidebar.tsx` |
 | Our app manifest, image `ghcr.io/jgrana/penny-beacon`, aarch64 only | `penny_beacon/config.yaml` |
 | Image build: `.github/workflows/penny-build.yml` (root build context, `.dockerignore`). Upstream's workflows are deleted here | `.github/` |
 | Store name | `repository.yaml` |
@@ -43,7 +44,7 @@ git merge upstream/main                    # or cherry-pick single fixes
 Conflicts to expect:
 
 - `.github/workflows/*` that upstream changed: keep them deleted (`git rm`).
-- `src/App.tsx`, `src/hooks/useSettings.ts`, `SettingsView.tsx`,
+- `src/App.tsx`, `src/components/Sidebar.tsx`, `src/hooks/useSettings.ts`, `src/hooks/useTheme.ts`, `SettingsView.tsx`,
   `scripts/settings-reference.mjs`: re-apply the small "Penny fork" blocks.
 
 Then `npx tsc --noEmit && npx vitest run src/penny && npm run build`, bump
