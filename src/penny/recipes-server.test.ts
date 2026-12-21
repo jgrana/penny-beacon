@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-import { createPennyRecipes, planStats } from '../../lib/penny-recipes.cjs';
+import { createPennyRecipes, dayOf, planStats } from '../../lib/penny-recipes.cjs';
 import { madeLine, whenMade, whenPlanned } from './RecipesView';
 
 const env = { MEALIE_URL: 'http://mealie:9000', MEALIE_TOKEN: 'secret-token-123' };
@@ -111,12 +111,33 @@ describe('times made, from the meal plan', () => {
     expect(items[0]).toMatchObject({ timesMade: 1, lastMade: '2026-12-10' });
     expect(items[1]).toMatchObject({ timesMade: 0, lastMade: null });
     expect(urls.find((u) => u.includes('/api/recipes?'))).toContain('perPage=-1');
+    const planUrl = new URL(urls.find((u) => u.includes('/mealplans')) as string);
+    expect(planUrl.searchParams.get('start_date')).toBe('2000-01-01');
+    expect(planUrl.searchParams.get('end_date')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
     plan = [...plan, { recipeId: 'b2', date: '2026-12-11' }];
     await svc.planAdd({ date: '2026-12-11', mealType: 'dinner', recipeId: '00000000-0000-0000-0000-000000000000' });
     const res2 = fakeRes();
     await svc.handle({ method: 'GET' } as never, res2 as never, '/api/penny/recipes', new URLSearchParams('sort=recent'));
     expect(JSON.parse(res2.body as string).items[0]).toMatchObject({ slug: 'soup', timesMade: 1 });
+  });
+
+  it('writes days as YYYY-MM-DD even where the locale formats them differently', () => {
+    const ts = Date.UTC(2026, 11, 22, 3); // 10 PM on Dec 21 in New York
+    expect(dayOf(ts, 'America/New_York')).toBe('2026-12-21');
+    expect(dayOf(ts, 'UTC')).toBe('2026-12-22');
+    expect(dayOf(ts, 'Not/AZone')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(dayOf(ts, undefined)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(dayOf(NaN, 'UTC')).toBeNull();
+    // The app image's Node formats en-CA dates as 12/21/2026; that must not leak out.
+    const real = Date.prototype.toLocaleDateString;
+    Date.prototype.toLocaleDateString = function () { return '12/21/2026'; };
+    try {
+      expect(dayOf(ts, 'America/New_York')).toBe('2026-12-21');
+      expect(dayOf(ts, undefined)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    } finally {
+      Date.prototype.toLocaleDateString = real;
+    }
   });
 
   it('words the made line', () => {
