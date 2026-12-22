@@ -977,7 +977,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
 
   // Kid Display mode: replace the entire shell (same pattern as onboarding)
   const showVoiceAssist = voiceAssistVisible(settings.voiceButton);
-  const voiceControl = showVoiceAssist ? (
+  // Penny fork: not on the Penny home, where it would sit on the rooms. It is on every other screen.
+  const voiceControl = showVoiceAssist && !(pennyHomeOn && activeView === 'dashboard') ? (
     <VoiceAssist
       placement={showNav ? (sidebarPos === 'right' ? 'sidebar-right' : sidebarPos === 'bottom' ? 'sidebar-bottom' : 'sidebar-left') : 'kiosk'}
       getClient={client}

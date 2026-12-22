@@ -1,21 +1,26 @@
 /**
  * Penny fork: the next seven dinners on the home screen, from the same Mealie meal
  * plan as the Meals screen and Penny's voice. Starts at tonight, so an eaten dinner
- * never takes a place. Tap a dinner for the recipe (Swap, Remove), tap an empty day
- * to pick one from the suggestions.
+ * never takes a place. Tap a dinner for the recipe (Swap, Eating out, Clear), tap an
+ * empty day to pick one from the suggestions.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChefHat, ChevronRight, Plus, RefreshCw, Trash2, UtensilsCrossed, X } from 'lucide-react';
+import { ChevronRight, Plus, RefreshCw, Trash2, Utensils, UtensilsCrossed, X } from 'lucide-react';
 import { usePennyOpen, type Hass } from './useParentHass';
 import { RecipeSheet, dayKeyOf, getJson, postJson, recipeImage, type RecipeSummary } from './RecipesView';
-import { MealPicker, suggestMeals, type PlanEntry } from './PennyMealsView';
+import { MealPicker, NoteIcon, suggestMeals, type PlanEntry } from './PennyMealsView';
 import './recipes.css';
 import './meals.css';
 import './dinner-strip.css';
 
 export const DINNER_DAYS = 7;
 const NOT_DINNER = new Set(['breakfast', 'lunch', 'snack', 'drink', 'dessert']);
+
+/** Everything planned for that evening: the dinner and any sides, not breakfast or lunch. */
+export function eveningOf(entries: PlanEntry[], date: string): PlanEntry[] {
+  return entries.filter((e) => e.date === date && !NOT_DINNER.has(e.mealType));
+}
 
 export interface DinnerDay { key: string; date: Date; label: string; main: PlanEntry | null; more: number }
 
@@ -24,7 +29,7 @@ export function dinnerDays(entries: PlanEntry[], today: Date, count = DINNER_DAY
   return Array.from({ length: count }, (_, i) => {
     const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
     const key = dayKeyOf(date);
-    const here = entries.filter((e) => e.date === key && !NOT_DINNER.has(e.mealType))
+    const here = eveningOf(entries, key)
       .sort((a, b) => Number(b.mealType === 'dinner') - Number(a.mealType === 'dinner'));
     return {
       key, date, main: here[0] || null, more: Math.max(0, here.length - 1),
@@ -76,13 +81,24 @@ export function DinnerStrip({ hass, onOpenMeals }: { hass: Hass; onOpenMeals?: (
   };
   const del = (e: PlanEntry) => postJson(`/api/penny/meal-plan/${encodeURIComponent(String(e.id))}`, 'DELETE');
 
+  // "Eating out" and "Clear" mean the whole evening, sides included.
+  const clearDay = async (date: string) => { for (const e of eveningOf(entries, date)) await del(e); };
+  const replaceDay = async (date: string, p: { recipeId?: string; title?: string }) => {
+    const old = eveningOf(entries, date);
+    await postJson('/api/penny/meal-plan', 'POST', { date, mealType: 'dinner', ...p });
+    for (const e of old) await del(e);
+  };
+
   const days = useMemo(() => dinnerDays(entries, today), [entries, today]);
   const plannedIds = useMemo(() => new Set(entries.map((e) => e.recipe?.id).filter(Boolean) as string[]), [entries]);
 
   const buttons = (e: PlanEntry) => (
     <>
       <button type="button" onClick={() => pick(e.date, e)}><RefreshCw size={22} />Swap</button>
-      <button type="button" className="danger" onClick={() => { setOpen(null); change(() => del(e)); }}><Trash2 size={22} />Remove</button>
+      {e.title !== 'Eating out' && (
+        <button type="button" onClick={() => { setOpen(null); change(() => replaceDay(e.date, { title: 'Eating out' })); }}><Utensils size={22} />Eating out</button>
+      )}
+      <button type="button" className="danger" onClick={() => { setOpen(null); change(() => clearDay(e.date)); }}><Trash2 size={22} />Clear</button>
     </>
   );
 
@@ -107,7 +123,7 @@ export function DinnerStrip({ hass, onOpenMeals }: { hass: Hass; onOpenMeals?: (
             >
               {photo && <img src={photo} alt="" />}
               <span className="day">{d.label}</span>
-              {d.main ? <>{!photo && <ChefHat className="ic" size={30} />}<span className="nm">{name}{d.more ? ` +${d.more}` : ''}</span></>
+              {d.main ? <>{!photo && <NoteIcon title={name} className="ic" size={34} />}<span className="nm">{name}{d.more ? ` +${d.more}` : ''}</span></>
                 : <Plus className="ic" size={32} />}
             </button>
           );
@@ -122,12 +138,14 @@ export function DinnerStrip({ hass, onOpenMeals }: { hass: Hass; onOpenMeals?: (
               recipes={recipes}
               suggestions={suggestMeals(recipes, plannedIds, 'dinner')}
               onClose={() => setPicking(null)}
+              onClear={picking.replace ? () => { const { date } = picking; setPicking(null); change(() => clearDay(date)); } : undefined}
               onPick={(p) => {
                 const { date, replace } = picking;
                 setPicking(null);
                 change(async () => {
-                  if (replace) await del(replace);
+                  if (p.title && replace) { await replaceDay(date, p); return; }
                   await postJson('/api/penny/meal-plan', 'POST', { date, mealType: 'dinner', ...p });
+                  if (replace) await del(replace);
                 });
               }}
             />

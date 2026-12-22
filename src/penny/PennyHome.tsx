@@ -9,9 +9,9 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  AudioWaveform, BellRing, Blinds, CalendarDays, Cctv, ChevronLeft, ChevronRight, CircleAlert, Clock, Cloud, CloudDrizzle, CloudFog,
-  CloudHail, CloudLightning, CloudMoon, CloudRain, CloudRainWind, CloudSnow, CloudSun, Fan, Lightbulb,
-  LightbulbOff, Lock, LockOpen, Moon, Music, Pause, Play, SkipBack, SkipForward, Sun, Timer,
+  AudioWaveform, BellRing, CalendarDays, Cctv, ChevronLeft, ChevronRight, CircleAlert, Clock, Cloud, CloudDrizzle, CloudFog,
+  CloudHail, CloudLightning, CloudMoon, CloudRain, CloudRainWind, CloudSnow, CloudSun, DoorOpen, Fan, Lightbulb,
+  LightbulbOff, Moon, Music, Pause, Play, SkipBack, SkipForward, Sun, Timer,
   Video, WifiOff, Wind,
 } from 'lucide-react';
 import type { CalendarEvent } from '../types';
@@ -154,12 +154,10 @@ export function PennyHome({
         <WeekCalendar cfg={cfg} st={st} members={members} events={events} page={calPage} onPage={onCalPage}
           onOpen={onOpenCalendar} onEventClick={onEventClick} />
         <DinnerStrip hass={hass} onOpenMeals={onOpenMeals} />
-        <Rooms cfg={cfg} st={st} toggle={toggle} onOpen={setOpenRoom}
-          onCamera={(stream, name) => popup({ type: 'custom:penny-camera', stream, name })}
-          onDoor={() => popup({ type: 'custom:penny-door' })} />
         <BottomBoard hass={hass} cfg={cfg} member={member} tint={hexA} onOpenGrocery={onOpenGrocery} onNotes={onOpenNotes}
           face={(t) => <Face photo={personPhoto(cfg, st, t.member)} fallback={member(t.member)?.avatar || t.title[0]} />} />
         <NowPlaying hass={hass} cfg={cfg} />
+        <Rooms cfg={cfg} st={st} toggle={toggle} onOpen={setOpenRoom} />
       </div>
       {openRoom && (
         <RoomSheet
@@ -559,9 +557,8 @@ function WeekCalendar({ cfg, st, members, events, page, onPage, onOpen, onEventC
 }
 
 /* -------------------------------------------------------------------- rooms */
-function Rooms({ cfg, st, toggle, onOpen, onCamera, onDoor }: {
+function Rooms({ cfg, st, toggle, onOpen }: {
   cfg: Cfg; st: St; toggle: (id: string, service?: string) => void; onOpen: (room: Cfg['rooms'][number]) => void;
-  onCamera: (stream: string, name: string) => void; onDoor: () => void;
 }) {
   // Optimistic flips while Home Assistant catches up.
   const [pending, setPending] = useState<Record<string, number>>({});
@@ -578,35 +575,21 @@ function Rooms({ cfg, st, toggle, onOpen, onCamera, onDoor }: {
   return (
     <div className="ph-rooms">
       {cfg.rooms.map((r) => {
-        const light = st(r.light); const cover = st(r.cover); const fan = st(r.fan); const noise = st(r.noise);
-        const lock = st(r.lock); const temp = st(r.temp); const hum = st(r.humidity);
+        const light = st(r.light); const fan = st(r.fan); const noise = st(r.noise); const temp = st(r.temp);
         const lightOn = isOn(light, (s) => s.state === 'on');
-        const coverOpen = isOn(cover, (s) => s.state !== 'closed' && s.state !== 'unavailable');
         const fanOn = isOn(fan, (s) => s.state === 'on');
-        // White noise the speaker plays on its own ("Hey Google, play white noise") counts as on;
-        // tapping then stops the speaker instead of starting Penny's track over it.
-        const otherNoise = !!noise && noise.state !== 'on' && r.noise === cfg.white_noise && playsWhiteNoise(st(cfg.white_noise_player));
-        const noiseOn = isOn(noise, (s) => s.state === 'on') || otherNoise;
-        const bits: ReactNode[] = [];
-        if (temp && !isNaN(+temp.state)) bits.push(<b key="t">{Math.round(+temp.state)}°</b>);
-        if (hum && !isNaN(+hum.state)) bits.push(`${Math.round(+hum.state)}% humidity`);
-        if (!temp) {
-          if (light) {
-            bits.push(lightOn
-              ? (light.attributes.brightness ? `Lights ${Math.round(light.attributes.brightness / 2.55)}%` : 'Lights on')
-              : light.state === 'unavailable' ? 'Light offline' : 'Lights off');
-          }
-          if (fanOn) bits.push('Fan on');
-          if (noiseOn) bits.push('White noise');
-          if (lock) bits.push(lock.state === 'locked' ? 'Locked' : lock.state === 'unlocked' ? 'Unlocked' : lock.state);
-          if (!bits.length && r.camera) bits.push(`${1 + (r.more_cameras || []).length} camera${(r.more_cameras || []).length ? 's' : ''}`);
-        }
-        const btn = (kind: string, ent: HassEntity | undefined, icon: ReactNode, on: boolean) => ent && (
-          <button key={kind} type="button" className={`rb ${kind} ${on ? 'on' : ''} ${ent.state === 'unavailable' ? 'off-line' : ''}`}
-            onClick={(e) => { e.stopPropagation(); flip(ent.entity_id); }} aria-label={`${r.name} ${kind}`}>
+        // White noise the speaker plays on its own ("Hey Google, play white noise") counts too.
+        const noiseOn = noise?.state === 'on'
+          || (!!noise && r.noise === cfg.white_noise && playsWhiteNoise(st(cfg.white_noise_player)));
+        const btn = (kind: string, ent: HassEntity, icon: ReactNode, on: boolean) => (
+          <button type="button" className={`rb ${kind} ${on ? 'on' : ''} ${ent.state === 'unavailable' ? 'off-line' : ''}`}
+            onClick={(e) => { e.stopPropagation(); flip(ent.entity_id); }} aria-label={`${r.name} ${kind}`} aria-pressed={on}>
             {icon}
           </button>
         );
+        // The corner says what else is going on in there; shades, cameras and the rest are in the room sheet.
+        const corner: ReactNode = temp && !isNaN(+temp.state) ? `${Math.round(+temp.state)}°`
+          : noiseOn ? <AudioWaveform size={18} aria-label="White noise on" /> : fanOn ? <Fan size={18} aria-label="Fan on" /> : null;
         return (
           <div
             key={r.name}
@@ -615,41 +598,12 @@ function Rooms({ cfg, st, toggle, onOpen, onCamera, onDoor }: {
             tabIndex={0}
             aria-label={`${r.name} details`}
             onClick={() => onOpen(r)}
-            onKeyDown={(e) => { if (e.key === 'Enter') onOpen(r); }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onOpen(r); }}
           >
-            <div>
-              <div className="nm">{r.name}</div>
-              <div className="st">{bits.map((b, i) => <span key={i}>{i > 0 && ' · '}{b}</span>)}</div>
-            </div>
-            <div className="btns">
-              {btn('light', light, lightOn ? <Lightbulb size={28} /> : <LightbulbOff size={28} />, lightOn)}
-              {btn('cover', cover, <Blinds size={28} />, coverOpen)}
-              {btn('fan', fan, <Fan size={28} />, fanOn)}
-              {otherNoise && cfg.white_noise_player
-                ? (
-                  <button key="noise" type="button" className="rb noise on"
-                    onClick={(e) => { e.stopPropagation(); toggle(cfg.white_noise_player as string, 'media_stop'); }}
-                    aria-label={`${r.name} white noise off`}>
-                    <AudioWaveform size={28} />
-                  </button>
-                )
-                : btn('noise', noise, <AudioWaveform size={28} />, noiseOn)}
-              {r.camera && (
-                <button type="button" className="rb cam" onClick={(e) => { e.stopPropagation(); onCamera(r.camera as string, r.camera_name || r.name); }} aria-label={`${r.camera_name || r.name} camera`}>
-                  <Video size={28} />
-                </button>
-              )}
-              {(r.more_cameras || []).map((c) => (
-                <button key={c.stream} type="button" className="rb cam" onClick={(e) => { e.stopPropagation(); onCamera(c.stream, c.name); }} aria-label={`${c.name} camera`}>
-                  <Video size={28} />
-                </button>
-              ))}
-              {lock && (
-                <button type="button" className={`rb lock ${lock.state}`} onClick={(e) => { e.stopPropagation(); onDoor(); }} aria-label="Front door">
-                  {lock.state === 'unlocked' ? <LockOpen size={28} /> : <Lock size={28} />}
-                </button>
-              )}
-            </div>
+            {light ? btn('light', light, lightOn ? <Lightbulb size={30} /> : <LightbulbOff size={30} />, lightOn)
+              : <div className="rb cam">{r.camera ? <Video size={30} /> : <DoorOpen size={30} />}</div>}
+            <div className="nm">{r.name}</div>
+            {corner && <div className="corner">{corner}</div>}
           </div>
         );
       })}
@@ -665,14 +619,8 @@ function NowPlaying({ hass, cfg }: { hass: Hass; cfg: Cfg }) {
     .sort((a, b) => +new Date(b.last_changed) - +new Date(a.last_changed))[0];
   const media = (service: string) => p && hass.callService('media_player', service, {}, { entity_id: p.entity_id })
     .catch((e) => console.warn('Penny: media', e));
-  if (!p) {
-    return (
-      <div className="ph-card ph-np">
-        <div className="art"><Music size={28} /></div>
-        <div className="meta"><b className="muted">Nothing playing</b><span>Say “Hey Penny, play some music in the kitchen”</span></div>
-      </div>
-    );
-  }
+  // Nothing on: the row goes away and the calendar gets the space.
+  if (!p) return null;
   const a = p.attributes;
   const artist = a.media_artist || a.media_album_name || a.app_name;
   return (

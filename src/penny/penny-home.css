@@ -23,9 +23,18 @@
 .penny-home .muted { color: #8b9bb8; }
 
 .ph-wall {
-  height: 100%; display: grid; gap: 16px; padding: 28px 26px 24px;
-  grid-template-rows: 160px 168px 136px minmax(0, 1fr) 180px 264px 318px 84px;
+  height: 100%; display: flex; flex-direction: column; gap: 22px; padding: 28px 28px 26px;
 }
+/* Fixed rows; the calendar takes what is left, and more when nothing is playing. */
+.ph-wall > * { flex: none; }
+.ph-wall > .ph-head { height: 160px; }
+.ph-wall > .ph-wx { height: 164px; }
+.ph-wall > .ph-cams { height: 150px; }
+.ph-wall > .ph-cal { flex: 1 1 0; }
+.ph-wall > .ph-dinners { height: 204px; }
+.ph-wall > .ph-board { height: 340px; }
+.ph-wall > .ph-np { height: 84px; }
+.ph-wall > .ph-rooms { height: 116px; }
 .ph-card { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.08); border-radius: 28px; }
 
 /* header */
@@ -144,24 +153,18 @@
 .ph-ev.short b { font-size: 14px; }
 .ph-ev.busy { background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(255,255,255,.04) 8px 16px); cursor: default; }
 
-/* rooms */
-.ph-rooms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.ph-room { padding: 10px 16px 11px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
-.ph-room .nm { font-size: 21px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ph-room .st { font-size: 17px; color: #8b9bb8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ph-room .st b { font-family: Fraunces, Georgia, serif; font-size: 22px; line-height: 1; color: #eaf0ff; font-weight: 600; margin-right: 6px; }
-.ph-room .btns { display: flex; gap: 8px; flex-wrap: wrap; }
-.penny-home .rb {
-  width: 52px; height: 50px; border-radius: 15px; background: rgba(255,255,255,.07); display: grid; place-items: center; color: #94a3b8;
-}
-.penny-home .rb.on.light { background: rgba(251,191,36,.22); color: #fcd34d; }
-.penny-home .rb.on.cover { background: rgba(167,139,250,.22); color: #c4b5fd; }
-.penny-home .rb.on.fan { background: rgba(52,211,153,.2); color: #6ee7b7; }
-.penny-home .rb.on.noise { background: rgba(129,140,248,.25); color: #c7d2fe; }
+/* rooms: one row along the bottom. The bulb switches the main light, the rest of the tile opens the room. */
+.ph-rooms { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
+.ph-room { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 8px 4px; border-radius: 24px; min-width: 0; cursor: pointer; }
+.ph-room:active { transform: scale(.97); }
+.ph-room .nm { max-width: 100%; font-size: 17px; font-weight: 600; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph-room .corner { position: absolute; right: 9px; top: 9px; font-size: 16px; font-weight: 700; line-height: 1; color: #c7d2fe; }
+.penny-home .rb { width: 64px; height: 60px; border-radius: 18px; background: rgba(255,255,255,.07); display: grid; place-items: center; color: #94a3b8; }
+.penny-home .rb.on.light { background: rgba(251,191,36,.24); color: #fcd34d; }
 .penny-home .rb.cam { color: #cbd5e1; }
-.penny-home .rb.lock.unlocked { background: rgba(239,68,68,.2); color: #fca5a5; }
 .penny-home .rb.off-line { opacity: .35; }
-.ph-room.lit { background: linear-gradient(160deg, rgba(251,191,36,.10), rgba(255,255,255,.05) 60%); }
+.ph-room.lit { background: linear-gradient(180deg, rgba(251,191,36,.14), rgba(255,255,255,.05) 70%); }
+.ph-room.lit .nm { color: #fff; }
 
 /* the bottom board: shared to-dos, and the stuck note over groceries */
 .ph-board { display: grid; grid-template-columns: minmax(0, 1fr) 332px; gap: 16px; min-height: 0; }
@@ -206,8 +209,7 @@
 .ph-list.bare { flex: 0 0 auto; min-height: 0; justify-content: center; margin-top: auto; }
 
 /* now playing */
-.ph-np { display: flex; align-items: center; gap: 16px; padding: 10px 14px 10px 88px; min-width: 0; }
-/* 88px: Beacon's floating "Type a command" button sits over the card's left end. */
+.ph-np { display: flex; align-items: center; gap: 16px; padding: 10px 14px; min-width: 0; }
 .ph-np .art {
   width: 62px; height: 62px; border-radius: 14px; background: #1e293b center/cover; flex: none; display: grid; place-items: center; color: #64748b;
 }
@@ -217,7 +219,6 @@
 .ph-np .ctl { display: flex; gap: 8px; }
 .penny-home .ph-np .ctl button { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.08); display: grid; place-items: center; }
 .penny-home .ph-np .ctl button.pp { background: #3b82f6; color: #fff; }
-.ph-room { cursor: pointer; } .ph-room:active { transform: scale(.985); }
 
 /* Family photos (Home Assistant person pictures) in place of emoji avatars */
 .penny-home img.face { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }

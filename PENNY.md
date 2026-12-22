@@ -173,3 +173,13 @@ pull in / skip / needs John's call.
 - Calendar pages (`useSwipe.ts`, `pennyPageRange`): swipe or arrows move five days; "Back to today" or 2 minutes untouched
   returns. The page number lives in `App.tsx`, which loads the page on screen and its neighbours. The legend shows faces only.
 - Cameras, dinners and rooms are a little shorter to make room.
+
+## Rooms along the bottom, roomier layout (penny.28, 2026-12-21)
+
+- Rooms are one row at the very bottom: the bulb switches the main light, the rest of the tile opens the room sheet
+  (shades, fan, white noise, cameras). The corner shows the hallway temperature, or that white noise or a fan is on.
+- Now playing only appears while something is playing or paused; the calendar gets the space otherwise. `.ph-wall` is a
+  flex column with fixed row heights and a flexible calendar.
+- Beacon's floating voice/command button is hidden on the Penny home only (`App.tsx`).
+- Dinners: the recipe popup has Swap, Eating out and Clear; the picker starts with Leftovers, Eating out, Takeout, Pizza
+  night (and Clear when the day has a dinner). Eating out and Clear apply to the whole evening, sides included.

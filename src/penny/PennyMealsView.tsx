@@ -6,7 +6,9 @@
  * Swap and Remove. "Shop for this week" adds the week's ingredients to Grocery.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChefHat, ChevronLeft, ChevronRight, Plus, RefreshCw, Search, ShoppingCart, Sparkles, Trash2, X } from 'lucide-react';
+import {
+  ChefHat, ChevronLeft, ChevronRight, Pizza, Plus, RefreshCw, Search, ShoppingBag, ShoppingCart, Soup, Sparkles, Trash2, Utensils, X,
+} from 'lucide-react';
 import type { Hass } from './useParentHass';
 import {
   RecipeSheet, dayKeyOf, getJson, pennyRecipes, postJson, recipeImage, shortTime, type RecipeSummary,
@@ -252,6 +254,7 @@ export function PennyMealsView({ hass, weekStartsOn = 0 }: { hass: Hass | null; 
           recipes={recipes}
           suggestions={suggestMeals(recipes, plannedIds, picking.mealType)}
           onPick={(pick) => add(picking.date, picking.mealType, pick, picking.replace)}
+          onClear={picking.replace ? () => { const e = picking.replace as PlanEntry; setPicking(null); remove(e); } : undefined}
           onClose={() => setPicking(null)}
         />
       )}
@@ -293,12 +296,21 @@ export function PennyMealsView({ hass, weekStartsOn = 0 }: { hass: Hass | null; 
   );
 }
 
+/** An icon for the days nobody cooks a saved recipe. */
+export function NoteIcon({ title, size, className }: { title: string; size: number; className?: string }) {
+  const Icon = /eating out|restaurant|reservation/i.test(title) ? Utensils : /takeout|take-out|delivery|order in/i.test(title) ? ShoppingBag
+    : /leftover/i.test(title) ? Soup : /pizza/i.test(title) ? Pizza : ChefHat;
+  return <Icon size={size} className={className} />;
+}
+
 /* ------------------------------------------------------------------ picker */
-export function MealPicker({ title, recipes, suggestions, onPick, onClose }: {
+export function MealPicker({ title, recipes, suggestions, onPick, onClear, onClose }: {
   title: string;
   recipes: RecipeSummary[];
   suggestions: RecipeSummary[];
   onPick: (pick: { recipeId?: string; title?: string }) => void;
+  /** Offered when the day already has something planned. */
+  onClear?: () => void;
   onClose: () => void;
 }) {
   const [q, setQ] = useState('');
@@ -333,6 +345,10 @@ export function MealPicker({ title, recipes, suggestions, onPick, onClose }: {
           <h2>{title}</h2>
           <button type="button" className="rc-close mp-x" onClick={onClose} aria-label="Close"><X size={32} /></button>
         </header>
+        <div className="mp-quick">
+          {QUICK.map((qk) => <button key={qk} type="button" onClick={() => onPick({ title: qk })}><NoteIcon title={qk} size={26} />{qk}</button>)}
+          {onClear && <button type="button" className="danger" onClick={onClear}><Trash2 size={26} />Clear</button>}
+        </div>
         <div className="mp-picker-tools">
           <label className="rc-search">
             <Search size={24} />
@@ -349,7 +365,6 @@ export function MealPicker({ title, recipes, suggestions, onPick, onClose }: {
           )}
           <h3 className="mp-h3">Something else</h3>
           <div className="mp-other">
-            {QUICK.map((qk) => <button key={qk} type="button" className="rc-chip" onClick={() => onPick({ title: qk })}>{qk}</button>)}
             <form className="mp-other-form" onSubmit={(e) => { e.preventDefault(); if (other.trim()) onPick({ title: other.trim() }); }}>
               <input value={other} onChange={(e) => setOther(e.target.value)} placeholder="Type a meal" />
               <button type="submit" className="rc-chip on" disabled={!other.trim()}>Add</button>

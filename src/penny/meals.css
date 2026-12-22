@@ -70,3 +70,11 @@
   display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 20px; border-radius: 18px;
   background: rgba(255,255,255,.08); font-size: 18px; font-weight: 600;
 }
+
+/* Quick choices at the top of the picker: no recipe needed */
+.mp-quick { display: flex; flex-wrap: wrap; gap: 12px; padding: 10px 30px 6px; }
+.mp-view .mp-quick button {
+  display: inline-flex; align-items: center; gap: 12px; height: 60px; padding: 0 22px; border-radius: 20px;
+  background: rgba(59,130,246,.18); border: 1px solid rgba(96,165,250,.35); font-size: 20px; font-weight: 600;
+}
+.mp-view .mp-quick button.danger { background: rgba(239,68,68,.18); border-color: rgba(248,113,113,.35); color: #fecaca; margin-left: auto; }
