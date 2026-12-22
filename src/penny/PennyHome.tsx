@@ -156,8 +156,8 @@ export function PennyHome({
         <DinnerStrip hass={hass} onOpenMeals={onOpenMeals} />
         <BottomBoard hass={hass} cfg={cfg} member={member} tint={hexA} onOpenGrocery={onOpenGrocery} onNotes={onOpenNotes}
           face={(t) => <Face photo={personPhoto(cfg, st, t.member)} fallback={member(t.member)?.avatar || t.title[0]} />} />
-        <NowPlaying hass={hass} cfg={cfg} />
         <Rooms cfg={cfg} st={st} toggle={toggle} onOpen={setOpenRoom} />
+        <NowPlaying hass={hass} cfg={cfg} />
       </div>
       {openRoom && (
         <RoomSheet
@@ -619,8 +619,15 @@ function NowPlaying({ hass, cfg }: { hass: Hass; cfg: Cfg }) {
     .sort((a, b) => +new Date(b.last_changed) - +new Date(a.last_changed))[0];
   const media = (service: string) => p && hass.callService('media_player', service, {}, { entity_id: p.entity_id })
     .catch((e) => console.warn('Penny: media', e));
-  // Nothing on: the row goes away and the calendar gets the space.
-  if (!p) return null;
+  // Always there, so the room buttons above never move when music starts or stops.
+  if (!p) {
+    return (
+      <div className="ph-card ph-np">
+        <div className="art"><Music size={28} /></div>
+        <div className="meta"><b className="muted">Nothing playing</b><span>Say “Hey Penny, play some music in the kitchen”</span></div>
+      </div>
+    );
+  }
   const a = p.attributes;
   const artist = a.media_artist || a.media_album_name || a.app_name;
   return (

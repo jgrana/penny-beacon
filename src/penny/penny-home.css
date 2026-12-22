@@ -25,7 +25,7 @@
 .ph-wall {
   height: 100%; display: flex; flex-direction: column; gap: 22px; padding: 28px 28px 26px;
 }
-/* Fixed rows; the calendar takes what is left, and more when nothing is playing. */
+/* Fixed rows; the calendar takes what is left. */
 .ph-wall > * { flex: none; }
 .ph-wall > .ph-head { height: 160px; }
 .ph-wall > .ph-wx { height: 164px; }

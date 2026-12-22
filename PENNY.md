@@ -176,10 +176,10 @@ pull in / skip / needs John's call.
 
 ## Rooms along the bottom, roomier layout (penny.28, 2026-12-21)
 
-- Rooms are one row at the very bottom: the bulb switches the main light, the rest of the tile opens the room sheet
+- Rooms are one row near the bottom: the bulb switches the main light, the rest of the tile opens the room sheet
   (shades, fan, white noise, cameras). The corner shows the hallway temperature, or that white noise or a fan is on.
-- Now playing only appears while something is playing or paused; the calendar gets the space otherwise. `.ph-wall` is a
-  flex column with fixed row heights and a flexible calendar.
+- Now playing is the very last row, under the rooms, and always there (penny.29: John likes it at the bottom, and the room
+  buttons must not move when music starts). `.ph-wall` is a flex column with fixed row heights and a flexible calendar.
 - Beacon's floating voice/command button is hidden on the Penny home only (`App.tsx`).
 - Dinners: the recipe popup has Swap, Eating out and Clear; the picker starts with Leftovers, Eating out, Takeout, Pizza
   night (and Clear when the day has a dinner). Eating out and Clear apply to the whole evening, sides included.
