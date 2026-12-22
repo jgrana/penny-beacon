@@ -7,11 +7,11 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  CalendarPlus, Check, ChefHat, Clock, ExternalLink, History, Search, ShoppingCart, Star, Users, X,
+  CalendarPlus, Check, ChefHat, Clock, ExternalLink, History, Search, ShoppingCart, Star, Users, X, Pencil, Plus, Trash2,
 } from 'lucide-react';
 import { getIngressBasePath, isAddOn } from '../utils/ha-env';
 import { withDeviceSession } from '../api/device-session';
-import type { Hass } from './useParentHass';
+import { usePennyOpen, type Hass } from './useParentHass';
 import './recipes.css';
 
 interface Organizer { name: string; slug: string }
@@ -310,6 +310,21 @@ export async function postJson<T>(path: string, method: 'POST' | 'DELETE', body?
   return res.json() as Promise<T>;
 }
 
+/**
+ * Penny fork: view_assist.penny_recipes (penny-view-assist) checks ingredients against the pantry
+ * (Grocy) and writes the family's notes to Mealie. Throws its error text, so callers can show it.
+ */
+export async function pennyRecipes<T = Record<string, unknown>>(hass: Hass, data: Record<string, unknown>): Promise<T> {
+  const res = await hass.callWS<{ response: T & { error?: string } }>({
+    type: 'call_service', domain: 'view_assist', service: 'penny_recipes', service_data: data, return_response: true,
+  });
+  const r = res.response;
+  if (r && typeof r === 'object' && 'error' in r && r.error) throw new Error(String(r.error));
+  return r;
+}
+
+interface PantryLine { text: string; item?: string; amount?: string; status?: 'have' | 'buy' | 'on_list'; staple?: string | null; in_stock?: string }
+
 export const dayKeyOf = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
@@ -328,6 +343,11 @@ export function RecipeSheet({ summary, hass, onClose, actions, planFor }: {
   const [doneSteps, setDoneSteps] = useState<Set<number>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
   const [planning, setPlanning] = useState(false);
+  // Penny fork: each ingredient checked against the pantry, by its text.
+  const [pantry, setPantry] = useState<Map<string, PantryLine>>(new Map());
+  const [editing, setEditing] = useState<{ index: number | null; text: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     const ctl = new AbortController();
@@ -335,7 +355,37 @@ export function RecipeSheet({ summary, hass, onClose, actions, planFor }: {
       .then(setR)
       .catch((e) => { if (e.name !== 'AbortError') setError(true); });
     return () => ctl.abort();
-  }, [summary.slug]);
+  }, [summary.slug, reload]);
+
+  // Pantry check (needs Home Assistant and penny-view-assist; without them the sheet works as before).
+  useEffect(() => {
+    if (!hass || !r) return;
+    let gone = false;
+    pennyRecipes<{ ingredients: PantryLine[] }>(hass, { action: 'read', recipe: summary.slug })
+      .then((res) => {
+        if (gone) return;
+        const map = new Map<string, PantryLine>();
+        for (const line of res.ingredients || []) if (line.text) map.set(line.text.trim(), line);
+        setPantry(map);
+        // Tick what the pantry has (or Grocery already lists), so "Add to Grocery" leaves it off.
+        setHave((cur) => {
+          const next = new Set(cur);
+          r.ingredients.forEach((ing, i) => {
+            const st = map.get(ing.text.trim())?.status;
+            if (st === 'have' || st === 'on_list') next.add(i);
+          });
+          return next;
+        });
+      })
+      .catch(() => { /* no pantry check */ });
+    return () => { gone = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hass, r, summary.slug]);
+
+  // Penny changed a note by voice: show it now.
+  usePennyOpen(hass, ({ view, recipe }) => {
+    if (view === 'refresh_recipe' && (!recipe || recipe === summary.slug)) setReload((n) => n + 1);
+  });
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -348,15 +398,39 @@ export function RecipeSheet({ summary, hass, onClose, actions, planFor }: {
 
   const addToGrocery = async () => {
     if (!hass || !r) return;
-    const missing = r.ingredients.map((x, i) => ({ ...x, i })).filter((x) => x.text && !x.title && !have.has(x.i));
+    const missing = r.ingredients.map((x, i) => ({ ...x, i })).filter((x) => x.text && !have.has(x.i));
+    const skipped = r.ingredients.filter((x, i) => x.text && have.has(i) && pantry.get(x.text.trim())?.status === 'have').length;
     if (!missing.length) { say('Nothing to add: everything is ticked as on hand.'); return; }
     try {
       for (const x of missing) {
-        await hass.callService('todo', 'add_item', { item: x.text, description: `For ${r.name}` }, { entity_id: GROCERY_LIST });
+        // Penny fork: the grocery name ("Olive oil") with the amount and recipe as its description.
+        const p = pantry.get(x.text.trim());
+        const item = p?.item ? p.item.charAt(0).toUpperCase() + p.item.slice(1) : x.text;
+        const description = [p?.item && p.amount ? p.amount : '', `For ${r.name}`].filter(Boolean).join(' · ');
+        await hass.callService('todo', 'add_item', { item, description }, { entity_id: GROCERY_LIST });
       }
-      say(`Added ${missing.length} item${missing.length === 1 ? '' : 's'} to Grocery.`);
+      say(`Added ${missing.length} item${missing.length === 1 ? '' : 's'} to Grocery${skipped ? `, left off ${skipped} we have` : ''}.`);
     } catch {
       say('Couldn’t add to Grocery.');
+    }
+  };
+
+  // Penny fork: the family's notes, written to Mealie through Home Assistant.
+  const saveNote = async (action: 'add' | 'change' | 'remove', index: number | null, text = '') => {
+    if (!hass || saving) return;
+    setSaving(true);
+    try {
+      await pennyRecipes(hass, {
+        action: 'note', recipe: summary.slug, note_action: action, text,
+        ...(index != null ? { which: String(index + 1) } : {}),
+      });
+      setEditing(null);
+      setReload((n) => n + 1);
+      say(action === 'remove' ? 'Note removed.' : 'Note saved.');
+    } catch (e) {
+      say(e instanceof Error && e.message ? e.message : 'Couldn’t save the note.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -432,7 +506,7 @@ export function RecipeSheet({ summary, hass, onClose, actions, planFor }: {
           {r && (
             <div className="rc-cols">
               <section className="rc-ingredients">
-                <h3>Ingredients <small>tap what you have</small></h3>
+                <h3>Ingredients <small>{pantry.size ? 'ticked: in the pantry or on Grocery' : 'tap what you have'}</small></h3>
                 <ul>
                   {r.ingredients.map((ing, i) => (
                     <li key={i}>
@@ -440,6 +514,8 @@ export function RecipeSheet({ summary, hass, onClose, actions, planFor }: {
                       {ing.text && (
                         <button type="button" className={have.has(i) ? 'have' : ''} onClick={() => setHave(flip(have, i))}>
                           <span className="bx">{have.has(i) && <Check size={18} />}</span><span>{ing.text}</span>
+                          {pantry.get(ing.text.trim())?.status === 'have' && <span className="rc-pill have">in pantry</span>}
+                          {pantry.get(ing.text.trim())?.status === 'on_list' && <span className="rc-pill list">on Grocery</span>}
                         </button>
                       )}
                     </li>
@@ -459,10 +535,43 @@ export function RecipeSheet({ summary, hass, onClose, actions, planFor }: {
                     </li>
                   ))}
                 </ol>
-                {r.notes.length > 0 && (
+                {(r.notes.length > 0 || hass) && (
                   <div className="rc-notes">
-                    <h3>Notes</h3>
-                    {r.notes.map((n, i) => <p key={i}>{n.title && <b>{n.title}. </b>}{n.text}</p>)}
+                    <h3>Our notes</h3>
+                    {r.notes.map((n, i) => (
+                      editing && editing.index === i ? null : (
+                        <div key={i} className="rc-note">
+                          <p>{n.title && <b>{n.title}. </b>}{n.text}</p>
+                          {hass && (
+                            <span className="rc-note-acts">
+                              <button type="button" aria-label="Change note" onClick={() => setEditing({ index: i, text: n.text })}><Pencil size={18} /></button>
+                              <button type="button" aria-label="Remove note" onClick={() => saveNote('remove', i)}><Trash2 size={18} /></button>
+                            </span>
+                          )}
+                        </div>
+                      )
+                    ))}
+                    {editing && (
+                      <div className="rc-note-edit">
+                        <textarea
+                          value={editing.text}
+                          autoFocus
+                          rows={3}
+                          placeholder="Sub rice for orzo, double the garlic…"
+                          onChange={(e) => setEditing({ ...editing, text: e.target.value })}
+                        />
+                        <div>
+                          <button type="button" className="save" disabled={saving || !editing.text.trim()}
+                            onClick={() => saveNote(editing.index == null ? 'add' : 'change', editing.index, editing.text.trim())}>
+                            {saving ? 'Saving…' : 'Save'}
+                          </button>
+                          <button type="button" onClick={() => setEditing(null)}>Cancel</button>
+                        </div>
+                      </div>
+                    )}
+                    {hass && !editing && (
+                      <button type="button" className="rc-note-add" onClick={() => setEditing({ index: null, text: '' })}><Plus size={18} />Add a note</button>
+                    )}
                   </div>
                 )}
               </section>

@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChefHat, ChevronLeft, ChevronRight, Plus, RefreshCw, Search, ShoppingCart, Sparkles, Trash2, X } from 'lucide-react';
 import type { Hass } from './useParentHass';
 import {
-  RecipeSheet, dayKeyOf, getJson, postJson, recipeImage, shortTime, type RecipeSummary,
+  RecipeSheet, dayKeyOf, getJson, pennyRecipes, postJson, recipeImage, shortTime, type RecipeSummary,
 } from './RecipesView';
 import './recipes.css';
 import './meals.css';
@@ -134,6 +134,21 @@ export function PennyMealsView({ hass, weekStartsOn = 0 }: { hass: Hass | null; 
     const planned = entries.filter((e) => e.recipe && e.date >= todayKey);
     if (!planned.length) { say('Nothing planned from here to the end of the week.'); return; }
     setBusy(true);
+    // Penny fork: penny-view-assist shops against the pantry (staples in stock stay off the list).
+    try {
+      const keys = planned.map((e) => e.date).sort();
+      const res = await pennyRecipes<{ added_to_grocery: string[]; already_have: string[]; already_on_list: string[] }>(
+        hass, { action: 'shop', start: keys[0], end: keys[keys.length - 1] });
+      const added = res.added_to_grocery.length;
+      const have = res.already_have.length;
+      say(added
+        ? `Added ${added} ingredient${added === 1 ? '' : 's'} from ${planned.length} meals to Grocery${have ? `, left off ${have} we have` : ''}.`
+        : `Everything is already on Grocery${have ? ' or in the pantry' : ''}.`);
+      setBusy(false);
+      return;
+    } catch {
+      // No penny-view-assist: add every ingredient as before.
+    }
     try {
       const seen = new Set<string>();
       const items: { text: string; recipe: string }[] = [];
