@@ -177,9 +177,16 @@ pull in / skip / needs John's call.
 ## Rooms along the bottom, roomier layout (penny.28, 2026-12-21)
 
 - Rooms are one row near the bottom: the bulb switches the main light, the rest of the tile opens the room sheet
-  (shades, fan, white noise, cameras). The corner shows the hallway temperature, or that white noise or a fan is on.
+  (shades, fan, white noise, cameras). The corner shows that white noise or a fan is on.
 - Now playing is the very last row, under the rooms, and always there (penny.29: John likes it at the bottom, and the room
   buttons must not move when music starts). `.ph-wall` is a flex column with fixed row heights and a flexible calendar.
 - Beacon's floating voice/command button is hidden on the Penny home only (`App.tsx`).
 - Dinners: the recipe popup has Swap, Eating out and Clear; the picker starts with Leftovers, Eating out, Takeout, Pizza
   night (and Clear when the day has a dinner). Eating out and Clear apply to the whole evening, sides included.
+
+## Thermostat on the home screen (penny.30, 2026-12-21)
+
+- `src/penny/Thermostat.tsx`, beside Now playing in the bottom row: inside temperature, what it is doing, minus and plus.
+  Quick taps add up and go out as one `climate.set_temperature` after 0.9 s, because Nest limits calls. In heat and cool
+  mode both numbers move together. Tapping the temperature opens the Hallway sheet (modes, and now Eco).
+- The room with a `climate` in `config.ts` is the one shown.

@@ -18,6 +18,7 @@ import type { CalendarEvent } from '../types';
 import type { FamilyMember } from '../types/family';
 import { PENNY_DEFAULTS, type PennyConfig, type PennyRoom, playsWhiteNoise } from './config';
 import { DinnerStrip } from './DinnerStrip';
+import { Thermostat } from './Thermostat';
 import { BottomBoard } from './TodoPanel';
 import { useSwipe } from './useSwipe';
 import { RoomSheet } from './RoomSheet';
@@ -138,6 +139,7 @@ export function PennyHome({
   }, [hass]);
 
   const [openRoom, setOpenRoom] = useState<PennyRoom | null>(null);
+  const climateRoom = cfg.rooms.find((r) => r.climate && hass.states[r.climate]);
 
   return (
     <div className="penny-home">
@@ -157,7 +159,10 @@ export function PennyHome({
         <BottomBoard hass={hass} cfg={cfg} member={member} tint={hexA} onOpenGrocery={onOpenGrocery} onNotes={onOpenNotes}
           face={(t) => <Face photo={personPhoto(cfg, st, t.member)} fallback={member(t.member)?.avatar || t.title[0]} />} />
         <Rooms cfg={cfg} st={st} toggle={toggle} onOpen={setOpenRoom} />
-        <NowPlaying hass={hass} cfg={cfg} />
+        <div className="ph-foot">
+          <NowPlaying hass={hass} cfg={cfg} />
+          {climateRoom?.climate && <Thermostat hass={hass} entity={climateRoom.climate} onOpen={() => setOpenRoom(climateRoom)} />}
+        </div>
       </div>
       {openRoom && (
         <RoomSheet
@@ -575,7 +580,7 @@ function Rooms({ cfg, st, toggle, onOpen }: {
   return (
     <div className="ph-rooms">
       {cfg.rooms.map((r) => {
-        const light = st(r.light); const fan = st(r.fan); const noise = st(r.noise); const temp = st(r.temp);
+        const light = st(r.light); const fan = st(r.fan); const noise = st(r.noise);
         const lightOn = isOn(light, (s) => s.state === 'on');
         const fanOn = isOn(fan, (s) => s.state === 'on');
         // White noise the speaker plays on its own ("Hey Google, play white noise") counts too.
@@ -588,8 +593,7 @@ function Rooms({ cfg, st, toggle, onOpen }: {
           </button>
         );
         // The corner says what else is going on in there; shades, cameras and the rest are in the room sheet.
-        const corner: ReactNode = temp && !isNaN(+temp.state) ? `${Math.round(+temp.state)}°`
-          : noiseOn ? <AudioWaveform size={18} aria-label="White noise on" /> : fanOn ? <Fan size={18} aria-label="Fan on" /> : null;
+        const corner: ReactNode = noiseOn ? <AudioWaveform size={18} aria-label="White noise on" /> : fanOn ? <Fan size={18} aria-label="Fan on" /> : null;
         return (
           <div
             key={r.name}

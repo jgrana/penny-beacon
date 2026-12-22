@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { PennyConfig, PennyRoom } from './config';
 import type { Hass, HassEntity } from './useParentHass';
+import { moveTarget, targetOf, targetText } from './Thermostat';
 import './room-sheet.css';
 
 interface Props {
@@ -225,8 +226,10 @@ export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props)
   const climateCard = (c: HassEntity) => {
     const a = c.attributes;
     const unit = a.temperature_unit || '°';
-    const target = a.temperature ?? null;
-    const step = a.target_temp_step || 1;
+    const target = targetOf(c);
+    const eco = a.preset_mode === 'eco';
+    const move = (by: number) => target && call('climate', 'set_temperature', c.entity_id,
+      { ...moveTarget(target, by * (a.target_temp_step || 1), a.min_temp ?? 50, a.max_temp ?? 90) });
     const modes: string[] = a.hvac_modes || [];
     const MODE_NAME: Record<string, string> = { off: 'Off', heat: 'Heat', cool: 'Cool', heat_cool: 'Auto', auto: 'Auto', fan_only: 'Fan', dry: 'Dry' };
     return (
@@ -235,11 +238,11 @@ export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props)
           <span className="big">{a.current_temperature != null ? Math.round(a.current_temperature) : '–'}°</span>
           <span className="sub">Inside now{a.current_humidity != null ? ` · ${a.current_humidity}% humidity` : ''}{a.hvac_action ? ` · ${String(a.hvac_action).replace('_', ' ')}` : ''}</span>
         </div>
-        {target != null && c.state !== 'off' && (
+        {target && (
           <div className="rs-climate-set">
-            <button type="button" aria-label="Lower" onClick={() => call('climate', 'set_temperature', c.entity_id, { temperature: target - step })}><Minus size={30} /></button>
-            <div className="val"><span>{target}°</span><small>Set to{unit === '°C' ? ' °C' : ''}</small></div>
-            <button type="button" aria-label="Raise" onClick={() => call('climate', 'set_temperature', c.entity_id, { temperature: target + step })}><Plus size={30} /></button>
+            <button type="button" aria-label="Lower" onClick={() => move(-1)}><Minus size={30} /></button>
+            <div className="val"><span>{targetText(target)}</span><small>Set to{unit === '°C' ? ' °C' : ''}</small></div>
+            <button type="button" aria-label="Raise" onClick={() => move(1)}><Plus size={30} /></button>
           </div>
         )}
         <div className="rs-chips">
@@ -248,6 +251,9 @@ export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props)
               {MODE_NAME[m] || m}
             </button>
           ))}
+          {(a.preset_modes || []).includes('eco') && (
+            <button type="button" className={eco ? 'active' : ''} onClick={() => call('climate', 'set_preset_mode', c.entity_id, { preset_mode: eco ? 'none' : 'eco' })}>Eco</button>
+          )}
         </div>
       </div>
     );
