@@ -50,7 +50,8 @@
   display: flex; flex-direction: column; border-radius: 26px; overflow: hidden;
   background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.08); min-width: 0;
 }
-.rc-img { position: relative; aspect-ratio: 4 / 3; background: linear-gradient(135deg, #1f2b46, #121a2c); display: grid; place-items: center; color: #52627f; }
+/* width and flex are needed: in a flex column the wall's WebKitGTK sizes an aspect-ratio box to 0 x 0. */
+.rc-img { position: relative; width: 100%; flex: none; aspect-ratio: 4 / 3; background: linear-gradient(135deg, #1f2b46, #121a2c); display: grid; place-items: center; color: #52627f; }
 .rc-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .rc-rating {
   position: absolute; right: 10px; top: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 12px;

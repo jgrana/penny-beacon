@@ -157,3 +157,9 @@ pull in / skip / needs John's call.
 - Themes can set `textMuted` (used for `--text-muted` and `--text-light`); Penny does, so small labels in Beacon's own
   screens and dialogs are blue gray instead of a hard-to-read neutral gray. `useTheme` also sets `color-scheme`, so
   date and time pickers are light on dark. Penny's popups themselves are colored in penny-view-assist `penny_cards.js`.
+
+## penny.25 (2026-12-21)
+
+- Recipe photos show in the Recipes list and the meal picker. They always loaded, but the wall's WebKitGTK gave the
+  `aspect-ratio` box inside the flex-column card no size (Chrome is fine, so the local preview never showed it). Give
+  `aspect-ratio` boxes an explicit `width`, and check layouts on the wall itself, not only in Chrome.
