@@ -443,7 +443,7 @@ function WeekCalendar({ cfg, st, members, events, page, onPage, onOpen, onEventC
   const next = evs.filter((e) => !e.allDay && !e.busy && e.s > now && e.s < addDays(today, cal.days)).sort((a, b) => +a.s - +b.s)[0];
   const whenLabel = (d: Date) => {
     const dd = Math.round((+startOfDay(d) - +today) / 86400000);
-    return `${dd === 0 ? 'Today' : dd === 1 ? 'Tomorrow' : d.toLocaleDateString('en-US', { weekday: 'long' })} · ${fmtTime(d)}`;
+    return `${dd === 0 ? 'Today' : dd === 1 ? 'Tomorrow' : d.toLocaleDateString('en-US', { weekday: 'short' })} ${fmtTime(d, d.getMinutes() !== 0)}`;
   };
   const last = days[days.length - 1];
   const rng = `${day0.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${last.toLocaleDateString('en-US',
@@ -486,7 +486,7 @@ function WeekCalendar({ cfg, st, members, events, page, onPage, onOpen, onEventC
         {page !== 0 ? (
           <button type="button" className="back" onClick={() => go(0)}>Back to today</button>
         ) : next && (
-          <div className="next"><Clock size={24} /><span><b>Next:</b> {next.title} · {whenLabel(next.s)}</span></div>
+          <div className="next"><Clock size={24} /><span><b>Next: {whenLabel(next.s)}</b> · {next.title}</span></div>
         )}
       </div>
       <div className={`pages ${slide}`} key={page}>
