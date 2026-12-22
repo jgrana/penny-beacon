@@ -33,6 +33,8 @@ export const en = {
   'nav.recipes': 'Recipes',
   'nav.pantry': 'Pantry',
   'nav.notes': 'Notes',
+  'nav.research': 'Research',
+  'nav.whatsnew': 'What’s new',
   'nav.tasks': 'Tasks',
   'nav.leaderboard': 'Leaderboard',
   'nav.music': 'Music',

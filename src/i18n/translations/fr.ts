@@ -28,6 +28,8 @@ export const fr: Record<TranslationKey, string> = {
   'nav.recipes': 'Recettes',
   'nav.pantry': 'Garde-manger',
   'nav.notes': 'Notes',
+  'nav.research': 'Recherches',
+  'nav.whatsnew': 'Nouveautés',
   'nav.tasks': 'Tâches',
   'nav.leaderboard': 'Classement',
   'nav.music': 'Musique',

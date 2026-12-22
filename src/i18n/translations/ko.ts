@@ -28,6 +28,8 @@ export const ko: Record<TranslationKey, string> = {
   'nav.recipes': '레시피',
   'nav.pantry': '식료품',
   'nav.notes': '메모',
+  'nav.research': '조사',
+  'nav.whatsnew': '새로운 소식',
   'nav.tasks': '할 일',
   'nav.leaderboard': '순위표',
   'nav.music': '음악',

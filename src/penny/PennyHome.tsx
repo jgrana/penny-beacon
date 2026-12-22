@@ -10,8 +10,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AudioWaveform, BellRing, CalendarDays, Cctv, ChevronLeft, ChevronRight, CircleAlert, Clock, Cloud, CloudDrizzle, CloudFog,
-  CloudHail, CloudLightning, CloudMoon, CloudRain, CloudRainWind, CloudSnow, CloudSun, DoorOpen, Fan, Lightbulb,
-  LightbulbOff, Moon, Music, Pause, Play, SkipBack, SkipForward, Sun, Timer,
+  CloudHail, CloudLightning, CloudMoon, CloudRain, CloudRainWind, CloudSnow, CloudSun, DoorOpen, Fan, GitPullRequest, LoaderCircle, Lightbulb,
+  LightbulbOff, Moon, Music, Pause, Play, SkipBack, SkipForward, Sun, TextSearch, Timer,
   Video, WifiOff, Wind,
 } from 'lucide-react';
 import type { CalendarEvent } from '../types';
@@ -20,6 +20,7 @@ import { PENNY_DEFAULTS, type PennyConfig, type PennyRoom, playsWhiteNoise } fro
 import { DinnerStrip } from './DinnerStrip';
 import { Thermostat } from './Thermostat';
 import { BottomBoard } from './TodoPanel';
+import { CHANGES_SENSOR, RESEARCH_SENSOR, stepText } from './useResearch';
 import { useSwipe } from './useSwipe';
 import { RoomSheet } from './RoomSheet';
 import { browserModId, type Hass, type HassEntity } from './useParentHass';
@@ -39,6 +40,8 @@ interface Props {
   onOpenGrocery: () => void;
   onOpenMeals?: () => void;
   onOpenNotes?: () => void;
+  onOpenResearch?: (id?: string) => void;
+  onOpenWhatsNew?: () => void;
   onEventClick?: (event: CalendarEvent) => void;
 }
 
@@ -119,7 +122,7 @@ function useForecasts(hass: Hass, entity: string) {
 
 /* ----------------------------------------------------------------- component */
 export function PennyHome({
-  hass, members, events, config, calPage = 0, onCalPage, onOpenWeather, onOpenCalendar, onOpenGrocery, onOpenMeals, onOpenNotes, onEventClick,
+  hass, members, events, config, calPage = 0, onCalPage, onOpenWeather, onOpenCalendar, onOpenGrocery, onOpenMeals, onOpenNotes, onOpenResearch, onOpenWhatsNew, onEventClick,
 }: Props) {
   const cfg = useMemo(() => ({ ...PENNY_DEFAULTS, ...(config || {}) }), [config]);
   const st = useCallback((id?: string): HassEntity | undefined => (id ? hass.states[id] : undefined), [hass]);
@@ -145,6 +148,7 @@ export function PennyHome({
     <div className="penny-home">
       <div className="ph-wall">
         <Header cfg={cfg} st={st} member={member} onDoor={() => popup({ type: 'custom:penny-door' })}
+          onResearch={onOpenResearch} onWhatsNew={onOpenWhatsNew}
           onNoiseOff={() => {
             if (cfg.white_noise && hass.states[cfg.white_noise]?.state === 'on') toggle(cfg.white_noise, 'turn_off');
             else if (cfg.white_noise_player) toggle(cfg.white_noise_player, 'media_stop');
@@ -199,9 +203,9 @@ function Face({ photo, fallback }: { photo?: string; fallback: ReactNode }) {
 }
 
 /* ------------------------------------------------------------------- header */
-function Header({ cfg, st, member, onDoor, onNoiseOff }: {
+function Header({ cfg, st, member, onDoor, onNoiseOff, onResearch, onWhatsNew }: {
   cfg: Cfg; st: St; member: (n?: string) => FamilyMember | undefined;
-  onDoor: () => void; onNoiseOff: () => void;
+  onDoor: () => void; onNoiseOff: () => void; onResearch?: (id?: string) => void; onWhatsNew?: () => void;
 }) {
   const now = useNow(1000);
   const [t, ap] = fmtTime(now).split(' ');
@@ -225,6 +229,23 @@ function Header({ cfg, st, member, onDoor, onNoiseOff }: {
   const noise = st(cfg.white_noise);
   if (noise?.state === 'on' || playsWhiteNoise(st(cfg.white_noise_player))) {
     alerts.push({ cls: 'indigo', icon: <AudioWaveform size={26} />, title: 'White noise', sub: 'on in the nursery', act: onNoiseOff });
+  }
+  // What Penny is working on, and what is waiting to be read.
+  const rs = st(RESEARCH_SENSOR)?.attributes;
+  for (const r of (rs?.unread as { id: string; title: string }[]) || []) {
+    alerts.push({ cls: 'blue', icon: <TextSearch size={26} />, title: r.title, sub: 'ready to read', act: () => onResearch?.(r.id) });
+  }
+  const busy = (rs?.running as { id: string; title: string; step: string; pages: number }[]) || [];
+  if (busy.length === 1) {
+    alerts.push({ cls: 'blue', icon: <LoaderCircle className="ph-spin" size={26} />, title: busy[0].title, sub: stepText(busy[0].step), act: () => onResearch?.() });
+  } else if (busy.length) {
+    alerts.push({ cls: 'blue', icon: <LoaderCircle className="ph-spin" size={26} />, title: `${busy.length} research questions`, sub: 'working on it', act: () => onResearch?.() });
+  }
+  for (const c of (st(CHANGES_SENSOR)?.attributes.open as { request: string; status: string }[]) || []) {
+    alerts.push({
+      cls: '', icon: c.status === 'ready' ? <GitPullRequest size={26} /> : <LoaderCircle className="ph-spin" size={26} />,
+      title: c.request, sub: c.status === 'ready' ? 'to approve' : 'in progress', act: onWhatsNew,
+    });
   }
   const offline = cfg.rooms.flatMap((r) => [r.light, r.cover, r.fan].filter(Boolean) as string[])
     .map((id) => st(id)).filter((s): s is HassEntity => s?.state === 'unavailable')

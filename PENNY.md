@@ -190,3 +190,14 @@ pull in / skip / needs John's call.
   Quick taps add up and go out as one `climate.set_temperature` after 0.9 s, because Nest limits calls. In heat and cool
   mode both numbers move together. Tapping the temperature opens the Hallway sheet (modes, and now Eco).
 - The room with a `climate` in `config.ts` is the one shown.
+
+## Research and What's new (penny.32, 2026-12-22)
+
+- Menu **Research** (`src/penny/ResearchView.tsx`, `report.ts`): what Penny is researching now, past research, and the
+  write-up with its sources. Reports are a small part of Markdown turned into React text, never HTML. Penny opens a finished
+  one with `penny_open` {view: research, id, auto: true}; with `auto` the wall returns to the dashboard after 10 minutes untouched.
+- Menu **What's new** (`src/penny/WhatsNewView.tsx`): voice change requests with their state, and the changelog from GitHub,
+  marked "Not installed yet" where Home Assistant's update entities show an older version.
+- Dashboard activity pills: research running or ready to read, change requests in progress or waiting for John.
+- Data: services `view_assist.penny_research` and `view_assist.penny_change` (action `log`), sensors `sensor.penny_research`
+  and `sensor.penny_changes` (penny-view-assist 2026.7.0-penny.37). `useResearch.ts` holds the calls.

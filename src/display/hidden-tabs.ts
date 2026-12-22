@@ -14,6 +14,8 @@ export const HIDEABLE_TABS = [
   'recipes', // Penny fork: Mealie recipe book
   'pantry', // Penny fork: Grocy staples
   'notes', // Penny fork: family notes
+  'research', // Penny fork: past research
+  'whatsnew', // Penny fork: change requests and changelog
   'tasks',
   'leaderboard',
   'music',

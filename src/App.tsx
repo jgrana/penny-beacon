@@ -12,6 +12,8 @@ import { PennyMenuButton } from './penny/PennyMenuButton';
 import { RecipesView } from './penny/RecipesView';
 import { PantryView } from './penny/PantryView';
 import { NotesView } from './penny/NotesView';
+import { ResearchView } from './penny/ResearchView';
+import { WhatsNewView } from './penny/WhatsNewView';
 import { PennyMealsView } from './penny/PennyMealsView';
 import { rangesForView } from './utils/event-fetch-range';
 import { useFamily } from './hooks/useFamily';
@@ -460,6 +462,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   // Penny fork: inside Home Assistant the side menu is a drawer behind the whale button.
   const [pennyNavOpen, setPennyNavOpen] = useState(false);
   const [pennyRecipe, setPennyRecipe] = useState<string | null>(null);
+  const [pennyResearch, setPennyResearch] = useState<{ id: string; auto?: boolean } | null>(null);
 
   const handleExitFocus = useCallback(() => {
     clearFocusMode();
@@ -927,11 +930,14 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   const showNav = kioskNavVisible(settings.kioskMode, settings.kioskRevealGesture, kioskNavRevealed);
   const pennyDrawer = pennyHomeOn && showNav && sidebarPos === 'left';
   // Penny fork: Home Assistant scripts can open a screen (and a recipe) on the wall.
-  usePennyOpen(pennyHass, ({ view, recipe }) => {
+  usePennyOpen(pennyHass, ({ view, recipe, id, auto }) => {
     if (view === 'recipes') {
       setPennyRecipe(recipe || null);
       setActiveView('recipes');
-    } else if (view === 'dashboard' || view === 'meals' || view === 'calendar' || view === 'grocery' || view === 'pantry' || view === 'notes') {
+    } else if (view === 'research') {
+      setPennyResearch(id ? { id, auto } : null);
+      setActiveView('research');
+    } else if (view === 'whatsnew' || view === 'dashboard' || view === 'meals' || view === 'calendar' || view === 'grocery' || view === 'pantry' || view === 'notes') {
       setActiveView(view as SidebarView);
     } else if (view === 'refresh_calendar') {
       // Penny just added an event: show it now instead of at the next 5-minute refresh.
@@ -1130,6 +1136,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
               onOpenGrocery={() => setActiveView('grocery')}
               onOpenMeals={() => setActiveView('meals')}
               onOpenNotes={() => setActiveView('notes')}
+              onOpenResearch={(id) => { setPennyResearch(id ? { id } : null); setActiveView('research'); }}
+              onOpenWhatsNew={() => setActiveView('whatsnew')}
               onEventClick={guest.canSee('editEvents') ? handleEventClick : undefined}
             />
           </>
@@ -1184,6 +1192,10 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
               </button>
             )}
           </>
+        ) : activeView === 'research' ? (
+          <ResearchView hass={pennyHass} open={pennyResearch} onOpened={() => setPennyResearch(null)} onIdle={() => setActiveView('dashboard')} />
+        ) : activeView === 'whatsnew' ? (
+          <WhatsNewView hass={pennyHass} />
         ) : activeView === 'notes' ? (
           <NotesView hass={pennyHass} />
         ) : activeView === 'pantry' ? (

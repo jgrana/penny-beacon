@@ -28,6 +28,8 @@ export const ja: Record<TranslationKey, string> = {
   'nav.recipes': 'レシピ',
   'nav.pantry': '食品庫',
   'nav.notes': 'メモ',
+  'nav.research': 'リサーチ',
+  'nav.whatsnew': '新着情報',
   'nav.tasks': 'タスク',
   'nav.leaderboard': 'ランキング',
   'nav.music': '音楽',

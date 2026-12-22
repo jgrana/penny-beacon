@@ -99,7 +99,7 @@ export function browserModId(): string | null {
  * ({view, recipe?, browser_id?}). With browser_id set, only that Browser Mod browser
  * (the wall is haos_kiosk) reacts.
  */
-export function usePennyOpen(hass: Hass | null, onOpen: (data: { view: string; recipe?: string }) => void) {
+export function usePennyOpen(hass: Hass | null, onOpen: (data: { view: string; recipe?: string; id?: string; auto?: boolean }) => void) {
   const conn = hass?.connection;
   // Always call the latest handler (the subscription is made once per connection).
   const handler = useRef(onOpen);
@@ -112,7 +112,10 @@ export function usePennyOpen(hass: Hass | null, onOpen: (data: { view: string; r
       const d = ev.data || {};
       const target = d.browser_id;
       if (target && target !== browserModId()) return;
-      if (typeof d.view === 'string') handler.current({ view: d.view, recipe: typeof d.recipe === 'string' ? d.recipe : undefined });
+      if (typeof d.view === 'string') handler.current({
+          view: d.view, recipe: typeof d.recipe === 'string' ? d.recipe : undefined,
+          id: typeof d.id === 'string' ? d.id : undefined, auto: d.auto === true,
+        });
     }, 'penny_open').then((u) => { if (gone) u(); else unsub = u; }).catch(() => { /* not allowed for this user */ });
     return () => { gone = true; if (unsub) unsub(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps

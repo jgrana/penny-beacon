@@ -53,6 +53,11 @@
 .ph-alert span { overflow: hidden; text-overflow: ellipsis; color: #cbd5e1; }
 .penny-home .ph-alert.red { background: rgba(239,68,68,.2); border-color: rgba(248,113,113,.5); animation: ph-pulse 1.6s ease-in-out infinite; }
 .penny-home .ph-alert.amber { background: rgba(245,158,11,.16); border-color: rgba(251,191,36,.35); }
+.penny-home .ph-alert.blue { background: rgba(59,130,246,.18); border-color: rgba(96,165,250,.35); }
+.ph-alert.blue span { flex: none; }
+.ph-alert b { min-width: 0; }
+.ph-spin { animation: ph-spin 1.6s linear infinite; }
+@keyframes ph-spin { to { transform: rotate(360deg); } }
 .penny-home .ph-alert.indigo { background: rgba(129,140,248,.16); border-color: rgba(165,180,252,.3); }
 @keyframes ph-pulse { 50% { background: rgba(239,68,68,.34); } }
 .ph-people { display: flex; gap: 12px; }
