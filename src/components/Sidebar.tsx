@@ -14,6 +14,7 @@ import {
   UtensilsCrossed,
   ChefHat,
   Package,
+  StickyNote,
   MoreHorizontal,
   X,
 } from 'lucide-react';
@@ -53,6 +54,8 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'recipes', icon: <ChefHat size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.recipes' },
   // Penny fork: staples in Grocy.
   { id: 'pantry', icon: <Package size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.pantry' },
+  // Penny fork: family notes.
+  { id: 'notes', icon: <StickyNote size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.notes' },
   { id: 'tasks', icon: <ClipboardList size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.tasks' },
   { id: 'leaderboard', icon: <Trophy size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.leaderboard' },
   { id: 'music', icon: <Music size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.music' },

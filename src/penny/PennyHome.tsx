@@ -11,16 +11,18 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import {
   AudioWaveform, BellRing, Blinds, CalendarDays, Cctv, CircleAlert, Clock, Cloud, CloudDrizzle, CloudFog,
   CloudHail, CloudLightning, CloudMoon, CloudRain, CloudRainWind, CloudSnow, CloudSun, Fan, Lightbulb,
-  LightbulbOff, Lock, LockOpen, Moon, Music, Pause, Play, ShoppingCart, SkipBack, SkipForward, Sun, Timer,
+  LightbulbOff, Lock, LockOpen, Moon, Music, Pause, Pin, Play, ShoppingCart, SkipBack, SkipForward, StickyNote, Sun, Timer,
   Video, WifiOff, Wind,
 } from 'lucide-react';
 import type { CalendarEvent } from '../types';
 import type { FamilyMember } from '../types/family';
 import { PENNY_DEFAULTS, type PennyConfig, type PennyRoom, playsWhiteNoise } from './config';
 import { DinnerStrip } from './DinnerStrip';
+import { useNotes } from './useNotes';
 import { RoomSheet } from './RoomSheet';
 import { browserModId, type Hass, type HassEntity } from './useParentHass';
 import './penny-home.css';
+import './notes.css';
 
 interface Props {
   hass: Hass;
@@ -31,6 +33,7 @@ interface Props {
   onOpenCalendar: () => void;
   onOpenGrocery: () => void;
   onOpenMeals?: () => void;
+  onOpenNotes?: () => void;
   onEventClick?: (event: CalendarEvent) => void;
 }
 
@@ -111,7 +114,7 @@ function useForecasts(hass: Hass, entity: string) {
 
 /* ----------------------------------------------------------------- component */
 export function PennyHome({
-  hass, members, events, config, onOpenWeather, onOpenCalendar, onOpenGrocery, onOpenMeals, onEventClick,
+  hass, members, events, config, onOpenWeather, onOpenCalendar, onOpenGrocery, onOpenMeals, onOpenNotes, onEventClick,
 }: Props) {
   const cfg = useMemo(() => ({ ...PENNY_DEFAULTS, ...(config || {}) }), [config]);
   const st = useCallback((id?: string): HassEntity | undefined => (id ? hass.states[id] : undefined), [hass]);
@@ -135,7 +138,7 @@ export function PennyHome({
   return (
     <div className="penny-home">
       <div className="ph-wall">
-        <Header hass={hass} cfg={cfg} st={st} member={member} onDoor={() => popup({ type: 'custom:penny-door' })}
+        <Header hass={hass} cfg={cfg} st={st} member={member} onNotes={onOpenNotes} onDoor={() => popup({ type: 'custom:penny-door' })}
           onNoiseOff={() => {
             if (cfg.white_noise && hass.states[cfg.white_noise]?.state === 'on') toggle(cfg.white_noise, 'turn_off');
             else if (cfg.white_noise_player) toggle(cfg.white_noise_player, 'media_stop');
@@ -187,10 +190,11 @@ function Face({ photo, fallback }: { photo?: string; fallback: ReactNode }) {
 }
 
 /* ------------------------------------------------------------------- header */
-function Header({ cfg, st, member, onDoor, onNoiseOff }: {
+function Header({ hass, cfg, st, member, onDoor, onNoiseOff, onNotes }: {
   hass: Hass; cfg: Cfg; st: St; member: (n?: string) => FamilyMember | undefined;
-  onDoor: () => void; onNoiseOff: () => void;
+  onDoor: () => void; onNoiseOff: () => void; onNotes?: () => void;
 }) {
+  const { pinned, ready: notesReady } = useNotes(hass);
   const now = useNow(1000);
   const [t, ap] = fmtTime(now).split(' ');
 
@@ -227,12 +231,21 @@ function Header({ cfg, st, member, onDoor, onNoiseOff }: {
         <div className="t">{t}<small>{ap}</small></div>
         <div className="d">{now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
       </div>
-      <div className="ph-alerts">
-        {alerts.slice(0, 3).map((a, i) => (
+      <div className={`ph-alerts ${pinned && alerts.length > 1 ? 'tight' : ''}`}>
+        {alerts.slice(0, pinned ? 2 : 3).map((a, i) => (
           <button key={i} type="button" className={`ph-alert ${a.cls}`} onClick={a.act} disabled={!a.act}>
             {a.icon}<b>{a.title}</b>{a.sub && <span>&nbsp;· {a.sub}</span>}
           </button>
         ))}
+        {pinned && (
+          <button type="button" className="ph-note" onClick={onNotes} aria-label={`Note: ${pinned.title}`}>
+            <Pin size={20} /><b>{pinned.title}</b>
+            {pinned.text && alerts.length < 2 && <p style={{ WebkitLineClamp: alerts.length ? 1 : 4 }}>{pinned.text}</p>}
+          </button>
+        )}
+        {!pinned && notesReady && !alerts.length && onNotes && (
+          <button type="button" className="ph-note-add" onClick={onNotes}><StickyNote size={22} />Stick a note here</button>
+        )}
       </div>
       <div className="ph-people">
         {cfg.people.map((p) => {

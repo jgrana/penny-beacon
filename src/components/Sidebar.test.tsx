@@ -59,7 +59,7 @@ describe('Sidebar hidden tabs', () => {
 
   it('drops the More button when it would be empty', () => {
     const { mobile } = renderSidebar(
-      ['grocery', 'meals', 'recipes', 'pantry', 'tasks', 'leaderboard', 'music', 'photos', 'timer', 'weather'],
+      ['grocery', 'meals', 'recipes', 'pantry', 'notes', 'tasks', 'leaderboard', 'music', 'photos', 'timer', 'weather'],
       false,
     );
     expect(mobileTabLabels(mobile)).toEqual(['Dashboard', 'Calendar', 'Chores']);

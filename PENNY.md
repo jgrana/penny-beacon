@@ -138,8 +138,18 @@ pull in / skip / needs John's call.
 - Room for it: the calendar legend moved into the calendar's top row, and the humidity / wind / UV / clouds chips are only
   on the Weather screen now (inside temperature is on the Hallway tile).
 
+<<<<<<< Updated upstream
 
 ## penny.22 (2026-12-21)
 
 - New Penny drawing (`src/penny/penny-whale.svg`), a still copy of the one built by `penny/whale/build_whale.py` in
   penny-view-assist. The water spout is hidden in it.
+=======
+## Notes (penny.22, 2026-12-21)
+
+- Menu item **Notes** (`src/penny/NotesView.tsx`, `notes.css`, `useNotes.ts`): long-lasting family notes. Each is an item on the
+  Home Assistant to-do list `todo.notes` (summary = title, description = text), read live with `todo/item/subscribe`.
+- One note sticks to the dashboard, between the clock and the family: its uid is in `input_text.penny_pinned_note`. Alerts
+  (doorbell, timers, white noise) show above it and shorten it; the title always stays. Tapping it opens Notes.
+- `penny_open` with view `notes` opens the screen. Labels in all 9 languages; `hidden-tabs` and Sidebar tests updated.
+>>>>>>> Stashed changes

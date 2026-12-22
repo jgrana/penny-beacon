@@ -10,6 +10,7 @@ import { pennyEventRange } from './penny/range';
 import { PennyMenuButton } from './penny/PennyMenuButton';
 import { RecipesView } from './penny/RecipesView';
 import { PantryView } from './penny/PantryView';
+import { NotesView } from './penny/NotesView';
 import { PennyMealsView } from './penny/PennyMealsView';
 import { rangesForView } from './utils/event-fetch-range';
 import { useFamily } from './hooks/useFamily';
@@ -926,7 +927,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
     if (view === 'recipes') {
       setPennyRecipe(recipe || null);
       setActiveView('recipes');
-    } else if (view === 'dashboard' || view === 'meals' || view === 'calendar' || view === 'grocery' || view === 'pantry') {
+    } else if (view === 'dashboard' || view === 'meals' || view === 'calendar' || view === 'grocery' || view === 'pantry' || view === 'notes') {
       setActiveView(view as SidebarView);
     } else if (view === 'refresh_calendar') {
       // Penny just added an event: show it now instead of at the next 5-minute refresh.
@@ -1121,6 +1122,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
               onOpenCalendar={() => setActiveView('calendar')}
               onOpenGrocery={() => setActiveView('grocery')}
               onOpenMeals={() => setActiveView('meals')}
+              onOpenNotes={() => setActiveView('notes')}
               onEventClick={guest.canSee('editEvents') ? handleEventClick : undefined}
             />
           </>
@@ -1175,6 +1177,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
               </button>
             )}
           </>
+        ) : activeView === 'notes' ? (
+          <NotesView hass={pennyHass} />
         ) : activeView === 'pantry' ? (
           <PantryView hass={pennyHass} onOpenGrocery={() => setActiveView('grocery')} />
         ) : activeView === 'recipes' ? (
