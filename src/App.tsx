@@ -6,7 +6,8 @@ import { useCalendarEvents, CalendarNotSupportedError } from './hooks/useCalenda
 import { useEnsureEventRange } from './hooks/useEnsureEventRange';
 import { PennyHome } from './penny/PennyHome';
 import { useParentHass, usePennyOpen } from './penny/useParentHass';
-import { pennyEventRange } from './penny/range';
+import { pennyEventRange, pennyPageRange } from './penny/range';
+import { PENNY_DEFAULTS } from './penny/config';
 import { PennyMenuButton } from './penny/PennyMenuButton';
 import { RecipesView } from './penny/RecipesView';
 import { PantryView } from './penny/PantryView';
@@ -524,6 +525,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   // Penny fork: the Penny home shows the next days, so load them too.
   const pennyHass = useParentHass();
   const pennyHomeOn = settings.pennyHome !== false && pennyHass !== null && !focusMemberId;
+  const [pennyCalPage, setPennyCalPage] = useState(0);
   const eventRanges = useMemo(
     () => [
       ...rangesForView({
@@ -534,9 +536,11 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
         calendarLayout,
         visibleMonthStart,
       }),
-      ...(pennyHomeOn && activeView === 'dashboard' ? [pennyEventRange(calendarToday)] : []),
+      ...(pennyHomeOn && activeView === 'dashboard' ? [
+        pennyEventRange(calendarToday), pennyPageRange(calendarToday, pennyCalPage, PENNY_DEFAULTS.calendar.days),
+      ] : []),
     ],
-    [activeView, dashboardDate, visibleWeekStart, settings.weekStartsOn, calendarLayout, visibleMonthStart, pennyHomeOn, calendarToday],
+    [activeView, dashboardDate, visibleWeekStart, settings.weekStartsOn, calendarLayout, visibleMonthStart, pennyHomeOn, calendarToday, pennyCalPage],
   );
   const eventRangeKey = eventRanges.map((range) => `${range.startMs}:${range.endMs}`).join('|');
   const eventRangesRef = useRef(eventRanges);
@@ -1118,6 +1122,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
               hass={pennyHass}
               members={members}
               events={dashboardEvents}
+              calPage={pennyCalPage}
+              onCalPage={setPennyCalPage}
               onOpenWeather={() => setActiveView('weather')}
               onOpenCalendar={() => setActiveView('calendar')}
               onOpenGrocery={() => setActiveView('grocery')}

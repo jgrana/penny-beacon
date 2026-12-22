@@ -9,16 +9,17 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  AudioWaveform, BellRing, Blinds, CalendarDays, Cctv, CircleAlert, Clock, Cloud, CloudDrizzle, CloudFog,
+  AudioWaveform, BellRing, Blinds, CalendarDays, Cctv, ChevronLeft, ChevronRight, CircleAlert, Clock, Cloud, CloudDrizzle, CloudFog,
   CloudHail, CloudLightning, CloudMoon, CloudRain, CloudRainWind, CloudSnow, CloudSun, Fan, Lightbulb,
-  LightbulbOff, Lock, LockOpen, Moon, Music, Pause, Pin, Play, ShoppingCart, SkipBack, SkipForward, StickyNote, Sun, Timer,
+  LightbulbOff, Lock, LockOpen, Moon, Music, Pause, Play, SkipBack, SkipForward, Sun, Timer,
   Video, WifiOff, Wind,
 } from 'lucide-react';
 import type { CalendarEvent } from '../types';
 import type { FamilyMember } from '../types/family';
 import { PENNY_DEFAULTS, type PennyConfig, type PennyRoom, playsWhiteNoise } from './config';
 import { DinnerStrip } from './DinnerStrip';
-import { useNotes } from './useNotes';
+import { BottomBoard } from './TodoPanel';
+import { useSwipe } from './useSwipe';
 import { RoomSheet } from './RoomSheet';
 import { browserModId, type Hass, type HassEntity } from './useParentHass';
 import './penny-home.css';
@@ -29,6 +30,9 @@ interface Props {
   members: FamilyMember[];
   events: CalendarEvent[];
   config?: Partial<PennyConfig>;
+  /** Which days the calendar shows: 0 starts today, 1 the days after that (App loads their events). */
+  calPage?: number;
+  onCalPage?: (page: number) => void;
   onOpenWeather: () => void;
   onOpenCalendar: () => void;
   onOpenGrocery: () => void;
@@ -114,7 +118,7 @@ function useForecasts(hass: Hass, entity: string) {
 
 /* ----------------------------------------------------------------- component */
 export function PennyHome({
-  hass, members, events, config, onOpenWeather, onOpenCalendar, onOpenGrocery, onOpenMeals, onOpenNotes, onEventClick,
+  hass, members, events, config, calPage = 0, onCalPage, onOpenWeather, onOpenCalendar, onOpenGrocery, onOpenMeals, onOpenNotes, onEventClick,
 }: Props) {
   const cfg = useMemo(() => ({ ...PENNY_DEFAULTS, ...(config || {}) }), [config]);
   const st = useCallback((id?: string): HassEntity | undefined => (id ? hass.states[id] : undefined), [hass]);
@@ -138,7 +142,7 @@ export function PennyHome({
   return (
     <div className="penny-home">
       <div className="ph-wall">
-        <Header hass={hass} cfg={cfg} st={st} member={member} onNotes={onOpenNotes} onDoor={() => popup({ type: 'custom:penny-door' })}
+        <Header cfg={cfg} st={st} member={member} onDoor={() => popup({ type: 'custom:penny-door' })}
           onNoiseOff={() => {
             if (cfg.white_noise && hass.states[cfg.white_noise]?.state === 'on') toggle(cfg.white_noise, 'turn_off');
             else if (cfg.white_noise_player) toggle(cfg.white_noise_player, 'media_stop');
@@ -147,12 +151,14 @@ export function PennyHome({
         <Cameras hass={hass} cfg={cfg} st={st} onOpen={(c) => (c.door
           ? popup({ type: 'custom:penny-door', title: c.name })
           : popup({ type: 'custom:penny-camera', stream: c.stream, name: c.name }))} />
-        <WeekCalendar cfg={cfg} st={st} members={members} events={events} onOpen={onOpenCalendar} onEventClick={onEventClick} />
+        <WeekCalendar cfg={cfg} st={st} members={members} events={events} page={calPage} onPage={onCalPage}
+          onOpen={onOpenCalendar} onEventClick={onEventClick} />
         <DinnerStrip hass={hass} onOpenMeals={onOpenMeals} />
         <Rooms cfg={cfg} st={st} toggle={toggle} onOpen={setOpenRoom}
           onCamera={(stream, name) => popup({ type: 'custom:penny-camera', stream, name })}
           onDoor={() => popup({ type: 'custom:penny-door' })} />
-        <Tasks hass={hass} cfg={cfg} st={st} member={member} onOpenGrocery={onOpenGrocery} />
+        <BottomBoard hass={hass} cfg={cfg} member={member} tint={hexA} onOpenGrocery={onOpenGrocery} onNotes={onOpenNotes}
+          face={(t) => <Face photo={personPhoto(cfg, st, t.member)} fallback={member(t.member)?.avatar || t.title[0]} />} />
         <NowPlaying hass={hass} cfg={cfg} />
       </div>
       {openRoom && (
@@ -190,11 +196,10 @@ function Face({ photo, fallback }: { photo?: string; fallback: ReactNode }) {
 }
 
 /* ------------------------------------------------------------------- header */
-function Header({ hass, cfg, st, member, onDoor, onNoiseOff, onNotes }: {
-  hass: Hass; cfg: Cfg; st: St; member: (n?: string) => FamilyMember | undefined;
-  onDoor: () => void; onNoiseOff: () => void; onNotes?: () => void;
+function Header({ cfg, st, member, onDoor, onNoiseOff }: {
+  cfg: Cfg; st: St; member: (n?: string) => FamilyMember | undefined;
+  onDoor: () => void; onNoiseOff: () => void;
 }) {
-  const { pinned, ready: notesReady } = useNotes(hass);
   const now = useNow(1000);
   const [t, ap] = fmtTime(now).split(' ');
 
@@ -231,21 +236,12 @@ function Header({ hass, cfg, st, member, onDoor, onNoiseOff, onNotes }: {
         <div className="t">{t}<small>{ap}</small></div>
         <div className="d">{now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
       </div>
-      <div className={`ph-alerts ${pinned && alerts.length > 1 ? 'tight' : ''}`}>
-        {alerts.slice(0, pinned ? 2 : 3).map((a, i) => (
+      <div className="ph-alerts">
+        {alerts.slice(0, 3).map((a, i) => (
           <button key={i} type="button" className={`ph-alert ${a.cls}`} onClick={a.act} disabled={!a.act}>
             {a.icon}<b>{a.title}</b>{a.sub && <span>&nbsp;· {a.sub}</span>}
           </button>
         ))}
-        {pinned && (
-          <button type="button" className="ph-note" onClick={onNotes} aria-label={`Note: ${pinned.title}`}>
-            <Pin size={20} /><b>{pinned.title}</b>
-            {pinned.text && alerts.length < 2 && <p style={{ WebkitLineClamp: alerts.length ? 1 : 4 }}>{pinned.text}</p>}
-          </button>
-        )}
-        {!pinned && notesReady && !alerts.length && onNotes && (
-          <button type="button" className="ph-note-add" onClick={onNotes}><StickyNote size={22} />Stick a note here</button>
-        )}
       </div>
       <div className="ph-people">
         {cfg.people.map((p) => {
@@ -383,8 +379,14 @@ function Cameras({ cfg, st, onOpen }: { hass: Hass; cfg: Cfg; st: St; onOpen: (c
 /* ----------------------------------------------------------------- calendar */
 interface Ev { src: CalendarEvent; title: string; s: Date; e: Date; allDay: boolean; color: string; busy: boolean }
 
-function WeekCalendar({ cfg, st, members, events, onOpen, onEventClick }: {
-  cfg: Cfg; st: St; members: FamilyMember[]; events: CalendarEvent[]; onOpen: () => void; onEventClick?: (e: CalendarEvent) => void;
+/** How far the calendar swipes: about two months back, a year ahead. */
+const PAGE_MIN = -12;
+const PAGE_MAX = 73;
+/** Back to today when nobody has touched the calendar for this long. */
+const PAGE_RESET_MS = 2 * 60 * 1000;
+
+function WeekCalendar({ cfg, st, members, events, page, onPage, onOpen, onEventClick }: {
+  cfg: Cfg; st: St; members: FamilyMember[]; events: CalendarEvent[]; page: number; onPage?: (page: number) => void; onOpen: () => void; onEventClick?: (e: CalendarEvent) => void;
 }) {
   const now = useNow(60000);
   const calColor = useMemo(() => {
@@ -410,8 +412,20 @@ function WeekCalendar({ cfg, st, members, events, onOpen, onEventClick }: {
       });
   }, [events, calColor, cfg.busy_calendars]);
 
+  const go = (p: number) => onPage?.(Math.max(PAGE_MIN, Math.min(PAGE_MAX, p)));
+  const swipe = useSwipe((dir) => go(page + dir));
+  const [prevPage, setPrevPage] = useState(page);
+  const [slide, setSlide] = useState('');
+  if (page !== prevPage) { setPrevPage(page); setSlide(page > prevPage ? 'slide-fwd' : 'slide-back'); }
+  useEffect(() => {
+    if (!page || !onPage) return undefined;
+    const id = window.setTimeout(() => onPage(0), PAGE_RESET_MS);
+    return () => window.clearTimeout(id);
+  }, [page, onPage]);
+
   const cal = cfg.calendar;
-  const day0 = startOfDay(now);
+  const today = startOfDay(now);
+  const day0 = addDays(today, page * cal.days);
   const days = Array.from({ length: cal.days }, (_, i) => addDays(day0, i));
   const rangeEnd = addDays(day0, cal.days);
   const timed = evs.filter((e) => !e.allDay && e.s < rangeEnd && e.e > day0);
@@ -423,9 +437,9 @@ function WeekCalendar({ cfg, st, members, events, onOpen, onEventClick }: {
   }
   const span = h1 - h0;
   const pct = (d: Date) => ((d.getHours() + d.getMinutes() / 60 - h0) / span) * 100;
-  const next = timed.filter((e) => e.s > now && !e.busy).sort((a, b) => +a.s - +b.s)[0];
+  const next = evs.filter((e) => !e.allDay && !e.busy && e.s > now && e.s < addDays(today, cal.days)).sort((a, b) => +a.s - +b.s)[0];
   const whenLabel = (d: Date) => {
-    const dd = Math.round((+startOfDay(d) - +day0) / 86400000);
+    const dd = Math.round((+startOfDay(d) - +today) / 86400000);
     return `${dd === 0 ? 'Today' : dd === 1 ? 'Tomorrow' : d.toLocaleDateString('en-US', { weekday: 'long' })} · ${fmtTime(d)}`;
   };
   const last = days[days.length - 1];
@@ -445,26 +459,34 @@ function WeekCalendar({ cfg, st, members, events, onOpen, onEventClick }: {
   );
 
   return (
-    <div className="ph-card ph-cal" style={{ ['--days' as any]: cal.days }}>
+    <div className="ph-card ph-cal" style={{ ['--days' as any]: cal.days }} {...(onPage ? swipe : {})}>
       <div className="top">
         <button type="button" className="rng" onClick={onOpen}><CalendarDays size={30} />{rng}</button>
+        {onPage && (
+          <div className="pg">
+            <button type="button" onClick={() => go(page - 1)} disabled={page <= PAGE_MIN} aria-label="Earlier days"><ChevronLeft size={28} /></button>
+            <button type="button" onClick={() => go(page + 1)} disabled={page >= PAGE_MAX} aria-label="Later days"><ChevronRight size={28} /></button>
+          </div>
+        )}
         <div className="legend">
           {members.filter((m) => m.calendar_entity || (m.additional_calendar_entities || []).length).map((m) => (
-            <span key={m.id || m.name} className="lg">
+            <span key={m.id || m.name} className="lg" role="img" aria-label={m.name}>
               <i style={{ background: hexA(m.color, 0.35), borderColor: m.color }}>
                 <Face photo={personPhoto(cfg, st, m.name)} fallback={m.avatar || m.name[0]} />
               </i>
-              {m.name}
             </span>
           ))}
           {cfg.busy_calendars.length > 0 && (
             <span className="lg busy"><i /> Busy</span>
           )}
         </div>
-        {next && (
-          <div className="next"><Clock size={24} /><span><b>Next up:</b> {next.title} · {whenLabel(next.s)}</span></div>
+        {page !== 0 ? (
+          <button type="button" className="back" onClick={() => go(0)}>Back to today</button>
+        ) : next && (
+          <div className="next"><Clock size={24} /><span><b>Next:</b> {next.title} · {whenLabel(next.s)}</span></div>
         )}
       </div>
+      <div className={`pages ${slide}`} key={page}>
       <div className="days">
         <div />
         {days.map((d) => (
@@ -530,6 +552,7 @@ function WeekCalendar({ cfg, st, members, events, onOpen, onEventClick }: {
             </div>
           );
         })}
+      </div>
       </div>
     </div>
   );
@@ -627,78 +650,6 @@ function Rooms({ cfg, st, toggle, onOpen, onCamera, onDoor }: {
                 </button>
               )}
             </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------- tasks */
-interface TodoItem { uid: string; summary: string; status: string }
-
-function Tasks({ hass, cfg, st, member, onOpenGrocery }: {
-  hass: Hass; cfg: Cfg; st: St; member: (n?: string) => FamilyMember | undefined; onOpenGrocery: () => void;
-}) {
-  const [todos, setTodos] = useState<Record<string, TodoItem[] | null>>({});
-  const [done, setDone] = useState<Set<string>>(new Set());
-  const sig = cfg.tasks.map((t) => { const s = st(t.entity); return s ? s.state + s.last_updated : '-'; }).join('|');
-
-  const load = useCallback(async () => {
-    const out: Record<string, TodoItem[] | null> = {};
-    await Promise.all(cfg.tasks.map(async (t) => {
-      if (!hass.states[t.entity]) { out[t.entity] = null; return; }
-      try {
-        const r = await hass.callWS<{ items: TodoItem[] }>({ type: 'todo/item/list', entity_id: t.entity });
-        out[t.entity] = (r.items || []).filter((i) => i.status === 'needs_action');
-      } catch { out[t.entity] = null; }
-    }));
-    setTodos(out);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cfg.tasks, hass.callWS]);
-
-  useEffect(() => { load(); }, [sig, load]);
-
-  const complete = (entity: string, uid: string) => {
-    if (done.has(uid)) return;
-    setDone((d) => new Set(d).add(uid));
-    hass.callService('todo', 'update_item', { item: uid, status: 'completed' }, { entity_id: entity })
-      .catch((e) => console.warn('Penny: todo', e))
-      .finally(() => window.setTimeout(() => {
-        setDone((d) => { const n = new Set(d); n.delete(uid); return n; });
-        load();
-      }, 1200));
-  };
-
-  return (
-    <div className="ph-tasks">
-      {cfg.tasks.map((t) => {
-        const m = t.member ? member(t.member) : undefined;
-        const color = m?.color || '#64748b';
-        const emoji = t.emoji || m?.avatar || t.title[0];
-        const photo = t.emoji ? undefined : personPhoto(cfg, st, t.member);
-        const items = todos[t.entity];
-        const list = items || [];
-        const shown = list.slice(0, 4);
-        const grocery = t.entity === 'todo.shopping_list';
-        return (
-          <div key={t.entity} className="ph-card ph-list">
-            <button type="button" className="hd" onClick={grocery ? onOpenGrocery : undefined} disabled={!grocery}>
-              <div className="dot" style={{ background: hexA(color, 0.25) }}>{grocery && !t.emoji ? <ShoppingCart size={20} /> : <Face photo={photo} fallback={emoji} />}</div>
-              <div className="t">{t.title}</div>
-              <div className="c">{list.length || ''}</div>
-            </button>
-            {items === undefined ? null : items === null ? <div className="empty">List not found</div>
-              : !list.length ? <div className="empty">All done ✨</div> : (
-                <>
-                  {shown.map((i) => (
-                    <button key={i.uid} type="button" className={`item ${done.has(i.uid) ? 'done' : ''}`} onClick={() => complete(t.entity, i.uid)}>
-                      <div className="bx" /><span>{i.summary}</span>
-                    </button>
-                  ))}
-                  {list.length > shown.length && <div className="more">+{list.length - shown.length} more</div>}
-                </>
-              )}
           </div>
         );
       })}

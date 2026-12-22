@@ -163,3 +163,13 @@ pull in / skip / needs John's call.
 - Recipe photos show in the Recipes list and the meal picker. They always loaded, but the wall's WebKitGTK gave the
   `aspect-ratio` box inside the flex-column card no size (Chrome is fine, so the local preview never showed it). Give
   `aspect-ratio` boxes an explicit `width`, and check layouts on the wall itself, not only in Chrome.
+
+## Dashboard layout (penny.26, 2026-12-21)
+
+- The header's middle is only for activity again (doorbell, timers, white noise, offline devices, three at most).
+- Bottom board (`src/penny/TodoPanel.tsx`, `todos.ts`): one shared to-do list from John's, Steph's and the Family list, each
+  item with its person's face. Due items come first. Tapping a name filters for 2 minutes; the list scrolls. Beside it the
+  stuck note, with groceries under it. When there is nothing to buy, the note gets the room.
+- Calendar pages (`useSwipe.ts`, `pennyPageRange`): swipe or arrows move five days; "Back to today" or 2 minutes untouched
+  returns. The page number lives in `App.tsx`, which loads the page on screen and its neighbours. The legend shows faces only.
+- Cameras, dinners and rooms are a little shorter to make room.
