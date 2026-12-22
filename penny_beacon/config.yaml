@@ -1,5 +1,5 @@
 name: Penny Beacon
-version: "1.74.0-penny.34"
+version: "1.74.0-penny.35"
 slug: penny_beacon
 description: "Beacon with the Penny wall home screen (Grana family fork)"
 url: "https://github.com/jgrana/penny-beacon"
@@ -63,3 +63,9 @@ ports_description:
   3000/tcp: "Beacon dashboard for phones and browsers outside Home Assistant. Not published until you map a host port. This port stays plain HTTP so Home Assistant ingress can reach it. Each device must pair with a family PIN or the pairing code. Keep it on your home network. For HTTPS, turn on ssl and map 3443/tcp."
   3001/tcp: "MCP HTTP server. Not published until you map a host port. Requires mcp_enabled and an mcp_api_key of at least 32 characters. Whoever holds that key can control Home Assistant through Beacon."
   3443/tcp: "Beacon dashboard over HTTPS. Not published until you map a host port. Listens only when ssl is on, using certfile and keyfile from /ssl. In the mobile app, open https://<hostname>:<the host port you set>. The hostname must be on the certificate. The sidebar panel still uses port 3000."
+# The screen saver's copies of the Google Photos album (about 3 GB): downloaded again after a restore.
+backup_exclude:
+  - "photo-cache"
+  - "photo-cache/*"
+  - "photo-cache/*/*"
+  - "photo-cache/*/*/*"

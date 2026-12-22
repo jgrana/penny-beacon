@@ -1,0 +1,15 @@
+/* Penny fork: Memory screen (shares the Notes screen's frame and editor). */
+.mm-groups { columns: 2; column-gap: 16px; }
+.mm-group { break-inside: avoid; margin-bottom: 16px; padding: 20px 22px 10px; border-radius: 24px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.09); }
+.mm-group h2, .mm-log h2 { margin: 0 0 6px; font-family: Fraunces, Georgia, serif; font-size: 28px; font-weight: 600; color: #eaf0ff; }
+.nt-view .mm-fact { display: block; width: 100%; padding: 13px 0; border-top: 1px solid rgba(255,255,255,.08); }
+.mm-fact span { display: block; font-size: 21px; line-height: 1.35; overflow-wrap: anywhere; }
+.mm-fact small { display: block; margin-top: 4px; font-size: 15px; color: #8b9bb8; }
+.mm-log { margin-top: 14px; padding: 20px 22px 10px; border-radius: 24px; border: 1px solid rgba(255,255,255,.09); }
+.mm-log > div { display: flex; align-items: center; gap: 18px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); }
+.mm-log p { flex: 1; min-width: 0; margin: 0; font-size: 18px; line-height: 1.35; color: #cbd5e1; overflow-wrap: anywhere; }
+.nt-view .mm-log button { display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 18px; border-radius: 16px; background: rgba(255,255,255,.08); font-size: 18px; }
+.mm-subjects { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.nt-view .mm-subjects button { height: 50px; padding: 0 18px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 18px; }
+.nt-view .mm-subjects button.on { background: #2563eb; color: #fff; }
+.mm-hint { margin: 12px 2px 0; font-size: 17px; color: #8b9bb8; }

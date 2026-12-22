@@ -11,6 +11,7 @@ import { PENNY_DEFAULTS } from './penny/config';
 import { PennyMenuButton } from './penny/PennyMenuButton';
 import { RecipesView } from './penny/RecipesView';
 import { PantryView } from './penny/PantryView';
+import { MemoryView } from './penny/MemoryView';
 import { NotesView } from './penny/NotesView';
 import { ResearchView } from './penny/ResearchView';
 import { WhatsNewView } from './penny/WhatsNewView';
@@ -937,7 +938,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
     } else if (view === 'research') {
       setPennyResearch(id ? { id, auto } : null);
       setActiveView('research');
-    } else if (view === 'whatsnew' || view === 'dashboard' || view === 'meals' || view === 'calendar' || view === 'grocery' || view === 'pantry' || view === 'notes') {
+    } else if (view === 'whatsnew' || view === 'dashboard' || view === 'meals' || view === 'calendar' || view === 'grocery' || view === 'pantry' || view === 'notes' || view === 'memory') {
       setActiveView(view as SidebarView);
     } else if (view === 'refresh_calendar') {
       // Penny just added an event: show it now instead of at the next 5-minute refresh.
@@ -1196,6 +1197,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
           <ResearchView hass={pennyHass} open={pennyResearch} onOpened={() => setPennyResearch(null)} onIdle={() => setActiveView('dashboard')} />
         ) : activeView === 'whatsnew' ? (
           <WhatsNewView hass={pennyHass} />
+        ) : activeView === 'memory' ? (
+          <MemoryView hass={pennyHass} />
         ) : activeView === 'notes' ? (
           <NotesView hass={pennyHass} />
         ) : activeView === 'pantry' ? (

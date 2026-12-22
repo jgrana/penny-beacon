@@ -14,7 +14,7 @@ import {
   UtensilsCrossed,
   ChefHat,
   Package,
-  StickyNote, TextSearch, Sparkles,
+  StickyNote, TextSearch, Sparkles, Brain,
   MoreHorizontal,
   X,
 } from 'lucide-react';
@@ -57,6 +57,7 @@ export const NAV_ITEMS: NavItem[] = [
   // Penny fork: family notes.
   { id: 'notes', icon: <StickyNote size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.notes' },
   // Penny fork: what Penny researched, and what changed on the wall.
+  { id: 'memory', icon: <Brain size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.memory' },
   { id: 'research', icon: <TextSearch size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.research' },
   { id: 'whatsnew', icon: <Sparkles size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.whatsnew' },
   { id: 'tasks', icon: <ClipboardList size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.tasks' },

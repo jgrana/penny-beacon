@@ -30,6 +30,7 @@ export const ko: Record<TranslationKey, string> = {
   'nav.notes': '메모',
   'nav.research': '조사',
   'nav.whatsnew': '새로운 소식',
+  'nav.memory': '기억',
   'nav.tasks': '할 일',
   'nav.leaderboard': '순위표',
   'nav.music': '음악',

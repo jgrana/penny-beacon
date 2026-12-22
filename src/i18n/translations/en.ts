@@ -35,6 +35,7 @@ export const en = {
   'nav.notes': 'Notes',
   'nav.research': 'Research',
   'nav.whatsnew': 'What’s new',
+  'nav.memory': 'Memory',
   'nav.tasks': 'Tasks',
   'nav.leaderboard': 'Leaderboard',
   'nav.music': 'Music',

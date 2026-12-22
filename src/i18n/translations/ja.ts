@@ -30,6 +30,7 @@ export const ja: Record<TranslationKey, string> = {
   'nav.notes': 'メモ',
   'nav.research': 'リサーチ',
   'nav.whatsnew': '新着情報',
+  'nav.memory': '記憶',
   'nav.tasks': 'タスク',
   'nav.leaderboard': 'ランキング',
   'nav.music': '音楽',

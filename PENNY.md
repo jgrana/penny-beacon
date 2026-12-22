@@ -211,3 +211,10 @@ there first, then removed here, with its due date and notes). Tapping the words 
 
 penny-view-assist also copies the dog walks to a shared calendar for phones (`penny/walks_copy.py` there).
 `src/hooks/useCalendarEvents.ts` skips events whose description says "Added by Penny from Sniffr", so a walk shows once.
+
+## Memory (penny.35, 2026-12-22)
+
+- Menu **Memory** (`src/penny/MemoryView.tsx`, `memory.ts`): what Penny remembers about the family, by subject, with who said
+  it and when. Tap to correct or forget, Add, and undo for any recent change. Data: service `view_assist.penny_memory`, sensor
+  `sensor.penny_memory` (penny-view-assist 2026.7.0-penny.45). Opens with `penny_open` {view: memory}.
+- `backup_exclude` in `penny_beacon/config.yaml`: the screen saver's photo copies stay out of Home Assistant's backups.
