@@ -138,3 +138,8 @@ pull in / skip / needs John's call.
 - Room for it: the calendar legend moved into the calendar's top row, and the humidity / wind / UV / clouds chips are only
   on the Weather screen now (inside temperature is on the Hallway tile).
 
+
+## penny.22 (2026-12-21)
+
+- New Penny drawing (`src/penny/penny-whale.svg`), a still copy of the one built by `penny/whale/build_whale.py` in
+  penny-view-assist. The water spout is hidden in it.
