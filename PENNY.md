@@ -130,3 +130,11 @@ pull in / skip / needs John's call.
   (`object-position: 50% 30%`). Photos without a copy (photo folder, HA media) keep the canvas shrink. The
   `createImageBitmap` path from penny.17 is gone: it was no faster on the Pi.
 
+## Dinner strip (2026-12-21)
+
+- `src/penny/DinnerStrip.tsx` + `dinner-strip.css`: the next seven dinners (from tonight) between the calendar and the
+  rooms, from the same Mealie plan as the Meals screen. Tap a dinner for its recipe (Swap, Remove), an empty day for the
+  picker (`MealPicker`, now exported from `PennyMealsView.tsx`). `penny_open` with view `refresh_meals` reloads it at once.
+- Room for it: the calendar legend moved into the calendar's top row, and the humidity / wind / UV / clouds chips are only
+  on the Weather screen now (inside temperature is on the Hallway tile).
+

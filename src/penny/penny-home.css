@@ -24,7 +24,7 @@
 
 .ph-wall {
   height: 100%; display: grid; gap: 16px; padding: 28px 26px 24px;
-  grid-template-rows: 160px 232px 186px minmax(0, 1fr) 300px 196px 84px;
+  grid-template-rows: 160px 168px 168px minmax(0, 1fr) 196px 300px 196px 84px;
 }
 .ph-card { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.08); border-radius: 28px; }
 
@@ -98,7 +98,7 @@
 .ph-cam .live i { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; }
 
 /* calendar */
-.ph-cal { display: grid; grid-template-rows: auto auto auto auto minmax(0, 1fr); padding: 18px 22px 16px; min-height: 0; }
+.ph-cal { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); padding: 18px 22px 16px; min-height: 0; }
 .ph-cal .top { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; min-width: 0; }
 .penny-home .ph-cal .rng { display: flex; align-items: center; gap: 12px; font-family: Fraunces, Georgia, serif; font-size: 32px; font-weight: 600; white-space: nowrap; }
 .ph-cal .rng svg { color: #93c5fd; }
@@ -189,7 +189,7 @@
 .ph-list .dot { overflow: hidden; }
 
 /* Calendar legend: whose color is whose */
-.ph-cal .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: -4px 0 10px; font-size: 17px; color: #b8c4dc; }
+.ph-cal .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; flex: none; font-size: 17px; color: #b8c4dc; }
 .ph-cal .legend .lg { display: inline-flex; align-items: center; gap: 8px; }
 .ph-cal .legend i {
   width: 26px; height: 26px; border-radius: 50%; border: 2px solid; display: grid; place-items: center;

@@ -17,6 +17,7 @@ import {
 import type { CalendarEvent } from '../types';
 import type { FamilyMember } from '../types/family';
 import { PENNY_DEFAULTS, type PennyConfig, type PennyRoom, playsWhiteNoise } from './config';
+import { DinnerStrip } from './DinnerStrip';
 import { RoomSheet } from './RoomSheet';
 import { browserModId, type Hass, type HassEntity } from './useParentHass';
 import './penny-home.css';
@@ -29,6 +30,7 @@ interface Props {
   onOpenWeather: () => void;
   onOpenCalendar: () => void;
   onOpenGrocery: () => void;
+  onOpenMeals?: () => void;
   onEventClick?: (event: CalendarEvent) => void;
 }
 
@@ -109,7 +111,7 @@ function useForecasts(hass: Hass, entity: string) {
 
 /* ----------------------------------------------------------------- component */
 export function PennyHome({
-  hass, members, events, config, onOpenWeather, onOpenCalendar, onOpenGrocery, onEventClick,
+  hass, members, events, config, onOpenWeather, onOpenCalendar, onOpenGrocery, onOpenMeals, onEventClick,
 }: Props) {
   const cfg = useMemo(() => ({ ...PENNY_DEFAULTS, ...(config || {}) }), [config]);
   const st = useCallback((id?: string): HassEntity | undefined => (id ? hass.states[id] : undefined), [hass]);
@@ -143,6 +145,7 @@ export function PennyHome({
           ? popup({ type: 'custom:penny-door', title: c.name })
           : popup({ type: 'custom:penny-camera', stream: c.stream, name: c.name }))} />
         <WeekCalendar cfg={cfg} st={st} members={members} events={events} onOpen={onOpenCalendar} onEventClick={onEventClick} />
+        <DinnerStrip hass={hass} onOpenMeals={onOpenMeals} />
         <Rooms cfg={cfg} st={st} toggle={toggle} onOpen={setOpenRoom}
           onCamera={(stream, name) => popup({ type: 'custom:penny-camera', stream, name })}
           onDoor={() => popup({ type: 'custom:penny-door' })} />
@@ -264,7 +267,6 @@ function Weather({ hass, cfg, st, onOpen }: { hass: Hass; cfg: Cfg; st: St; onOp
   const now = Date.now();
   const hours = hourly.filter((f) => new Date(f.datetime).getTime() > now).filter((_, i) => i % 3 === 0).slice(0, 5);
   const days = daily.slice(1, 6);
-  const inside = st(cfg.inside_temp);
   const slot = (key: string, label: string, icon: ReactNode, v: number, extra?: string | null) => (
     <div className="slot" key={key}>
       <div className="h">{label}</div>{icon}<div className="v">{Math.round(v)}°</div>
@@ -293,13 +295,6 @@ function Weather({ hass, cfg, st, onOpen }: { hass: Hass; cfg: Cfg; st: St; onOp
       <div className="row">
         {days.map((f) => slot(f.datetime, new Date(f.datetime).toLocaleDateString('en-US', { weekday: 'short' }),
           <WxIcon cond={f.condition} size={38} />, f.temperature, f.templow != null ? `${Math.round(f.templow)}°` : null))}
-      </div>
-      <div className="chips">
-        {inside && !isNaN(+inside.state) && <div className="chip">Inside <b>{Math.round(+inside.state)}°</b></div>}
-        <div className="chip">Humidity <b>{a.humidity ?? '–'}%</b></div>
-        <div className="chip">Wind <b>{a.wind_speed != null ? Math.round(a.wind_speed) : '–'} {a.wind_speed_unit || ''}</b></div>
-        <div className="chip">UV <b>{a.uv_index ?? '–'}</b></div>
-        <div className="chip">Clouds <b>{a.cloud_coverage != null ? Math.round(a.cloud_coverage) : '–'}%</b></div>
       </div>
     </button>
   );
@@ -440,21 +435,21 @@ function WeekCalendar({ cfg, st, members, events, onOpen, onEventClick }: {
     <div className="ph-card ph-cal" style={{ ['--days' as any]: cal.days }}>
       <div className="top">
         <button type="button" className="rng" onClick={onOpen}><CalendarDays size={30} />{rng}</button>
+        <div className="legend">
+          {members.filter((m) => m.calendar_entity || (m.additional_calendar_entities || []).length).map((m) => (
+            <span key={m.id || m.name} className="lg">
+              <i style={{ background: hexA(m.color, 0.35), borderColor: m.color }}>
+                <Face photo={personPhoto(cfg, st, m.name)} fallback={m.avatar || m.name[0]} />
+              </i>
+              {m.name}
+            </span>
+          ))}
+          {cfg.busy_calendars.length > 0 && (
+            <span className="lg busy"><i /> Busy</span>
+          )}
+        </div>
         {next && (
           <div className="next"><Clock size={24} /><span><b>Next up:</b> {next.title} · {whenLabel(next.s)}</span></div>
-        )}
-      </div>
-      <div className="legend">
-        {members.filter((m) => m.calendar_entity || (m.additional_calendar_entities || []).length).map((m) => (
-          <span key={m.id || m.name} className="lg">
-            <i style={{ background: hexA(m.color, 0.35), borderColor: m.color }}>
-              <Face photo={personPhoto(cfg, st, m.name)} fallback={m.avatar || m.name[0]} />
-            </i>
-            {m.name}
-          </span>
-        ))}
-        {cfg.busy_calendars.length > 0 && (
-          <span className="lg busy"><i /> Busy (work)</span>
         )}
       </div>
       <div className="days">

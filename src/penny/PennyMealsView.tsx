@@ -23,7 +23,7 @@ const SLOTS: { id: MealType; label: string }[] = [
 const QUICK = ['Leftovers', 'Eating out', 'Takeout', 'Pizza night'];
 const GROCERY_LIST = 'todo.shopping_list';
 
-interface PlanEntry {
+export interface PlanEntry {
   id: number | string;
   date: string;
   mealType: string;
@@ -279,7 +279,7 @@ export function PennyMealsView({ hass, weekStartsOn = 0 }: { hass: Hass | null; 
 }
 
 /* ------------------------------------------------------------------ picker */
-function MealPicker({ title, recipes, suggestions, onPick, onClose }: {
+export function MealPicker({ title, recipes, suggestions, onPick, onClose }: {
   title: string;
   recipes: RecipeSummary[];
   suggestions: RecipeSummary[];
