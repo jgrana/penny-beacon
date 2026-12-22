@@ -151,3 +151,9 @@ pull in / skip / needs John's call.
 - One note sticks to the dashboard, between the clock and the family: its uid is in `input_text.penny_pinned_note`. Alerts
   (doorbell, timers, white noise) show above it and shorten it; the title always stays. Tapping it opens Notes.
 - `penny_open` with view `notes` opens the screen. Labels in all 9 languages; `hidden-tabs` and Sidebar tests updated.
+
+## Dialog colors (penny.24, 2026-12-21)
+
+- Themes can set `textMuted` (used for `--text-muted` and `--text-light`); Penny does, so small labels in Beacon's own
+  screens and dialogs are blue gray instead of a hard-to-read neutral gray. `useTheme` also sets `color-scheme`, so
+  date and time pickers are light on dark. Penny's popups themselves are colored in penny-view-assist `penny_cards.js`.

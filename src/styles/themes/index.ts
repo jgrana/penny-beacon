@@ -6,6 +6,8 @@ export interface Theme {
     surface: string;
     text: string;
     textSecondary: string;
+    /** Small labels and hints. Themes without it keep the stylesheet's gray. */
+    textMuted?: string;
     gridLines: string;
     accent: string;
     /**

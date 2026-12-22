@@ -36,6 +36,10 @@ function applyThemeToDOM(theme: Theme): void {
   root.style.setProperty('--border-subtle', colors.gridLines);
   root.style.setProperty('--text-primary', colors.text);
   root.style.setProperty('--text-secondary', colors.textSecondary);
+  for (const name of ['--text-muted', '--text-light']) {
+    if (colors.textMuted) root.style.setProperty(name, colors.textMuted);
+    else root.style.removeProperty(name);
+  }
   root.style.setProperty('--grid-lines', colors.gridLines);
   root.style.setProperty('--accent', colors.accent);
   // Text/icons on the accent fill. Only themes that cannot use white
@@ -66,6 +70,8 @@ function applyThemeToDOM(theme: Theme): void {
   // Determine light vs dark by checking luminance of background hex.
   const isDark = isColorDark(colors.background);
   root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  // Native controls (date and time pickers, scrollbars) follow the theme too.
+  root.style.colorScheme = isDark ? 'dark' : 'light';
 }
 
 /** Rough luminance check for a hex color */

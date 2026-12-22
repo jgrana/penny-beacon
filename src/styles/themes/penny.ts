@@ -9,6 +9,7 @@ export const penny: Theme = {
     surface: '#131c2f',
     text: '#eaf0ff',
     textSecondary: '#8b9bb8',
+    textMuted: '#8b9bb8',
     gridLines: '#24304a',
     accent: '#3b82f6',
     accentForeground: '#ffffff',
