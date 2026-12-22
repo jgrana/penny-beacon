@@ -120,6 +120,8 @@ export function useCalendarEvents(
           }>;
 
           for (const ev of (result || [])) {
+            // Penny: copies of the dog walks for people's phones; the walks' own calendar is already here.
+            if (ev.description?.includes('Added by Penny from Sniffr')) continue;
             const startStr = typeof ev.start === 'string' ? ev.start : (ev.start.dateTime || ev.start.date);
             const endStr = typeof ev.end === 'string' ? ev.end : (ev.end.dateTime || ev.end.date);
             const allDay = typeof ev.start === 'string'

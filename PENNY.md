@@ -206,3 +206,8 @@ pull in / skip / needs John's call.
 
 Tapping the face on a to-do opens "Whose is it?"; choosing someone moves the item to their list (`move` in `todos.ts`: added
 there first, then removed here, with its due date and notes). Tapping the words still ticks it off.
+
+## Dog walks once (penny.34, 2026-12-22)
+
+penny-view-assist also copies the dog walks to a shared calendar for phones (`penny/walks_copy.py` there).
+`src/hooks/useCalendarEvents.ts` skips events whose description says "Added by Penny from Sniffr", so a walk shows once.
