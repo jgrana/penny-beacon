@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pennyPageRange } from './range';
-import { dueLabel, mergeTodos } from './todos';
+import { copyOf, dueLabel, mergeTodos } from './todos';
 import { swipeDir } from './useSwipe';
 
 const john = { title: 'John', entity: 'todo.john_tasks', member: 'John' };
@@ -16,6 +16,11 @@ describe('shared to-dos', () => {
   });
   it('copes with lists that are missing or still loading', () => {
     expect(mergeTodos([john, steph], { 'todo.john_tasks': null })).toEqual([]);
+  });
+  it('keeps the due date and notes when a to-do goes to someone else', () => {
+    expect(copyOf(item('Call the dentist'))).toEqual({ item: 'Call the dentist' });
+    expect(copyOf({ ...item('a', '2026-12-24'), description: 'ask about Friday' })).toEqual({ item: 'a', due_date: '2026-12-24', description: 'ask about Friday' });
+    expect(copyOf(item('a', '2026-12-24T09:00:00-05:00'))).toEqual({ item: 'a', due_datetime: '2026-12-24T09:00:00-05:00' });
   });
   it('labels due dates', () => {
     const now = new Date(2026, 11, 21, 23, 30);

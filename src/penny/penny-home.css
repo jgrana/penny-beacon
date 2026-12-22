@@ -185,7 +185,18 @@
 .ph-todo .who { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 2px solid; overflow: hidden; display: grid; place-items: center; font-size: 18px; font-style: normal; }
 .ph-todo .items { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; column-gap: 18px; padding-right: 6px; }
 .ph-todo .items.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.penny-home .ph-todo .it { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 6px 0; min-width: 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.ph-todo .it { display: flex; align-items: stretch; min-height: 58px; min-width: 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.penny-home .ph-todo .do { flex: 1; display: flex; align-items: center; gap: 14px; padding: 6px 0; min-width: 0; text-align: left; }
+.penny-home .ph-todo .whose { flex: none; display: grid; place-items: center; width: 58px; margin-right: -6px; border-radius: 16px; }
+.penny-home .ph-todo .whose:active { background: rgba(255,255,255,.12); }
+.ph-give { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(2,6,16,.66); }
+.ph-give .box { width: 760px; max-width: 92vw; padding: 34px 36px 38px; border-radius: 34px; background: #14203a; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 30px 80px rgba(0,0,0,.5); text-align: center; }
+.ph-give h2 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 40px; font-weight: 600; }
+.ph-give p { margin: 8px 0 26px; font-size: 25px; line-height: 1.3; color: #cbd5e1; overflow-wrap: anywhere; }
+.ph-give .opts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 16px; }
+.penny-home .ph-give .opts button { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 10px 20px; border-radius: 26px; background: rgba(255,255,255,.07); border: 2px solid transparent; font-size: 25px; font-weight: 600; }
+.penny-home .ph-give .opts button.on { background: rgba(59,130,246,.22); border-color: #3b82f6; }
+.ph-give .who { width: 104px; height: 104px; border-radius: 50%; border: 4px solid; overflow: hidden; display: grid; place-items: center; font-size: 48px; font-style: normal; }
 .ph-todo .bx { flex: none; width: 32px; height: 32px; border-radius: 10px; border: 3px solid #52627f; display: grid; place-items: center; }
 .ph-todo .tx { flex: 1; min-width: 0; font-size: 24px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .ph-todo .two .tx { font-size: 22px; }

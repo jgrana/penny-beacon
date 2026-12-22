@@ -201,3 +201,8 @@ pull in / skip / needs John's call.
 - Dashboard activity pills: research running or ready to read, change requests in progress or waiting for John.
 - Data: services `view_assist.penny_research` and `view_assist.penny_change` (action `log`), sensors `sensor.penny_research`
   and `sensor.penny_changes` (penny-view-assist 2026.7.0-penny.37). `useResearch.ts` holds the calls.
+
+## Whose to-do is it (penny.33, 2026-12-22)
+
+Tapping the face on a to-do opens "Whose is it?"; choosing someone moves the item to their list (`move` in `todos.ts`: added
+there first, then removed here, with its due date and notes). Tapping the words still ticks it off.

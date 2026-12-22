@@ -8,20 +8,28 @@ import { Pin, StickyNote } from 'lucide-react';
 import type { FamilyMember } from '../types/family';
 import type { PennyConfig, PennyTaskList } from './config';
 import type { Hass } from './useParentHass';
-import { dueLabel, mergeTodos, useTodoLists } from './todos';
+import { dueLabel, mergeTodos, useTodoLists, type SharedTodo } from './todos';
 import { useNotes } from './useNotes';
 
 const GROCERY = 'todo.shopping_list';
 const FILTER_MS = 2 * 60 * 1000;
+const PICK_MS = 30 * 1000;
 
 export function BottomBoard({ hass, cfg, member, face, tint, onOpenGrocery, onNotes }: {
   hass: Hass; cfg: PennyConfig; member: (n?: string) => FamilyMember | undefined;
   face: (list: PennyTaskList) => ReactNode; tint: (color: string | undefined, a: number) => string;
   onOpenGrocery: () => void; onNotes?: () => void;
 }) {
-  const { items, done, complete } = useTodoLists(hass, cfg.tasks);
+  const { items, done, complete, move } = useTodoLists(hass, cfg.tasks);
   const { pinned, ready: notesReady } = useNotes(hass);
   const [only, setOnly] = useState<string | null>(null);
+  const [giving, setGiving] = useState<SharedTodo | null>(null); // whose is it? open for this to-do
+
+  useEffect(() => {
+    if (!giving) return undefined;
+    const id = window.setTimeout(() => setGiving(null), PICK_MS);
+    return () => window.clearTimeout(id);
+  }, [giving]);
 
   // Show everyone again after a while, so nobody walks up to a filtered list.
   useEffect(() => {
@@ -68,16 +76,37 @@ export function BottomBoard({ hass, cfg, member, face, tint, onOpenGrocery, onNo
             {todos.map((i) => {
               const due = dueLabel(i.due, now);
               return (
-                <button key={`${i.list.entity}|${i.uid}`} type="button" className={`it ${done.has(i.uid) ? 'done' : ''}`} onClick={() => complete(i.list.entity, i.uid)}>
-                  <span className="bx" />
-                  <span className="tx">{i.summary}{due && <small className={due === 'Overdue' ? 'late' : ''}>{due}</small>}</span>
-                  {who(i.list)}
-                </button>
+                <div key={`${i.list.entity}|${i.uid}`} className={`it ${done.has(i.uid) ? 'done' : ''}`}>
+                  <button type="button" className="do" onClick={() => complete(i.list.entity, i.uid)}>
+                    <span className="bx" />
+                    <span className="tx">{i.summary}{due && <small className={due === 'Overdue' ? 'late' : ''}>{due}</small>}</span>
+                  </button>
+                  <button type="button" className="whose" disabled={done.has(i.uid)} aria-label={`${i.list.title}’s. Give it to someone else`} onClick={() => setGiving(i)}>
+                    {who(i.list)}
+                  </button>
+                </div>
               );
             })}
           </div>
         )}
       </div>
+
+      {giving && (
+        <div className="ph-give" onClick={() => setGiving(null)}>
+          <div className="box" role="dialog" aria-label="Whose is it?" onClick={(e) => e.stopPropagation()}>
+            <h2>Whose is it?</h2>
+            <p>{giving.summary}</p>
+            <div className="opts">
+              {people.map((t) => (
+                <button key={t.entity} type="button" className={t.entity === giving.list.entity ? 'on' : ''} aria-pressed={t.entity === giving.list.entity}
+                  onClick={() => { void move(giving, giving.list.entity, t.entity); setGiving(null); }}>
+                  {who(t)}<span>{t.title}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className={`side ${grocery?.length ? '' : 'roomy'}`}>
         {pinned ? (

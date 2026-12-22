@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { PennyTaskList } from './config';
 import type { Hass } from './useParentHass';
 
-export interface TodoItem { uid: string; summary: string; status: string; due?: string | null }
+export interface TodoItem { uid: string; summary: string; status: string; due?: string | null; description?: string | null }
 export interface SharedTodo extends TodoItem { list: PennyTaskList }
 
 /** Every person's open to-dos as one list: anything with a due date first, soonest on top, then list by list. */
@@ -23,6 +23,15 @@ export function dueLabel(due: string | null | undefined, now: Date): string | nu
   if (n === 0) return 'Today';
   if (n === 1) return 'Tomorrow';
   return day.toLocaleDateString('en-US', n < 7 ? { weekday: 'long' } : { month: 'short', day: 'numeric' });
+}
+
+/** What has to be written on the other person's list so nothing is lost: words, due date or time, notes. */
+export function copyOf(i: TodoItem): Record<string, string> {
+  return {
+    item: i.summary,
+    ...(i.due ? (i.due.length > 10 ? { due_datetime: i.due } : { due_date: i.due }) : {}),
+    ...(i.description ? { description: i.description } : {}),
+  };
 }
 
 export function useTodoLists(hass: Hass, lists: PennyTaskList[]) {
@@ -56,5 +65,20 @@ export function useTodoLists(hass: Hass, lists: PennyTaskList[]) {
       }, 1200));
   };
 
-  return { items, done, complete };
+  /** Give a to-do to someone else: it moves to their list. Added there first, so a failure can't lose it. */
+  const move = async (item: TodoItem, from: string, to: string) => {
+    if (from === to) return;
+    const before = items;
+    setItems((all) => ({ ...all, [from]: (all[from] || []).filter((i) => i.uid !== item.uid), [to]: [...(all[to] || []), item] }));
+    try {
+      await hass.callService('todo', 'add_item', copyOf(item), { entity_id: to });
+      await hass.callService('todo', 'remove_item', { item: item.uid }, { entity_id: from });
+    } catch (e) {
+      console.warn('Penny: todo', e);
+      setItems(before);
+    }
+    load();
+  };
+
+  return { items, done, complete, move };
 }
