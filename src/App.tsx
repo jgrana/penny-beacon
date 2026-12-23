@@ -6,6 +6,7 @@ import { useCalendarEvents, CalendarNotSupportedError } from './hooks/useCalenda
 import { useEnsureEventRange } from './hooks/useEnsureEventRange';
 import { PennyHome } from './penny/PennyHome';
 import { useParentHass, usePennyOpen } from './penny/useParentHass';
+import { pennyBusy } from './penny/config';
 import { pennyEventRange, pennyPageRange } from './penny/range';
 import { PENNY_DEFAULTS } from './penny/config';
 import { PennyMenuButton } from './penny/PennyMenuButton';
@@ -528,6 +529,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   // the dashboard follows dashboardDate.
   // Penny fork: the Penny home shows the next days, so load them too.
   const pennyHass = useParentHass();
+  const pennyTalking = pennyBusy(pennyHass?.states); // Penny fork: keeps the screen saver away
   const pennyHomeOn = settings.pennyHome !== false && pennyHass !== null && !focusMemberId;
   const [pennyCalPage, setPennyCalPage] = useState(0);
   const eventRanges = useMemo(
@@ -1065,7 +1067,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
         )}
         <IntercomCall onActivityChange={onIntercomActivity} />
         {nightMode}
-        <DisplayScreenSaver settings={settings} suppressed={intercomActive || focusSettingsOpen} />
+        <DisplayScreenSaver settings={settings} suppressed={intercomActive || pennyTalking || focusSettingsOpen} />
       </I18nContext.Provider>
     );
   }
@@ -1427,7 +1429,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
       <IntercomCall onActivityChange={onIntercomActivity} />
       {/* Screen saver / dim mode */}
       {nightMode}
-      <DisplayScreenSaver settings={settings} suppressed={intercomActive} />
+      <DisplayScreenSaver settings={settings} suppressed={intercomActive || pennyTalking} />
 
       {/* Demo indicator — only show outside of add-on ingress */}
       {!connected && !isHaManaged && !demoMode && (

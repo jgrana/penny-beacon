@@ -143,3 +143,8 @@ export function playsWhiteNoise(p?: { state: string; attributes: Record<string, 
   const text = [a.media_title, a.media_artist, a.media_album_name, a.app_name].filter(Boolean).join(' ');
   return /white noise|brown noise|pink noise|relaxing sounds|rain sounds|ocean sounds|sleep sounds/i.test(text);
 }
+
+/** Penny listening, thinking or talking at the wall. Counts as someone using the screen, like a touch. */
+export function pennyBusy(states?: Record<string, { state: string }>): boolean {
+  return ['listening', 'processing', 'responding'].includes(states?.['assist_satellite.penny_assist_satellite']?.state ?? '');
+}
