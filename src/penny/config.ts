@@ -129,7 +129,7 @@ export const PENNY_DEFAULTS: PennyConfig = {
     'switch.living_room_shades', 'switch.dining_room_shades', 'switch.bedroom_shades', 'switch.nursery_camera',
   ],
   calendar: { days: 5, start: 8, end: 20 },
-  busy_calendars: ['calendar.john_busy'],
+  busy_calendars: ['calendar.john_busy', 'calendar.steph_busy'],
   hidden_players: ['media_player.haos_kiosk', 'media_player.penny_preview', 'media_player.penny_media_player'],
   nest_refresh_min: 10,
   door_refresh_min: 5,
