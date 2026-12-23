@@ -22,6 +22,7 @@ import { Thermostat } from './Thermostat';
 import { BottomBoard } from './TodoPanel';
 import { CHANGES_SENSOR, RESEARCH_SENSOR, stepText } from './useResearch';
 import { useSwipe } from './useSwipe';
+import { useTapped } from './useTapped';
 import { RoomSheet } from './RoomSheet';
 import { browserModId, type Hass, type HassEntity } from './useParentHass';
 import './penny-home.css';
@@ -122,8 +123,9 @@ function useForecasts(hass: Hass, entity: string) {
 
 /* ----------------------------------------------------------------- component */
 export function PennyHome({
-  hass, members, events, config, calPage = 0, onCalPage, onOpenWeather, onOpenCalendar, onOpenGrocery, onOpenMeals, onOpenNotes, onOpenResearch, onOpenWhatsNew, onEventClick,
+  hass: liveHass, members, events, config, calPage = 0, onCalPage, onOpenWeather, onOpenCalendar, onOpenGrocery, onOpenMeals, onOpenNotes, onOpenResearch, onOpenWhatsNew, onEventClick,
 }: Props) {
+  const hass = useTapped(liveHass);
   const cfg = useMemo(() => ({ ...PENNY_DEFAULTS, ...(config || {}) }), [config]);
   const st = useCallback((id?: string): HassEntity | undefined => (id ? hass.states[id] : undefined), [hass]);
   const member = useCallback((name?: string) => members.find((m) => m.name === name), [members]);
@@ -586,30 +588,19 @@ function WeekCalendar({ cfg, st, members, events, page, onPage, onOpen, onEventC
 function Rooms({ cfg, st, toggle, onOpen }: {
   cfg: Cfg; st: St; toggle: (id: string, service?: string) => void; onOpen: (room: Cfg['rooms'][number]) => void;
 }) {
-  // Optimistic flips while Home Assistant catches up.
-  const [pending, setPending] = useState<Record<string, number>>({});
-  const flip = (id: string) => {
-    setPending((p) => ({ ...p, [id]: Date.now() }));
-    toggle(id);
-    window.setTimeout(() => setPending((p) => { const n = { ...p }; delete n[id]; return n; }), 2500);
-  };
-  const isOn = (s: HassEntity | undefined, onTest: (s: HassEntity) => boolean) => {
-    if (!s) return false;
-    const on = onTest(s);
-    return pending[s.entity_id] ? !on : on;
-  };
+  const isOn = (s?: HassEntity) => s?.state === 'on';
   return (
     <div className="ph-rooms">
       {cfg.rooms.map((r) => {
         const light = st(r.light); const fan = st(r.fan); const noise = st(r.noise);
-        const lightOn = isOn(light, (s) => s.state === 'on');
-        const fanOn = isOn(fan, (s) => s.state === 'on');
+        const lightOn = isOn(light);
+        const fanOn = isOn(fan);
         // White noise the speaker plays on its own ("Hey Google, play white noise") counts too.
         const noiseOn = noise?.state === 'on'
           || (!!noise && r.noise === cfg.white_noise && playsWhiteNoise(st(cfg.white_noise_player)));
         const btn = (kind: string, ent: HassEntity, icon: ReactNode, on: boolean) => (
           <button type="button" className={`rb ${kind} ${on ? 'on' : ''} ${ent.state === 'unavailable' ? 'off-line' : ''}`}
-            onClick={(e) => { e.stopPropagation(); flip(ent.entity_id); }} aria-label={`${r.name} ${kind}`} aria-pressed={on}>
+            onClick={(e) => { e.stopPropagation(); toggle(ent.entity_id); }} aria-label={`${r.name} ${kind}`} aria-pressed={on}>
             {icon}
           </button>
         );
