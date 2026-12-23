@@ -197,6 +197,8 @@ pull in / skip / needs John's call.
 - Menu **Research** (`src/penny/ResearchView.tsx`, `report.ts`): what Penny is researching now, past research, and the
   write-up with its sources. Reports are a small part of Markdown turned into React text, never HTML. Penny opens a finished
   one with `penny_open` {view: research, id, auto: true}; with `auto` the wall returns to the dashboard after 10 minutes untouched.
+- Reports show up to six photos, each from a page Penny used (`image` on its source, the page's own sharing photo, loaded
+  from that site by the wall). Photos that don't load are left out. penny.38, needs penny-view-assist penny.49.
 - Menu **What's new** (`src/penny/WhatsNewView.tsx`): voice change requests with their state, and the changelog from GitHub,
   marked "Not installed yet" where Home Assistant's update entities show an older version.
 - Dashboard activity pills: research running or ready to read, change requests in progress or waiting for John.

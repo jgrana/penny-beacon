@@ -14,7 +14,8 @@ export interface ResearchItem {
   id: string; question: string; who?: string; at: string; status: ResearchStatus; title?: string;
   finished?: string; answer?: string; pages?: number; error?: string; opened?: boolean;
 }
-export interface ResearchReport extends ResearchItem { report?: string; sources?: { n: number; title: string; url: string }[] }
+export interface Source { n: number; title: string; url: string; image?: string }
+export interface ResearchReport extends ResearchItem { report?: string; sources?: Source[] }
 
 export interface ChangeRequest { id: string; request: string; at: string; status: string; pull_requests: { state: string; title: string; url: string }[] }
 export interface ChangeRow { repo: string; app: string; version: string; title: string; at: string; sha: string; url: string }

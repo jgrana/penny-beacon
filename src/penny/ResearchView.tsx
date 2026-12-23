@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, LoaderCircle, RefreshCw, Search, TextSearch, Trash2, TriangleAlert } from 'lucide-react';
 import type { Hass } from './useParentHass';
 import { dayName, siteOf, toBlocks, toSpans } from './report';
-import { ask, isRunning, stepText, useResearch, type ResearchItem, type ResearchReport } from './useResearch';
+import { ask, isRunning, stepText, useResearch, type ResearchItem, type ResearchReport, type Source } from './useResearch';
 import './notes.css';
 import './research.css';
 
@@ -93,6 +93,24 @@ export function ResearchView({ hass, open, onOpened, onIdle }: {
   );
 }
 
+/** The photo from each page Penny used, with its source number. One that doesn't load just isn't there. */
+export function Pictures({ sources }: { sources: Source[] }) {
+  const [bad, setBad] = useState<string[]>([]);
+  const list = sources.filter((s) => s.image?.startsWith('https://') && !bad.includes(s.image)).slice(0, 6);
+  if (!list.length) return null;
+  return (
+    <div className={`rq-pics n${list.length}`}>
+      {list.map((s) => (
+        <figure key={s.n}>
+          <img src={s.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"
+            onError={() => setBad((b) => [...b, s.image!])} />
+          <figcaption><i>{s.n}</i><span>{s.title}<small>{siteOf(s.url)}</small></span></figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 function Row({ item, onOpen }: { item: ResearchItem; onOpen: () => void }) {
   const failed = item.status === 'failed';
   return (
@@ -146,6 +164,7 @@ function Report({ hass, id, onBack, onDelete, onRetry }: { hass: Hass; id: strin
             {item.status === 'failed' && <div className="rq-answer bad"><p>{item.error || 'It didn’t finish.'}</p></div>}
             {isRunning(item.status) && <div className="rq-answer"><p>Still working on it: {stepText(item.status, item.pages)}.</p></div>}
             {item.answer && <div className="rq-answer"><b>In short</b><p><Spans text={item.answer} /></p></div>}
+            <Pictures sources={item.sources || []} />
             {toBlocks(item.report || '').map((b, n) => {
               if (b.kind === 'h') return <h2 key={n}>{b.text}</h2>;
               if (b.kind === 'p') return <p key={n}><Spans text={b.text} /></p>;
