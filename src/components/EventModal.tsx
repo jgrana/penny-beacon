@@ -289,7 +289,7 @@ export function EventModal({
                 value={form.summary}
                 onChange={(e) => updateField('summary', e.target.value)}
                 placeholder={t('eventModal.titlePlaceholder')}
-                autoFocus
+                autoFocus={!event}
               />
             </div>
 

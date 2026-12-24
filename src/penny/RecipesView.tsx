@@ -114,7 +114,11 @@ export function madeLine(times: number | undefined, last: string | null | undefi
   return planned ? `${made} · planned ${planned}` : made;
 }
 
-export function RecipesView({ hass, openSlug, onOpened }: { hass: Hass | null; openSlug?: string | null; onOpened?: () => void }) {
+export function RecipesView({ hass, openSlug, onOpened, onReading }: {
+  hass: Hass | null; openSlug?: string | null; onOpened?: () => void;
+  /** Told while a recipe is open, so the screen saver doesn't cover it in the middle of cooking. */
+  onReading?: (reading: boolean) => void;
+}) {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('name');
@@ -128,6 +132,12 @@ export function RecipesView({ hass, openSlug, onOpened }: { hass: Hass | null; o
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<RecipeSummary | null>(null);
+  const reading = open !== null;
+  useEffect(() => {
+    if (!reading || !onReading) return;
+    onReading(true);
+    return () => onReading(false);
+  }, [reading, onReading]);
   const [showAllTags, setShowAllTags] = useState(false);
 
   // Opened by Penny ("show me the cashew chicken"): go straight to that recipe.

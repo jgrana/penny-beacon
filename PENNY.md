@@ -231,3 +231,19 @@ penny-view-assist also copies the dog walks to a shared calendar for phones (`pe
 - `roomExtras` in `RoomSheet.tsx` makes that list from the same `roomEntities` the sheet uses, so a new device assigned to a
   room's area shows by itself. In a room with a TV the speakers are part of the TV icon. The rows are 196 px high (was 116); the
   calendar gave up the difference.
+
+## UX audit (penny.42, 2026-12-24)
+
+Shared by every screen: `src/penny/wall.tsx` and `wall.css` (class `beacon-main--<screen>` on the page).
+
+- **Home button** at the bottom left of every screen, beside what's playing. The bar used to stretch over a third of the page
+  (two auto grid rows). The wall goes back to the dashboard after four untouched minutes, except from recipes, music, photos,
+  timer, settings and research.
+- **Calendar**: events were placed at a fixed 72 px an hour while the grid used `--hour-height` (64 px here), so they showed up
+  to an hour and a half late. They now use the same variable. Full width, taller hours, bigger text.
+- **Calendar changes by voice** show at once: `script.penny_calendar_change` fires `penny_open` {view: refresh_calendar} like
+  `penny_calendar_add` did, and `useCalendarEvents` reads all calendars at the same time.
+- **Lists and Tasks** show the family's own Home Assistant lists as four buttons (`pinnedLists`), not Beacon's empty built-in ones.
+- **Recipes** keep the screen saver away while one is open (90 minutes after the last touch at most).
+- Beacon's desk-sized screens are enlarged on the wall with `zoom`; the event form too, and it no longer opens the keyboard for an
+  existing event. Weather opens on today's hours and shows pressure in its own unit.

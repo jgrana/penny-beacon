@@ -38,6 +38,8 @@ interface WeekCalendarProps {
 
 const START_HOUR = 7;
 const END_HOUR = 21; // 9 PM
+/** CSS length for a number of hours on the time grid. */
+export const hourOffset = (hours: number) => `calc(${hours} * var(--hour-height))`;
 const HOURS = Array.from({ length: END_HOUR - START_HOUR }, (_, i) => START_HOUR + i);
 
 /** Number of days to show in mobile 3-day view */
@@ -298,7 +300,7 @@ export function WeekCalendar({ events, hiddenCalendars, onEventClick, onSlotClic
     if (scrollRef.current) {
       const currentHour = getHours(new Date());
       const scrollToHour = Math.max(currentHour - 1, START_HOUR);
-      const hourHeight = 72; // matches --hour-height
+      const hourHeight = scrollRef.current.querySelector('.week-hour-cell')?.clientHeight || 72; // --hour-height
       scrollRef.current.scrollTop = (scrollToHour - START_HOUR) * hourHeight;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -357,12 +359,11 @@ export function WeekCalendar({ events, hiddenCalendars, onEventClick, onSlotClic
     const clampedStart = Math.max(startHour, START_HOUR);
     const clampedEnd = Math.min(endHour, END_HOUR);
 
-    const topOffset = (clampedStart - START_HOUR) * 72;
-    const height = Math.max((clampedEnd - clampedStart) * 72, 22);
 
     const style: React.CSSProperties = {
-      top: `${topOffset}px`,
-      height: `${height}px`,
+      // --hour-height differs per screen size, so never a fixed number of pixels here.
+      top: hourOffset(clampedStart - START_HOUR),
+      height: `max(${hourOffset(clampedEnd - clampedStart)}, 22px)`,
     };
 
     // Side-by-side columns for overlapping events
@@ -380,14 +381,14 @@ export function WeekCalendar({ events, hiddenCalendars, onEventClick, onSlotClic
     const now = new Date();
     const h = getHours(now) + getMinutes(now) / 60;
     if (h < START_HOUR || h > END_HOUR) return null;
-    return (h - START_HOUR) * 72;
+    return h - START_HOUR;
   });
 
   useEffect(() => {
     const tick = () => {
       const now = new Date();
       const h = getHours(now) + getMinutes(now) / 60;
-      setCurrentTimeTop(h < START_HOUR || h > END_HOUR ? null : (h - START_HOUR) * 72);
+      setCurrentTimeTop(h < START_HOUR || h > END_HOUR ? null : h - START_HOUR);
     };
     const interval = setInterval(tick, 30_000);
     return () => clearInterval(interval);
@@ -707,7 +708,7 @@ export function WeekCalendar({ events, hiddenCalendars, onEventClick, onSlotClic
                 {isToday && currentTimeTop !== null && (
                   <div
                     className="current-time-line"
-                    style={{ top: `${currentTimeTop}px` }}
+                    style={{ top: hourOffset(currentTimeTop) }}
                   />
                 )}
               </div>

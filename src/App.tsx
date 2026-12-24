@@ -10,6 +10,7 @@ import { pennyBusy } from './penny/config';
 import { pennyEventRange, pennyPageRange } from './penny/range';
 import { PENNY_DEFAULTS } from './penny/config';
 import { PennyMenuButton } from './penny/PennyMenuButton';
+import { FAMILY_LISTS, PennyHomeButton, useCooking, useIdleHome } from './penny/wall';
 import { RecipesView } from './penny/RecipesView';
 import { PantryView } from './penny/PantryView';
 import { MemoryView } from './penny/MemoryView';
@@ -932,6 +933,9 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   const sidebarPos = settings.sidebarPosition || 'left';
   const showNav = kioskNavVisible(settings.kioskMode, settings.kioskRevealGesture, kioskNavRevealed);
   const pennyDrawer = pennyHomeOn && showNav && sidebarPos === 'left';
+  const cooking = useCooking();
+  const goHome = useCallback(() => setActiveView('dashboard'), []);
+  useIdleHome(pennyDrawer, activeView, goHome);
   // Penny fork: Home Assistant scripts can open a screen (and a recipe) on the wall.
   usePennyOpen(pennyHass, ({ view, recipe, id, auto }) => {
     if (view === 'recipes') {
@@ -1125,7 +1129,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
       )}
 
       {/* Main content area */}
-      <div className="beacon-main">
+      <div className={`beacon-main beacon-main--${activeView}`}>
         {activeView === 'dashboard' && pennyHomeOn && pennyHass ? (
           <>
             <PennyHome
@@ -1206,7 +1210,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
         ) : activeView === 'pantry' ? (
           <PantryView hass={pennyHass} onOpenGrocery={() => setActiveView('grocery')} />
         ) : activeView === 'recipes' ? (
-          <RecipesView hass={pennyHass} openSlug={pennyRecipe} onOpened={() => setPennyRecipe(null)} />
+          <RecipesView hass={pennyHass} openSlug={pennyRecipe} onOpened={() => setPennyRecipe(null)} onReading={cooking.setReading} />
         ) : activeView === 'chores' ? (
           settings.choresEnabled ? (
             <ChoresView guestActive={guest.active} />
@@ -1244,9 +1248,12 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
             groceryListIds={settings.groceryListIds}
             grocyEnabled={settings.grocyEnabled}
             connected={connected}
+            key="grocery"
+            pinnedLists={pennyHomeOn ? FAMILY_LISTS : undefined}
           />
         ) : activeView === 'tasks' ? (
-          <GroceryView mode="tasks" groceryListIds={settings.groceryListIds} />
+          <GroceryView key="tasks" mode="tasks" groceryListIds={settings.groceryListIds}
+            defaultListId={pennyHomeOn ? FAMILY_LISTS[1].id : undefined} pinnedLists={pennyHomeOn ? FAMILY_LISTS : undefined} />
         ) : activeView === 'timer' ? (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', padding: 24 }}>
             <Timer />
@@ -1412,6 +1419,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
 
       {/* GroceryView is now rendered as a full view above */}
 
+      {pennyDrawer && activeView !== 'dashboard' && activeView !== 'photos' && <PennyHomeButton onHome={goHome} />}
+
       {/* Now Playing bar — Music tab on, and a player actually playing.
           Hidden on the Music and Photos views (Photos has its own overlay). */}
       <PersistentNowPlaying
@@ -1429,7 +1438,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
       <IntercomCall onActivityChange={onIntercomActivity} />
       {/* Screen saver / dim mode */}
       {nightMode}
-      <DisplayScreenSaver settings={settings} suppressed={intercomActive || pennyTalking} />
+      <DisplayScreenSaver settings={settings} suppressed={intercomActive || pennyTalking || cooking.awake} />
 
       {/* Demo indicator — only show outside of add-on ingress */}
       {!connected && !isHaManaged && !demoMode && (

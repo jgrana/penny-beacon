@@ -536,6 +536,8 @@ function WeekCalendar({ cfg, st, members, events, page, onPage, onOpen, onEventC
         <div className="hrs">
           {Array.from({ length: span }, (_, i) => {
             const hh = h0 + i;
+            // With a long day the rows get tight: every other hour, so the labels never touch.
+            if (span > 9 && i % 2) return null;
             return <div key={hh} style={{ top: `${(i / span) * 100}%` }}>{hh % 12 || 12} {hh < 12 ? 'AM' : 'PM'}</div>;
           })}
         </div>

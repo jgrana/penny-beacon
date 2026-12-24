@@ -105,8 +105,9 @@ export function useCalendarEvents(
         return;
       }
 
-      const allEvents: CalendarEvent[] = [];
-      for (const cal of cals) {
+      // Penny: all calendars at once, not one after another, so a change shows as soon as it is made.
+      const perCalendar = await Promise.all(cals.map(async (cal) => {
+        const found: CalendarEvent[] = [];
         try {
           const params = new URLSearchParams({ start, end });
           const result = await haFetch(`/api/calendars/${cal.id}?${params}`) as Array<{
@@ -135,8 +136,8 @@ export function useCalendarEvents(
             // real uid) can be blocked with a clear error instead of
             // silently no-op'ing server-side.
             const realUid = ev.uid || ev.recurrence_id;
-            allEvents.push({
-              id: realUid || `${cal.id}-${allEvents.length}`,
+            found.push({
+              id: realUid || `${cal.id}-${found.length}`,
               title: ev.summary,
               start: startStr,
               end: endStr,
@@ -152,7 +153,9 @@ export function useCalendarEvents(
         } catch (err) {
           console.error(`Failed to fetch events for ${cal.name}:`, err);
         }
-      }
+        return found;
+      }));
+      const allEvents = perCalendar.flat();
 
       if (!stillCurrent()) return;
       allEvents.sort((a, b) => a.start.localeCompare(b.start));

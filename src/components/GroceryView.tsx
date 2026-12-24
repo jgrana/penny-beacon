@@ -43,6 +43,8 @@ interface GroceryViewProps {
   groceryListIds?: string[];
   /** Settings → Integrations → Grocy. Off leaves this screen on HA and local lists. */
   grocyEnabled?: boolean;
+  /** Penny fork: show exactly these Home Assistant lists, as buttons instead of a dropdown. */
+  pinnedLists?: { id: string; name: string }[];
   /** Home Assistant connection used by useGrocery. Ignored when Grocy is off. */
   connected?: boolean;
 }
@@ -53,6 +55,7 @@ export function GroceryView({
   groceryListIds = [],
   grocyEnabled = false,
   connected = false,
+  pinnedLists,
 }: GroceryViewProps) {
   const { t } = useTranslation();
   const [haLists, setHaLists] = useState<GroceryList[]>([]);
@@ -72,6 +75,7 @@ export function GroceryView({
 
   // Merge HA lists + local lists, then filter by mode
   const allLists = useMemo<UnifiedList[]>(() => {
+    if (pinnedLists) return pinnedLists.map((l) => ({ ...l, source: 'ha' }));
     const ha: UnifiedList[] = haLists.map(l => ({ id: l.id, name: l.name, source: 'ha' }));
     const local: UnifiedList[] = localTasks.lists.map(l => ({ id: l.id, name: l.name, source: 'local' }));
     const merged = [...local, ...ha];
@@ -99,7 +103,7 @@ export function GroceryView({
 
     if (!grocyActive) return filtered;
     return [{ id: GROCY_LIST_ID, name: 'Grocy', source: 'grocy' }, ...filtered];
-  }, [haLists, localTasks.lists, mode, defaultListId, groceryListIds, grocyActive]);
+  }, [haLists, localTasks.lists, mode, defaultListId, groceryListIds, grocyActive, pinnedLists]);
 
   const selectedList = allLists.find(l => l.id === selectedListId);
   const waitingForDefault = !selectedList && !!defaultListId && !haDiscoveryComplete;
@@ -279,6 +283,16 @@ export function GroceryView({
   return (
     <div className="grocery-view" data-grocery-view>
       {/* List selector */}
+      {pinnedLists ? (
+        <div className="grocery-view-header penny-list-tabs" role="tablist">
+          {allLists.map((l) => (
+            <button key={l.id} type="button" role="tab" aria-selected={l.id === selectedListId}
+              className={l.id === selectedListId ? 'on' : ''} onClick={() => { setHaItems([]); setSelectedListId(l.id); }}>
+              {l.name}
+            </button>
+          ))}
+        </div>
+      ) : (
       <div className="grocery-view-header">
         <div className="grocery-view-selector">
           <select
@@ -300,6 +314,7 @@ export function GroceryView({
           <ChevronDown size={16} className="grocery-view-select-icon" />
         </div>
       </div>
+      )}
 
       {/* Quick-add input */}
       <form className="grocery-view-add" onSubmit={handleAdd}>

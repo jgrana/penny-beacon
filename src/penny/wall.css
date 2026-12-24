@@ -1,0 +1,75 @@
+/* Penny fork: Beacon's own screens made for a finger on a 27" portrait wall, and the bar at the bottom of every screen. */
+
+.penny-home-btn { display: none; }
+
+@media (min-width: 769px) {
+  /* The page gets all the height; the bottom bar only what it needs. */
+  .beacon.beacon--penny-drawer { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .beacon.beacon--penny-drawer .beacon-main { grid-column: 1 / -1; grid-row: 1; min-height: 0; }
+  .beacon.beacon--penny-drawer .now-playing-bar {
+    grid-column: 2; grid-row: 2; margin: 10px 14px 12px 0; padding: 8px 18px; min-height: 76px; border-radius: 22px;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  .beacon--penny-drawer .penny-home-btn {
+    grid-column: 1; grid-row: 2; justify-self: start; display: flex; align-items: center; justify-content: center; gap: 12px;
+    height: 76px; margin: 10px 14px 12px; padding: 0 34px; border-radius: 22px; font-size: 22px; font-weight: 600; color: #fff;
+    background: #1d4ed8; border: 1px solid rgba(147,197,253,.42); box-shadow: 0 3px 10px rgba(0,0,0,.35);
+  }
+  .beacon--penny-drawer .penny-home-btn:active { transform: translateY(2px); box-shadow: none; }
+  .beacon.beacon--penny-drawer { --fab-bottom: 118px; }
+  .beacon--penny-drawer .now-playing-title { font-size: 19px; }
+  .beacon--penny-drawer .now-playing-artist { font-size: 16px; }
+  .beacon--penny-drawer .now-playing-art { width: 56px; height: 56px; }
+  .beacon--penny-drawer .now-playing-btn { width: 56px; height: 56px; }
+}
+
+/* Titles with letters like y and p ran into the line below. */
+.pt-title h1, .nt-title h1, .rc-title h1 { line-height: 1.1; margin-bottom: 4px !important; }
+
+@media (min-width: 900px) and (orientation: portrait) {
+  /* Penny listens; Beacon's typed assistant button only covered things. */
+  .beacon--penny-drawer .voice-assist { display: none; }
+
+  /* Beacon sizes these for a desk; from across the kitchen everything is a third bigger. */
+  .beacon--penny-drawer .beacon-main--grocery > *, .beacon--penny-drawer .beacon-main--tasks > *,
+  .beacon--penny-drawer .beacon-main--weather > *, .beacon--penny-drawer .beacon-main--chores > * { zoom: 1.3; }
+  .beacon--penny-drawer .beacon-main--settings > * { zoom: 1.25; }
+  .beacon--penny-drawer .beacon-main--timer > *, .beacon--penny-drawer .beacon-main--music > * { zoom: 1.6; }
+  .beacon--penny-drawer .slide-panel { zoom: 1.3; }
+  .beacon--penny-drawer .modal { zoom: 1.4; max-height: 64vh; }
+
+  /* Lists: which list, as buttons, clear of the whale. */
+  .beacon--penny-drawer .penny-list-tabs { display: flex; gap: 8px; padding: 8px 16px 0 68px; }
+  .penny-list-tabs button {
+    flex: 1; height: 46px; border-radius: 14px; font-size: 15px; font-weight: 600; color: var(--text-secondary, #cbd5e1); background: var(--bg-surface, rgba(255,255,255,.07));
+  }
+  .penny-list-tabs button.on { background: #3b82f6; color: #fff; }
+
+  /* Weather */
+  .beacon--penny-drawer .weather-view { padding: 24px 24px; gap: 24px; }
+  .beacon--penny-drawer .weather-current { padding-left: 64px; }
+  .beacon--penny-drawer .weather-forecast-card { flex: 1 1 0; width: auto; min-width: 0; }
+
+  /* Calendar: the full width, taller hours, text you can read standing up. The Today and Tasks column repeats the dashboard. */
+  .beacon--penny-drawer { --hour-height: 86px; --time-axis-width: 78px; }
+  .beacon--penny-drawer .beacon-main--calendar .calendar-sidebar { display: none; }
+  .beacon--penny-drawer .beacon-header .header-family-name { font-size: 28px; }
+  .beacon--penny-drawer .beacon-header .header-date, .beacon--penny-drawer .beacon-header .clock-mini { font-size: 20px; }
+  .beacon--penny-drawer .filter-pill { height: 48px; padding: 0 18px; }
+  .beacon--penny-drawer .filter-name { font-size: 17px; }
+  .beacon--penny-drawer .week-nav-btn { width: 48px; height: 48px; font-size: 24px; }
+  .beacon--penny-drawer .week-nav-today, .beacon--penny-drawer .week-nav-jump-btn { height: 48px; padding: 0 16px; font-size: 18px; }
+  .beacon--penny-drawer .week-nav-label { font-size: 22px; }
+  .beacon--penny-drawer .calendar-view-switcher-btn { height: 48px; padding: 0 20px; font-size: 18px; }
+  .beacon--penny-drawer .week-header-day-name { font-size: 16px; }
+  .beacon--penny-drawer .week-header-weather-temps { font-size: 15px; }
+  .beacon--penny-drawer .week-header-weather-icon { font-size: 18px; }
+  .beacon--penny-drawer .week-time-label { font-size: 16px; }
+  .beacon--penny-drawer .week-allday-label { font-size: 14px; }
+  .beacon--penny-drawer .event-block-title, .beacon--penny-drawer .event-block--allday .event-block-title { font-size: 17px; line-height: 1.2; }
+  .beacon--penny-drawer .event-block-inner--multiday .event-block-title { font-size: 15px; }
+  .beacon--penny-drawer .event-block-time { font-size: 14px; color: rgba(0,0,0,.68); }
+  .beacon--penny-drawer .event-block-location { display: none; }
+  .beacon--penny-drawer .event-block--allday { min-height: 34px; }
+  .beacon--penny-drawer .event-details-popover { zoom: 1.35; }
+}

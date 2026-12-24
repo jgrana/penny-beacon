@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { format, parseISO, isSameDay } from 'date-fns';
 import { RefreshCw, ChevronDown, Droplets, Wind } from 'lucide-react';
 import { weatherIcon, conditionLabel } from '../types/weather-icons';
@@ -34,6 +34,7 @@ interface CurrentWeather {
   windSpeed?: number;
   windBearing?: number;
   pressure?: number;
+  pressureUnit?: string;
   feelsLike?: number;
 }
 
@@ -43,6 +44,7 @@ export function WeatherView() {
   const [forecast, setForecast] = useState<ForecastItem[]>([]);
   const [hourly, setHourly] = useState<HourlyItem[]>([]);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const openedRef = useRef(false);
   const [hourlyLoading, setHourlyLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -115,6 +117,7 @@ export function WeatherView() {
         windSpeed: attrs.wind_speed as number | undefined,
         windBearing: attrs.wind_bearing as number | undefined,
         pressure: attrs.pressure as number | undefined,
+        pressureUnit: (attrs.pressure_unit as string) ?? 'hPa',
         feelsLike: attrs.apparent_temperature as number | undefined,
       });
 
@@ -128,6 +131,11 @@ export function WeatherView() {
         const svcResponse = result?.service_response ?? result;
         const forecastData = (svcResponse as Record<string, { forecast: ForecastItem[] }>)?.[entityId]?.forecast ?? [];
         setForecast(forecastData.slice(0, 7));
+        // Open on today's hours, so the screen says something without a tap.
+        if (!openedRef.current && forecastData[0]) {
+          openedRef.current = true;
+          setSelectedDay(forecastData[0].datetime);
+        }
       } catch {
         // Forecast not available for this entity
         setForecast([]);
@@ -221,7 +229,7 @@ export function WeatherView() {
           {current.pressure != null && (
             <div className="weather-detail">
               <span className="weather-detail-label">{t('weatherView.pressure')}</span>
-              <span className="weather-detail-value">{Math.round(current.pressure)} hPa</span>
+              <span className="weather-detail-value">{current.pressureUnit === 'inHg' ? current.pressure.toFixed(1) : Math.round(current.pressure)} {current.pressureUnit}</span>
             </div>
           )}
         </div>
@@ -240,7 +248,7 @@ export function WeatherView() {
       {/* 7-day forecast */}
       {forecast.length > 0 && (
         <section className="weather-forecast">
-          <h2 className="weather-forecast-title">{t('weatherView.sevenDayForecast')}</h2>
+          <h2 className="weather-forecast-title">{t('weatherView.sevenDayForecast').replace('7', String(forecast.length))}</h2>
           <div className="weather-forecast-scroll">
             {forecast.map((day) => {
               const date = parseISO(day.datetime);

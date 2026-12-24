@@ -333,7 +333,7 @@ export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props)
     const a = p.attributes;
     const tv = isTv(p);
     const playing = p.state === 'playing';
-    const title = a.media_title ? [a.media_title, a.media_artist].filter(Boolean).join(' · ') : (p.state === 'off' ? 'Off' : p.state === 'idle' ? 'Idle' : offline(p) ? 'Offline' : p.state);
+    const title = a.media_title ? [a.media_title, a.media_artist].filter(Boolean).join(' · ') : (p.state === 'off' ? 'Off' : p.state === 'idle' ? 'Idle' : offline(p) ? 'Offline' : p.state.charAt(0).toUpperCase() + p.state.slice(1));
     const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;
     return (
       <div key={p.entity_id} className={`rs-row media ${playing ? 'on' : ''} ${offline(p) ? 'offline' : ''}`}>
@@ -377,7 +377,7 @@ export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props)
                 <span key={s.entity_id}>{s.attributes.device_class === 'temperature' ? <Thermometer size={20} /> : null}
                   {Math.round(+s.state)}{s.attributes.device_class === 'temperature' ? '°' : '% humidity'}</span>
               ))}
-              {lights.length > 0 && <span>{bulbs.length ? (bulbsOn ? `${bulbsOn} of ${bulbs.length} lights on` : 'Lights off') : anyLightOn ? 'Lights on' : 'Lights off'}</span>}
+              {lights.length > 0 && <span>{bulbs.length ? (bulbsOn ? (bulbs.length === 1 ? 'Light on' : `${bulbsOn} of ${bulbs.length} lights on`) : bulbs.length === 1 ? 'Light off' : 'Lights off') : anyLightOn ? 'Lights on' : 'Lights off'}</span>}
             </div>
           </div>
           <div className="rs-head-btns">

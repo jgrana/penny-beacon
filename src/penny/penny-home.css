@@ -32,7 +32,7 @@
 .ph-wall > .ph-cams { height: 150px; }
 .ph-wall > .ph-cal { flex: 1 1 0; }
 .ph-wall > .ph-dinners { height: 204px; }
-.ph-wall > .ph-board { height: 340px; }
+.ph-wall > .ph-board { height: 300px; }
 .ph-wall > .ph-foot { height: 88px; display: flex; gap: 14px; }
 .ph-foot .ph-np { flex: 1; }
 .ph-wall > .ph-rooms { height: 196px; }
