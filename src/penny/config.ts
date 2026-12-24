@@ -62,6 +62,8 @@ export interface PennyConfig {
   sheet_hidden: string[];
   calendar: { days: number; start: number; end: number };
   busy_calendars: string[];
+  /** Music Assistant's speakers, in the order of the Music screen. */
+  music_players: { name: string; entity: string; kind?: 'tv' | 'all' }[];
   hidden_players: string[];
   nest_refresh_min: number;
   door_refresh_min: number;
@@ -130,6 +132,13 @@ export const PENNY_DEFAULTS: PennyConfig = {
   ],
   calendar: { days: 5, start: 8, end: 20 },
   busy_calendars: ['calendar.john_busy', 'calendar.steph_busy'],
+  music_players: [
+    { name: 'Kitchen', entity: 'media_player.kitchen_display_music' },
+    { name: 'Living Room', entity: 'media_player.living_room_soundbar_music', kind: 'tv' },
+    { name: 'Bedroom', entity: 'media_player.bedroom_display_music' },
+    { name: 'Nursery', entity: 'media_player.nursery_speaker_music' },
+    { name: 'All speakers', entity: 'media_player.all_speakers_music', kind: 'all' },
+  ],
   hidden_players: ['media_player.haos_kiosk', 'media_player.penny_preview', 'media_player.penny_media_player'],
   nest_refresh_min: 10,
   door_refresh_min: 5,

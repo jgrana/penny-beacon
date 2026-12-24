@@ -2,7 +2,7 @@
  * Penny fork: what every screen on the wall shares: the way back to the dashboard, going back by itself,
  * and staying awake while somebody cooks from a recipe.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { House } from 'lucide-react';
 import { PENNY_DEFAULTS } from './config';
 import type { CalendarEvent } from '../types';
@@ -10,11 +10,18 @@ import { minuteTrick, outfit, playDelight } from './delight';
 import { browserModId, type Hass } from './useParentHass';
 import './wall.css';
 
-/** The lists on the Lists screen: the same Home Assistant lists as on the dashboard, groceries first. */
-const title = (t: string) => (t === 'John' || t === 'Steph' ? `${t}’s to-dos` : t === 'Family' ? 'Family to-dos' : t);
-export const FAMILY_LISTS = ['Grocery', 'Family', 'John', 'Steph']
-  .flatMap((name) => PENNY_DEFAULTS.tasks.filter((t) => t.title === name))
-  .map((t) => ({ id: t.entity, name: title(t.title) }));
+/** Lists is for groceries, Tasks for the to-dos: the same Home Assistant lists as on the dashboard. */
+const list = (name: string, label: string) => PENNY_DEFAULTS.tasks.filter((t) => t.title === name).map((t) => ({ id: t.entity, name: label }));
+export const GROCERY_LIST = list('Grocery', 'Grocery');
+export const TODO_LISTS = [...list('Family', 'Family'), ...list('John', 'John'), ...list('Steph', 'Steph')];
+
+/** The faces Home Assistant knows, by family member's name, for the Chores and Leaderboard screens. */
+export function usePhotos(hass: Hass | null): Record<string, string> {
+  const pairs = PENNY_DEFAULTS.people.map((p) => [p.name, hass?.states[p.person]?.attributes.entity_picture as string | undefined] as const);
+  const key = pairs.map((p) => p.join('=')).join('|');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => Object.fromEntries(pairs.filter((p): p is readonly [string, string] => !!p[1])), [key]);
+}
 
 export function PennyHomeButton({ onHome }: { onHome: () => void }) {
   return (

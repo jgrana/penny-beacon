@@ -114,7 +114,7 @@ const isGroup = (s: HassEntity) => Array.isArray(s.attributes.entity_id) && s.at
 const offline = (s: HassEntity) => s.state === 'unavailable' || s.state === 'unknown';
 
 /** A slider that shows its value while dragging and calls Home Assistant once, on release. */
-function Slider({ value, min = 0, max = 100, step = 1, disabled, onCommit, label }: {
+export function Slider({ value, min = 0, max = 100, step = 1, disabled, onCommit, label }: {
   value: number; min?: number; max?: number; step?: number; disabled?: boolean; onCommit: (v: number) => void; label: string;
 }) {
   const [local, setLocal] = useState<number | null>(null);

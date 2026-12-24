@@ -10,6 +10,7 @@ import { useTranslation } from '../i18n';
 interface LeaderboardProps {
   open: boolean;
   onClose: () => void;
+  photos?: Record<string, string>;
 }
 
 type Period = 'week' | 'month';
@@ -34,7 +35,7 @@ function getMonthRange(): [string, string] {
 
 const RANK_DECORATIONS = ['\u{1F947}', '\u{1F948}', '\u{1F949}'];
 
-export function Leaderboard({ open, onClose }: LeaderboardProps) {
+export function Leaderboard({ open, onClose, photos = {} }: LeaderboardProps) {
   const { t } = useTranslation();
   const { members } = useFamily();
   const { settings } = useSettings();
@@ -106,7 +107,7 @@ export function Leaderboard({ open, onClose }: LeaderboardProps) {
                 className="lb-avatar"
                 style={{ backgroundColor: entry.member.color + '22', borderColor: entry.member.color }}
               >
-                {entry.member.avatar}
+                {photos[entry.member.name] ? <img className="penny-face" src={photos[entry.member.name]} alt="" /> : entry.member.avatar}
               </span>
               <div className="lb-info">
                 <span className="lb-name">{entry.member.name}</span>

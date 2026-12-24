@@ -10,9 +10,12 @@ import { pennyBusy } from './penny/config';
 import { pennyEventRange, pennyPageRange } from './penny/range';
 import { PENNY_DEFAULTS } from './penny/config';
 import { PennyMenuButton } from './penny/PennyMenuButton';
-import { FAMILY_LISTS, PennyHomeButton, useCooking, useIdleHome, usePennyDay } from './penny/wall';
+import { GROCERY_LIST, PennyHomeButton, TODO_LISTS, useCooking, useIdleHome, usePennyDay, usePhotos } from './penny/wall';
 import { playDelight, trickFor } from './penny/delight';
 import { DelightLayer } from './penny/DelightLayer';
+import { MusicScreen } from './penny/MusicScreen';
+import { TimerScreen } from './penny/TimerScreen';
+import { WeatherScreen } from './penny/WeatherScreen';
 import { RecipesView } from './penny/RecipesView';
 import { PantryView } from './penny/PantryView';
 import { MemoryView } from './penny/MemoryView';
@@ -938,6 +941,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   const cooking = useCooking();
   const goHome = useCallback(() => setActiveView('dashboard'), []);
   useIdleHome(pennyDrawer, activeView, goHome);
+  const pennyPhotos = usePhotos(pennyHass);
   const pennyMood = usePennyDay(pennyHass, dashboardEvents, pennyDrawer && activeView === 'dashboard');
   // Penny fork: Home Assistant scripts can open a screen (and a recipe) on the wall.
   usePennyOpen(pennyHass, ({ view, recipe, id, auto, emoji }) => {
@@ -1217,12 +1221,18 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
           <RecipesView hass={pennyHass} openSlug={pennyRecipe} onOpened={() => setPennyRecipe(null)} onReading={cooking.setReading} />
         ) : activeView === 'chores' ? (
           settings.choresEnabled ? (
-            <ChoresView guestActive={guest.active} />
+            <ChoresView guestActive={guest.active} photos={pennyPhotos} />
           ) : (
             <div className="chores-empty" style={{ padding: 48 }}>
               {t('app.choresDisabled')}
             </div>
           )
+        ) : activeView === 'music' && pennyHomeOn && pennyHass ? (
+          <MusicScreen hass={pennyHass} />
+        ) : activeView === 'timer' && pennyHomeOn && pennyHass ? (
+          <TimerScreen hass={pennyHass} />
+        ) : activeView === 'weather' && pennyHomeOn && pennyHass ? (
+          <WeatherScreen hass={pennyHass} />
         ) : activeView === 'music' ? (
           <MusicView
             activePlayer={music.activePlayer}
@@ -1253,11 +1263,11 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
             grocyEnabled={settings.grocyEnabled}
             connected={connected}
             key="grocery"
-            pinnedLists={pennyHomeOn ? FAMILY_LISTS : undefined}
+            pinnedLists={pennyHomeOn ? GROCERY_LIST : undefined}
           />
         ) : activeView === 'tasks' ? (
           <GroceryView key="tasks" mode="tasks" groceryListIds={settings.groceryListIds}
-            defaultListId={pennyHomeOn ? FAMILY_LISTS[1].id : undefined} pinnedLists={pennyHomeOn ? FAMILY_LISTS : undefined} />
+            defaultListId={pennyHomeOn ? TODO_LISTS[0].id : undefined} pinnedLists={pennyHomeOn ? TODO_LISTS : undefined} />
         ) : activeView === 'timer' ? (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', padding: 24 }}>
             <Timer />
@@ -1412,6 +1422,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
       {/* Leaderboard Slide Panel */}
       <Leaderboard
         open={showLeaderboard}
+        photos={pennyPhotos}
         onClose={handleClosePanel}
       />
       {showLeaderboard && (

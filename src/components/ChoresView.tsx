@@ -1,3 +1,4 @@
+import { playDelight } from '../penny/delight';
 import { useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { Chore, FamilyMember, STAR_CURRENCY, UNCREDITED_MEMBER_ID, formatChoreValue } from '../types/family';
@@ -188,7 +189,7 @@ function UnassignedChoreCard({
   );
 }
 
-export function ChoresView({ guestActive = false }: { guestActive?: boolean }) {
+export function ChoresView({ guestActive = false, photos = {} }: { guestActive?: boolean; photos?: Record<string, string> }) {
   const { t, dateLocale } = useTranslation();
   const { members } = useFamily();
   const { settings } = useSettings();
@@ -368,7 +369,7 @@ export function ChoresView({ guestActive = false }: { guestActive?: boolean }) {
                   className="dash-member-avatar"
                   style={{ backgroundColor: member.color + '22', borderColor: member.color }}
                 >
-                  {member.avatar}
+                  {photos[member.name] ? <img className="penny-face" src={photos[member.name]} alt="" /> : member.avatar}
                 </span>
                 <span className="dash-member-name" style={{ color: member.color }}>
                   {member.name}
@@ -404,7 +405,11 @@ export function ChoresView({ guestActive = false }: { guestActive?: boolean }) {
                         chore={chore}
                         member={member}
                         isCompleted={isChoreCompletedToday(chore.id, member.id)}
-                        onComplete={() => completeChore(chore.id, member.id, guestCompletionBy(guestActive))}
+                        onComplete={() => {
+                          // Penny fork: the last one of the day is worth some confetti.
+                          if (progress.total > 0 && progress.completed + 1 >= progress.total) playDelight('confetti');
+                          return completeChore(chore.id, member.id, guestCompletionBy(guestActive));
+                        }}
                         onUncomplete={() => uncompleteChore(chore.id, member.id)}
                         onEdit={guestActive ? undefined : () => handleStartEdit(chore)}
                         onDelete={guestActive ? undefined : () => handleDeleteChore(chore.id)}

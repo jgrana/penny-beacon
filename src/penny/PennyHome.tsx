@@ -64,13 +64,13 @@ const ago = (t: number) => {
   return m < 1 ? 'Just now' : m === 1 ? '1 min ago' : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
 };
 
-const WX_TEXT: Record<string, string> = {
+export const WX_TEXT: Record<string, string> = {
   'clear-night': 'Clear', cloudy: 'Cloudy', fog: 'Fog', hail: 'Hail', lightning: 'Storms', 'lightning-rainy': 'Storms',
   partlycloudy: 'Partly cloudy', pouring: 'Heavy rain', rainy: 'Rain', snowy: 'Snow', 'snowy-rainy': 'Sleet',
   sunny: 'Sunny', windy: 'Windy', 'windy-variant': 'Windy', exceptional: 'Alert',
 };
 
-function WxIcon({ cond, at, size }: { cond: string; at?: Date; size: number }) {
+export function WxIcon({ cond, at, size }: { cond: string; at?: Date; size: number }) {
   const night = at ? at.getHours() < 6 || at.getHours() >= 18 : false;
   const p = { size, strokeWidth: 1.8 };
   switch (cond) {
@@ -105,7 +105,7 @@ function useNow(ms: number) {
 
 interface Forecast { datetime: string; condition: string; temperature: number; templow?: number; precipitation_probability?: number }
 
-function useForecasts(hass: Hass, entity: string) {
+export function useForecasts(hass: Hass, entity: string) {
   const [hourly, setHourly] = useState<Forecast[]>([]);
   const [daily, setDaily] = useState<Forecast[]>([]);
   const conn = hass.connection;
@@ -195,7 +195,7 @@ type Cfg = PennyConfig;
 
 
 /** Photo of a family member from their Home Assistant person (cfg.people), if it has one. */
-function personPhoto(cfg: Cfg, st: St, name?: string): string | undefined {
+export function personPhoto(cfg: Cfg, st: St, name?: string): string | undefined {
   if (!name) return undefined;
   const p = cfg.people.find((x) => x.name.toLowerCase() === name.toLowerCase());
   const pic = p ? st(p.person)?.attributes.entity_picture : undefined;

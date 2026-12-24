@@ -283,7 +283,9 @@ export function GroceryView({
   return (
     <div className="grocery-view" data-grocery-view>
       {/* List selector */}
-      {pinnedLists ? (
+      {pinnedLists?.length === 1 ? (
+        <div className="grocery-view-header penny-list-title"><h1>{pinnedLists[0].name}</h1></div>
+      ) : pinnedLists ? (
         <div className="grocery-view-header penny-list-tabs" role="tablist">
           {allLists.map((l) => (
             <button key={l.id} type="button" role="tab" aria-selected={l.id === selectedListId}
