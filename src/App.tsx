@@ -16,7 +16,7 @@ import { DelightLayer } from './penny/DelightLayer';
 import { MusicScreen } from './penny/MusicScreen';
 import { TimerScreen } from './penny/TimerScreen';
 import { WeatherScreen } from './penny/WeatherScreen';
-import { backToPenny, useBackForPopups, useWallHold } from './penny/web';
+import { backToPenny, useBackForPopups, useNoTitleBar, useWallHold } from './penny/web';
 import { PlexScreen } from './penny/PlexScreen';
 import { RecipesView } from './penny/RecipesView';
 import { PantryView } from './penny/PantryView';
@@ -947,6 +947,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   const pennyMood = usePennyDay(pennyHass, dashboardEvents, pennyDrawer && activeView === 'dashboard');
   useBackForPopups(pennyHass);
   useWallHold(pennyHass, activeView);
+  useNoTitleBar();
   // Penny fork: Home Assistant scripts can open a screen (and a recipe) on the wall.
   usePennyOpen(pennyHass, ({ view, recipe, id, auto, emoji }) => {
     if (view === 'trick') { playDelight(trickFor(id), emoji); return; }

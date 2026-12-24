@@ -81,3 +81,19 @@ export function useWallHold(hass: Hass | null, view: string, isWall = onWall()) 
     };
   }, [isWall]);
 }
+
+/**
+ * On the wall this page fills the screen: Home Assistant's bar with its menu goes. (Penny's cards in Home Assistant hide it too,
+ * but the bar came back whenever those weren't loaded.) On a computer or phone it stays, that is where the settings are used.
+ */
+export function useNoTitleBar(isWall = onWall(), frame: Element | null = window.frameElement) {
+  useEffect(() => {
+    if (!isWall || !frame) return;
+    const at = frame.getRootNode() as ShadowRoot;
+    if (!at.host || at.querySelector('#penny-wall, #penny-full')) return;
+    const style = frame.ownerDocument.createElement('style');
+    style.id = 'penny-full';
+    style.textContent = '.header { display: none !important; } iframe { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; border: 0; }';
+    at.appendChild(style);
+  }, [isWall, frame]);
+}

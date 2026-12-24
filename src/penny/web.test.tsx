@@ -1,7 +1,7 @@
 import { render, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Hass } from './useParentHass';
-import { backToPenny, inUse, useBackForPopups, webUrl, WebLink } from './web';
+import { backToPenny, inUse, useBackForPopups, useNoTitleBar, webUrl, WebLink } from './web';
 
 const popup = (at: string) => ({ states: { 'script.penny_popup': { attributes: { last_triggered: at } } } }) as unknown as Hass;
 
@@ -36,4 +36,14 @@ describe('the reload waits while the wall is in use', () => {
     for (const x of [{ view: 'recipes' }, { dialog: true }, { covered: true }, { popupAt: now - min }, { talking: true }, { touched: now - min }]) expect(inUse({ ...s, ...x })).toBe(true);
   });
   it('gives up after an hour and a half', () => expect(inUse({ ...s, view: 'recipes', touched: now - 91 * min })).toBe(false));
+});
+
+it('hides the title bar on the wall only, once', () => {
+  const root = document.createElement('div').attachShadow({ mode: 'open' });
+  const frame = root.appendChild(document.createElement('iframe'));
+  renderHook(() => useNoTitleBar(false, frame));
+  expect(root.querySelector('style')).toBeNull();
+  renderHook(() => useNoTitleBar(true, frame));
+  renderHook(() => useNoTitleBar(true, frame));
+  expect(root.querySelectorAll('#penny-full')).toHaveLength(1);
 });
