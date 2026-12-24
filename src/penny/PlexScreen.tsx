@@ -4,7 +4,7 @@
  * turns the TV on and starts the film there. sensor.penny_plex says how far that is.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Clapperboard, Heart, LoaderCircle, Pause, Play, RotateCcw, Search, Square, Star, Tv, TriangleAlert, X } from 'lucide-react';
+import { Check, Clapperboard, Heart, LoaderCircle, Pause, Play, RotateCcw, RotateCw, Search, Square, Star, Tv, TriangleAlert, X } from 'lucide-react';
 import { ask } from './useResearch';
 import { cardLine, episodeLine, playLabel, type PlexItem } from './plex';
 import type { Hass } from './useParentHass';
@@ -12,7 +12,7 @@ import './notes.css';
 import './plex.css';
 
 const SENSOR = 'sensor.penny_plex';
-const PLAYER = 'media_player.plex_plex_for_samsung_tv_2023';
+type TvControl = 'pause' | 'resume' | 'stop' | 'back' | 'forward';
 type Tab = 'home' | 'movies' | 'shows' | 'favorites';
 const TABS: { id: Tab; label: string }[] = [{ id: 'home', label: 'For you' }, { id: 'movies', label: 'Movies' }, { id: 'shows', label: 'TV shows' }, { id: 'favorites', label: 'Favorites' }];
 const SORTS = [{ id: 'title', label: 'A to Z' }, { id: 'added', label: 'New here' }, { id: 'year', label: 'Year' }, { id: 'score', label: 'Best rated' }];
@@ -36,7 +36,7 @@ export function PlexScreen({ hass, open, onOpened }: { hass: Hass | null; open?:
     call<Home>({ action: 'home' }).then((h) => { setHome(h); setHearts({}); setError(''); }).catch((e) => setError((e as Error).message || 'Plex didn’t answer.'));
   }, [call]);
   const state = hass?.states[SENSOR]?.state;
-  useEffect(() => { if (ready) load(); }, [ready, load, state === 'playing']); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (ready) load(); }, [ready, load, state === 'idle']); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (open) { setShown(open); onOpened?.(); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -219,24 +219,24 @@ function Detail({ id, call, loved, onHeart, onPlay, onClose }: {
   );
 }
 
-/** At the bottom: turning on, opening, playing (with pause and stop), or why it didn't work. */
-function OnTv({ hass, onControl }: { hass: Hass | null; onControl: (d: 'pause' | 'resume' | 'stop') => void }) {
+/** At the bottom: turning on, playing (with its controls), or why it didn't work. */
+function OnTv({ hass, onControl }: { hass: Hass | null; onControl: (d: TvControl) => void }) {
   const s = hass?.states[SENSOR];
-  const tv = hass?.states[PLAYER];
-  const live = tv && ['playing', 'paused'].includes(tv.state) ? tv : null;
   const [hidden, setHidden] = useState('');
-  const step = s?.state || 'idle';
-  const busy = ['waking', 'opening', 'starting'].includes(step);
-  if (!busy && step === 'failed' && hidden !== s!.last_changed) {
-    return <div className="px-tv bad"><TriangleAlert size={34} /><div><b>{s!.attributes.title}</b><span>{s!.attributes.message}</span></div><button type="button" onClick={() => setHidden(s!.last_changed)} aria-label="Close"><X size={30} /></button></div>;
+  if (!s) return null;
+  const a = s.attributes;
+  if (['waking', 'starting'].includes(s.state)) return <div className="px-tv"><LoaderCircle className="spin" size={34} /><div><b>{a.title}</b><span>{a.message}…</span></div></div>;
+  if (s.state === 'failed' && hidden !== s.last_changed) {
+    return <div className="px-tv bad"><TriangleAlert size={34} /><div><b>{a.title}</b><span className="why">{a.message}</span></div><button type="button" onClick={() => setHidden(s.last_changed)} aria-label="Close"><X size={30} /></button></div>;
   }
-  if (busy) return <div className="px-tv"><LoaderCircle className="spin" size={34} /><div><b>{s!.attributes.title}</b><span>{s!.attributes.message}…</span></div></div>;
-  if (!live) return null;
-  const a = live.attributes;
-  const paused = live.state === 'paused';
+  if (!['playing', 'paused'].includes(s.state)) return null;
+  const paused = s.state === 'paused';
   return (
-    <div className="px-tv on"><Tv size={34} /><div><b>{a.media_series_title || a.media_title}</b><span>{paused ? 'Paused' : 'Playing'} on the living room TV{a.media_series_title ? ` · ${a.media_title}` : ''}</span></div>
+    <div className="px-tv on"><Tv size={34} /><div><b>{a.title}</b><span>{paused ? 'Paused' : 'Playing'} on the living room TV{a.duration ? ` · ${Math.max(0, Math.round((a.duration - (a.position || 0)) / 60))} min left` : ''}</span>
+      {!!a.duration && <i className="bar"><em style={{ transform: `scaleX(${Math.min(1, (a.position || 0) / a.duration)})` }} /></i>}</div>
+      <button type="button" onClick={() => onControl('back')} aria-label="Back 30 seconds"><RotateCcw size={28} /><small>30</small></button>
       <button type="button" onClick={() => onControl(paused ? 'resume' : 'pause')} aria-label={paused ? 'Play' : 'Pause'}>{paused ? <Play size={32} fill="currentColor" /> : <Pause size={32} fill="currentColor" />}</button>
+      <button type="button" onClick={() => onControl('forward')} aria-label="Forward 30 seconds"><RotateCw size={28} /><small>30</small></button>
       <button type="button" onClick={() => onControl('stop')} aria-label="Stop"><Square size={28} fill="currentColor" /></button></div>
   );
 }

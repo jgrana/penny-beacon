@@ -285,7 +285,7 @@ page again. `useWallHold` tells the kiosk when somebody is using the wall, so it
 
 Menu **Plex** (`PlexScreen.tsx`, words in `plex.ts`): keep watching, favorites (shared by the family, kept in Home Assistant), new
 arrivals, whole libraries with sort, genre and "not seen yet", search. A film or series opens in a sheet; play turns the living
-room TV on, opens Plex there and starts it. All through `view_assist.penny_plex` (penny-view-assist 2026.7.0-penny.57), progress in
+room TV on and plays it there (not in the TV's Plex app), with pause, 30 seconds back or forward and stop. All through `view_assist.penny_plex` (penny-view-assist 2026.7.0-penny.57), progress in
 `sensor.penny_plex`. Pictures have signed addresses and are made small by the Plex server.
 
 ## No title bar on the wall (penny.49, 2026-12-24)
