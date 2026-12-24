@@ -232,7 +232,7 @@ penny-view-assist also copies the dog walks to a shared calendar for phones (`pe
   room's area shows by itself. In a room with a TV the speakers are part of the TV icon. The rows are 196 px high (was 116); the
   calendar gave up the difference.
 
-## UX audit (penny.42, 2026-12-24)
+## UX audit (penny.42 and .43, 2026-12-24)
 
 Shared by every screen: `src/penny/wall.tsx` and `wall.css` (class `beacon-main--<screen>` on the page).
 

@@ -86,4 +86,6 @@
 /* Beacon's own now-playing bar: the Penny home has its own Now Playing card, so hide the bar there.
    On other screens it spans the full width (in drawer mode the 52px sidebar column is empty). */
 .beacon.beacon--penny-home .now-playing-bar { display: none !important; }
-.beacon.beacon--penny-drawer .now-playing-bar { grid-column: 1 / -1; }
+@media (max-width: 768px) {
+  .beacon.beacon--penny-drawer .now-playing-bar { grid-column: 1 / -1; }
+} /* wider: beside the Home button, see wall.css */

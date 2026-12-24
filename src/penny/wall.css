@@ -2,9 +2,11 @@
 
 .penny-home-btn { display: none; }
 
+/* The page gets all the height; the bottom bar only what it needs. */
+.beacon.beacon--penny-drawer { grid-template-rows: minmax(0, 1fr) auto; }
+
 @media (min-width: 769px) {
-  /* The page gets all the height; the bottom bar only what it needs. */
-  .beacon.beacon--penny-drawer { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .beacon.beacon--sidebar-left.beacon--penny-drawer { grid-template-columns: auto minmax(0, 1fr); }
   .beacon.beacon--penny-drawer .beacon-main { grid-column: 1 / -1; grid-row: 1; min-height: 0; }
   .beacon.beacon--penny-drawer .now-playing-bar {
     grid-column: 2; grid-row: 2; margin: 10px 14px 12px 0; padding: 8px 18px; min-height: 76px; border-radius: 22px;
