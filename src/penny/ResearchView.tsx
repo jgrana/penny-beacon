@@ -3,11 +3,12 @@
  * they are doing, then past ones; tapping one opens the write-up. Penny opens it here by
  * herself when it is done (penny_open {view: research, id, auto}).
  */
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ChevronRight, LoaderCircle, RefreshCw, Search, TextSearch, Trash2, TriangleAlert } from 'lucide-react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ChevronRight, ExternalLink, LoaderCircle, RefreshCw, Search, TextSearch, Trash2, TriangleAlert } from 'lucide-react';
 import type { Hass } from './useParentHass';
 import { dayName, siteOf, toBlocks, toSpans } from './report';
 import { ask, isRunning, stepText, useResearch, type ResearchItem, type ResearchReport, type Source } from './useResearch';
+import { WebLink } from './web';
 import './notes.css';
 import './research.css';
 
@@ -102,9 +103,11 @@ export function Pictures({ sources }: { sources: Source[] }) {
     <div className={`rq-pics n${list.length}`}>
       {list.map((s) => (
         <figure key={s.n}>
-          <img src={s.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"
-            onError={() => setBad((b) => [...b, s.image!])} />
-          <figcaption><i>{s.n}</i><span>{s.title}<small>{siteOf(s.url)}</small></span></figcaption>
+          <WebLink url={s.url} className="go">
+            <img src={s.image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"
+              onError={() => setBad((b) => [...b, s.image!])} />
+            <figcaption><i>{s.n}</i><span>{s.title}<small>{siteOf(s.url)}</small></span></figcaption>
+          </WebLink>
         </figure>
       ))}
     </div>
@@ -125,8 +128,16 @@ function Row({ item, onOpen }: { item: ResearchItem; onOpen: () => void }) {
   );
 }
 
+/** The page behind each source number, so the numbers in the text open it. */
+const Links = createContext<Record<string, string>>({});
+
+function Refs({ t }: { t: string }) {
+  const urls = useContext(Links);
+  return <sup>{t.split(/\s*,\s*/).map((n, i) => <span key={n}>{i > 0 && ', '}<WebLink url={urls[n]} label={`Source ${n}`}>{n}</WebLink></span>)}</sup>;
+}
+
 function Spans({ text }: { text: string }) {
-  return <>{toSpans(text).map((s, i) => (s.k === 'b' ? <b key={i}>{s.t}</b> : s.k === 'ref' ? <sup key={i}>{s.t}</sup> : <span key={i}>{s.t}</span>))}</>;
+  return <>{toSpans(text).map((s, i) => (s.k === 'b' ? <b key={i}>{s.t}</b> : s.k === 'ref' ? <Refs key={i} t={s.t} /> : <span key={i}>{s.t}</span>))}</>;
 }
 
 function Report({ hass, id, onBack, onDelete, onRetry }: { hass: Hass; id: string; onBack: () => void; onDelete: () => void; onRetry: () => void }) {
@@ -159,7 +170,7 @@ function Report({ hass, id, onBack, onDelete, onRetry }: { hass: Hass; id: strin
       <div className="nt-scroll rq-report" key={id}>
         {gone && <div className="nt-empty"><b>This research is gone</b></div>}
         {item && (
-          <>
+          <Links.Provider value={Object.fromEntries((item.sources || []).map((s) => [String(s.n), s.url]))}>
             <p className="q">“{item.question}”</p>
             {item.status === 'failed' && <div className="rq-answer bad"><p>{item.error || 'It didn’t finish.'}</p></div>}
             {isRunning(item.status) && <div className="rq-answer"><p>Still working on it: {stepText(item.status, item.pages)}.</p></div>}
@@ -180,15 +191,17 @@ function Report({ hass, id, onBack, onDelete, onRetry }: { hass: Hass; id: strin
               return <List key={n}>{b.items.map((t, k) => <li key={k}><Spans text={t} /></li>)}</List>;
             })}
             {!!item.sources?.length && (
-              <div className="rq-src"><h2>Sources</h2>
-                {item.sources.map((s) => <div key={s.n}><i>{s.n}</i><span>{s.title}<small>{siteOf(s.url)}</small></span></div>)}
+              <div className="rq-src"><h2>Sources</h2><p className="hint">Tap one to read the page.</p>
+                {item.sources.map((s) => (
+                  <WebLink key={s.n} url={s.url} className="row"><i>{s.n}</i><span>{s.title}<small>{siteOf(s.url)}</small></span><ExternalLink size={22} /></WebLink>
+                ))}
               </div>
             )}
             <div className="rq-btns">
               {!isRunning(item.status) && <button type="button" onClick={onRetry}><RefreshCw size={22} />{item.status === 'failed' ? 'Try again' : 'Research it again'}</button>}
               <button type="button" className="danger" onClick={() => (sure ? onDelete() : setSure(true))}><Trash2 size={22} />{sure ? 'Tap again to delete' : 'Delete'}</button>
             </div>
-          </>
+          </Links.Provider>
         )}
       </div>
     </>

@@ -27,6 +27,8 @@
 .rq-report li { margin-bottom: 9px; }
 .rq-report b { font-weight: 600; color: #fff; }
 .rq-report sup { font-size: 14px; color: #93c5fd; margin-left: 2px; vertical-align: 7px; line-height: 0; }
+/* A finger is bigger than a small number: the area around it opens the page too. */
+.rq-report sup a { position: relative; color: inherit; text-decoration: none; } .rq-report sup a::after { content: ''; position: absolute; inset: -16px -12px; }
 .rq-answer { padding: 24px 28px; border-radius: 26px; background: rgba(59,130,246,.18); border: 1px solid rgba(96,165,250,.35); font-size: 27px; line-height: 1.42; color: #fff; }
 .rq-answer > b { display: block; margin-bottom: 6px; font-size: 17px; letter-spacing: 1.5px; text-transform: uppercase; color: #93c5fd; }
 .rq-answer p { margin: 0; }
@@ -36,6 +38,7 @@
 .rq-pics.n2, .rq-pics.n4 { grid-template-columns: repeat(2, 1fr); }
 .rq-pics.n1 { grid-template-columns: 1fr; }
 .rq-pics figure { margin: 0; border-radius: 22px; overflow: hidden; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); }
+.rq-pics .go { display: block; height: 100%; color: inherit; text-decoration: none; }
 .rq-pics img { display: block; width: 100%; height: 200px; object-fit: cover; background: rgba(255,255,255,.04); }
 .rq-pics.n2 img, .rq-pics.n4 img { height: 250px; } .rq-pics.n1 img { height: 340px; }
 .rq-pics figcaption { display: flex; gap: 10px; padding: 12px 16px 14px; font-size: 18px; line-height: 1.3; color: #eaf0ff; }
@@ -45,7 +48,10 @@
 .rq-report table { width: 100%; margin: 6px 0 20px; border-collapse: collapse; font-size: 20px; line-height: 1.35; }
 .rq-report th { text-align: left; padding: 12px 14px; color: #93c5fd; font-weight: 600; border-bottom: 2px solid rgba(255,255,255,.16); }
 .rq-report td { padding: 13px 14px; vertical-align: top; border-bottom: 1px solid rgba(255,255,255,.08); overflow-wrap: anywhere; }
-.rq-src > div { display: flex; gap: 14px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.07); font-size: 19px; line-height: 1.35; }
+.rq-src .hint { margin: -6px 0 12px; font-size: 18px; color: #8b9bb8; }
+.rq-src .row { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 18px; margin-bottom: 8px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07); font-size: 19px; line-height: 1.35; color: #eaf0ff; text-decoration: none; }
+.rq-src .row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .rq-src .row svg { flex: none; color: #93c5fd; }
+.rq-src a.row:active, .rq-pics a.go:active { background: rgba(59,130,246,.25); }
 .rq-src i { flex: none; width: 34px; font-style: normal; font-weight: 700; color: #93c5fd; }
 .rq-src small { display: block; font-size: 16px; color: #8b9bb8; }
 .rq-btns { display: flex; gap: 12px; margin-top: 30px; }

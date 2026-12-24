@@ -274,3 +274,9 @@ They replace Beacon's own when Penny's home is on (`TimerScreen.tsx`, `MusicScre
   (`transfer_queue`). The tiles find Spotify's own playlists by name (ids starting `37i9dQZF1D`), kept a week in the browser.
 - **Weather**: met.no gives inches of rain, not a chance of rain, so the bars are inches. The sentence is `weatherLine`.
 - **Lists** is groceries, **Tasks** the three to-do lists. **Chores** shows the whole family two by two with their photos.
+
+## Links in research (penny.47, 2026-12-24)
+
+Sources, photos and source numbers in a report are links (`WebLink` in `web.tsx`, http and https only). The wall needs Penny Kiosk
+1.3.2-penny.6, which opens them over Penny with a way back. `useBackForPopups` and every `penny_open` that opens a screen close the
+page again. `useWallHold` tells the kiosk when somebody is using the wall, so its 10-minute reload waits.

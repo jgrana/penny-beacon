@@ -5,7 +5,7 @@ import { useHomeAssistant } from './hooks/useHomeAssistant';
 import { useCalendarEvents, CalendarNotSupportedError } from './hooks/useCalendarEvents';
 import { useEnsureEventRange } from './hooks/useEnsureEventRange';
 import { PennyHome } from './penny/PennyHome';
-import { useParentHass, usePennyOpen } from './penny/useParentHass';
+import { browserModId, useParentHass, usePennyOpen } from './penny/useParentHass';
 import { pennyBusy } from './penny/config';
 import { pennyEventRange, pennyPageRange } from './penny/range';
 import { PENNY_DEFAULTS } from './penny/config';
@@ -16,6 +16,7 @@ import { DelightLayer } from './penny/DelightLayer';
 import { MusicScreen } from './penny/MusicScreen';
 import { TimerScreen } from './penny/TimerScreen';
 import { WeatherScreen } from './penny/WeatherScreen';
+import { backToPenny, useBackForPopups, useWallHold } from './penny/web';
 import { RecipesView } from './penny/RecipesView';
 import { PantryView } from './penny/PantryView';
 import { MemoryView } from './penny/MemoryView';
@@ -943,9 +944,12 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   useIdleHome(pennyDrawer, activeView, goHome);
   const pennyPhotos = usePhotos(pennyHass);
   const pennyMood = usePennyDay(pennyHass, dashboardEvents, pennyDrawer && activeView === 'dashboard');
+  useBackForPopups(pennyHass);
+  useWallHold(pennyHass, activeView);
   // Penny fork: Home Assistant scripts can open a screen (and a recipe) on the wall.
   usePennyOpen(pennyHass, ({ view, recipe, id, auto, emoji }) => {
     if (view === 'trick') { playDelight(trickFor(id), emoji); return; }
+    if (!view.startsWith('refresh_') && browserModId() === 'haos_kiosk') backToPenny();
     if (view === 'recipes') {
       setPennyRecipe(recipe || null);
       setActiveView('recipes');
