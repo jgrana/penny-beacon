@@ -77,6 +77,7 @@ Generated from `src/hooks/useSettings.ts`, the English UI strings, and the Home 
 | `dashboardLayout` | Layout | `'default' / 'classic' / 'compact'` | default | Pick a preset layout |
 | `advancedDashboard` | Advanced Dashboard | `boolean` | false | Enable customizable dashboard widgets and layouts |
 | `pennyHome` | Penny home | `boolean` | true | Penny fork: show the Penny wall page as the Dashboard inside Home Assistant. |
+| `hideDashboardSidebar` | Hide Sidebar | `boolean` | false | Hide the dashboard side menu with meal, task and shopping cards on both dashboard layouts |
 
 ### Display
 
