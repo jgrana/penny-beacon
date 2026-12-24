@@ -3,6 +3,8 @@ export interface PlexItem {
   id: string; type: 'movie' | 'show' | 'episode'; title: string; year?: number; minutes?: number; rated?: string; score?: number; added?: number;
   seen: boolean; progress?: number; left_minutes?: number; episodes?: number; left?: number; favorite?: boolean;
   show?: string; show_id?: string; season?: number; episode?: number;
+  /** Why the TV may not play this file. Penny never has the server convert it. */
+  tv_note?: string;
   poster?: string; still?: string; art?: string; summary?: string; tagline?: string; genres?: string[]; cast?: string[];
   seasons?: { season: number; name: string; episodes: PlexItem[] }[]; next?: PlexItem | null;
 }

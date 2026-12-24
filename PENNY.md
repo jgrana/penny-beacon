@@ -291,3 +291,6 @@ room TV on and plays it there (not in the TV's Plex app), with pause, 30 seconds
 ## No title bar on the wall (penny.49, 2026-12-24)
 
 `useNoTitleBar` (`web.tsx`) hides Home Assistant's own bar around this page on the wall's browser. Computers and phones keep it.
+
+Penny plays the file itself, never a converted one (the server is slow at that), so a film the TV may not play, or not with sound, says so
+before you press play (`tv_note`, penny.51).

@@ -198,6 +198,7 @@ function Detail({ id, call, loved, onHeart, onPlay, onClose }: {
                   </div>
                 </div>
               </div>
+              {next?.tv_note && <p className="px-note"><TriangleAlert size={24} />{next.tv_note}</p>}
               {item.summary && <p className="sum">{item.summary}</p>}
               {!!item.cast?.length && <p className="dim cast">With {item.cast.join(', ')}</p>}
               {!!item.seasons?.length && (
@@ -206,7 +207,7 @@ function Detail({ id, call, loved, onHeart, onPlay, onClose }: {
                   {episodes.map((e) => (
                     <button key={e.id} type="button" className={`px-ep ${e.id === item.next?.id ? 'next' : ''}`} onClick={() => start(e.id)}>
                       <span className="pic"><Pic src={e.still} /><i className="pl"><Play size={24} fill="currentColor" /></i>{!!e.progress && <em style={{ transform: `scaleX(${e.progress})` }} />}</span>
-                      <span className="tx"><b>{e.episode}. {e.title}{e.seen && <Check size={22} strokeWidth={3} aria-label="Watched" />}</b><small>{episodeLine(e)}</small>{e.summary && <span>{e.summary}</span>}</span>
+                      <span className="tx"><b>{e.episode}. {e.title}{e.seen && <Check size={22} strokeWidth={3} aria-label="Watched" />}</b><small>{episodeLine(e)}{e.tv_note && <em>May not play on the TV</em>}</small>{e.summary && <span>{e.summary}</span>}</span>
                     </button>
                   ))}
                 </>
