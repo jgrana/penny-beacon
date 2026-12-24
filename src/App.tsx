@@ -1147,6 +1147,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
               calPage={pennyCalPage}
               onCalPage={setPennyCalPage}
               onOpenWeather={() => setActiveView('weather')}
+              onOpenTimer={() => setActiveView('timer')}
               onOpenCalendar={() => setActiveView('calendar')}
               onOpenGrocery={() => setActiveView('grocery')}
               onOpenMeals={() => setActiveView('meals')}

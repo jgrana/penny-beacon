@@ -36,6 +36,8 @@
 .sc-view .sc-other .go { height: 72px; flex: 1; width: 100%; border-radius: 22px; background: #2563eb; color: #fff; font-size: 24px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .sc-view .sc-other > .go { flex: none; } .sc-other .duo { display: flex; gap: 12px; } .sc-view .sc-other .go.plain { flex: none; width: 84px; background: rgba(255,255,255,.1); }
 
+.sc-sheet .sc-rings { padding: 30px 26px 38px; min-height: 480px; overflow-y: auto; }
+
 /* music */
 .sc-now { display: flex; gap: 32px; padding: 26px; align-items: center; }
 .sc-now .cover { flex: none; width: 340px; height: 340px; border-radius: 24px; background: linear-gradient(150deg, #1e3a8a, #0f172a) center/cover; display: grid; place-items: center; color: #60a5fa; box-shadow: 0 16px 40px rgba(0,0,0,.4); }

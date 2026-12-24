@@ -8,6 +8,7 @@ import { PENNY_DEFAULTS } from './config';
 import { PennyWhale } from './DelightLayer';
 import { countdown, spokenDuration, stepMinutes, timerViews, type VaTimer } from './screens';
 import type { Hass } from './useParentHass';
+import './room-sheet.css';
 import './notes.css';
 import './screens.css';
 
@@ -17,10 +18,9 @@ const COLORS = ['#fbbf24', '#60a5fa', '#34d399', '#c084fc'];
 const R = 130;
 const LEN = 2 * Math.PI * R;
 
-export function TimerScreen({ hass }: { hass: Hass | null }) {
+/** Penny's running timers, and what can be done with them. */
+export function useTimers(hass: Hass | null) {
   const [now, setNow] = useState(() => Date.now());
-  const [name, setName] = useState('');
-  const [other, setOther] = useState(12);
   const [note, setNote] = useState('');
   const totals = useRef(new Map<string, number>()).current;
   const colors = useRef(new Map<string, string>()).current;
@@ -41,11 +41,6 @@ export function TimerScreen({ hass }: { hass: Hass | null }) {
     });
     if (!r?.response?.timer_id) throw new Error('not set');
   };
-  const start = (minutes: number) => {
-    const label = name;
-    setName('');
-    set(minutes * 60, label).catch(() => setNote('That timer couldn’t be set. Is there already one just like it?'));
-  };
   const cancel = (id: string) => hass?.callWS({ type: 'call_service', domain: 'view_assist', service: 'cancel_timer', service_data: { timer_id: id }, return_response: true });
   // There is no "add time" for these timers: the new one is set first, so a hiccup never loses the old one.
   const add = async (id: string, minutes: number) => {
@@ -55,6 +50,44 @@ export function TimerScreen({ hass }: { hass: Hass | null }) {
       await set(t.left + minutes * 60, t.name === 'Timer' ? '' : t.name);
       await cancel(id);
     } catch { setNote('The time couldn’t be added. The timer is still running.'); }
+  };
+  return { timers, colors, set, cancel, add, note, setNote };
+}
+
+type Timers = ReturnType<typeof useTimers>;
+
+export function TimerRings({ timers, colors, add, cancel }: Pick<Timers, 'timers' | 'colors' | 'add' | 'cancel'>) {
+  return (
+    <>
+      {timers.map((t) => (
+        <div key={t.id} className={`sc-ring ${t.left <= 10 ? 'soon' : ''}`} style={{ color: colors.get(t.id) }}>
+          <h2>{t.name}</h2>
+          <div className="dial">
+            <svg viewBox="0 0 300 300" aria-hidden="true">
+              <circle cx="150" cy="150" r={R} className="track" />
+              <circle cx="150" cy="150" r={R} className="prog" style={{ strokeDasharray: LEN, strokeDashoffset: LEN * (1 - t.frac) }} />
+            </svg>
+            <div className="in"><b className={t.text.length > 5 ? 'long' : ''}>{t.text}</b><small>ends {t.ends}</small></div>
+          </div>
+          <div className="acts">
+            <button type="button" onClick={() => void add(t.id, 1)}>+1 min</button>
+            <button type="button" onClick={() => void add(t.id, 5)}>+5 min</button>
+            <button type="button" onClick={() => void cancel(t.id)} aria-label={`Cancel ${t.name}`}><X size={26} /></button>
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+export function TimerScreen({ hass }: { hass: Hass | null }) {
+  const { timers, colors, set, cancel, add, note, setNote } = useTimers(hass);
+  const [name, setName] = useState('');
+  const [other, setOther] = useState(12);
+  const start = (minutes: number) => {
+    const label = name;
+    setName('');
+    set(minutes * 60, label).catch(() => setNote('That timer couldn’t be set. Is there already one just like it?'));
   };
 
   return (
@@ -67,23 +100,7 @@ export function TimerScreen({ hass }: { hass: Hass | null }) {
           {!timers.length && (
             <div className="sc-none"><PennyWhale mood="is-sleepy" className="awake" /><b>Nothing on the clock</b><span>Pick a time below and Penny wakes up.</span></div>
           )}
-          {timers.map((t) => (
-            <div key={t.id} className={`sc-ring ${t.left <= 10 ? 'soon' : ''}`} style={{ color: colors.get(t.id) }}>
-              <h2>{t.name}</h2>
-              <div className="dial">
-                <svg viewBox="0 0 300 300" aria-hidden="true">
-                  <circle cx="150" cy="150" r={R} className="track" />
-                  <circle cx="150" cy="150" r={R} className="prog" style={{ strokeDasharray: LEN, strokeDashoffset: LEN * (1 - t.frac) }} />
-                </svg>
-                <div className="in"><b className={t.text.length > 5 ? 'long' : ''}>{t.text}</b><small>ends {t.ends}</small></div>
-              </div>
-              <div className="acts">
-                <button type="button" onClick={() => void add(t.id, 1)}>+1 min</button>
-                <button type="button" onClick={() => void add(t.id, 5)}>+5 min</button>
-                <button type="button" onClick={() => void cancel(t.id)} aria-label={`Cancel ${t.name}`}><X size={26} /></button>
-              </div>
-            </div>
-          ))}
+          <TimerRings timers={timers} colors={colors} add={add} cancel={cancel} />
         </section>
 
         <h3>What for? <em>optional</em></h3>
@@ -145,5 +162,43 @@ function Stopwatch() {
         <button type="button" className="go plain" disabled={!ms} onClick={act(() => { watch.from = 0; watch.before = 0; })} aria-label="Reset"><RotateCcw size={26} /></button>
       </div>
     </section>
+  );
+}
+
+/** Tapped on the dashboard: the running timers in a panel, with their buttons. Closes when the last one is gone. */
+export function TimerSheet({ hass, onClose, onMore }: { hass: Hass; onClose: () => void; onMore?: () => void }) {
+  const { timers, colors, add, cancel, note } = useTimers(hass);
+  const none = timers.length === 0;
+  const close = useRef(onClose);
+  close.current = onClose;
+  // A moment's patience: adding time swaps one timer for another.
+  useEffect(() => {
+    if (!none) return undefined;
+    const id = window.setTimeout(() => close.current(), 1200);
+    return () => window.clearTimeout(id);
+  }, [none]);
+  useEffect(() => {
+    let id = 0;
+    const poke = () => { window.clearTimeout(id); id = window.setTimeout(() => close.current(), 60000); };
+    poke();
+    window.addEventListener('pointerdown', poke, true);
+    return () => { window.clearTimeout(id); window.removeEventListener('pointerdown', poke, true); };
+  }, []);
+  return (
+    <div className="rs-backdrop" onClick={onClose}>
+      <div className="rs-sheet sc-view sc-sheet" role="dialog" aria-label="Timers" onClick={(e) => e.stopPropagation()}>
+        <header className="rs-head">
+          <h2>{timers.length > 1 ? 'Timers' : 'Timer'}</h2>
+          <div className="rs-head-btns">
+            {onMore && <button type="button" className="rs-all" onClick={onMore}><Plus size={26} />New timer</button>}
+            <button type="button" className="rs-close" onClick={onClose} aria-label="Close"><X size={30} /></button>
+          </div>
+        </header>
+        <div className={`sc-rings n${Math.min(timers.length, 4)}`}>
+          {none ? <div className="sc-none"><b>No timers running</b></div> : <TimerRings timers={timers} colors={colors} add={add} cancel={cancel} />}
+        </div>
+        {note && <div className="nt-toast" role="status">{note}</div>}
+      </div>
+    </div>
   );
 }

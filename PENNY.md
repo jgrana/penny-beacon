@@ -263,13 +263,13 @@ Shared by every screen: `src/penny/wall.tsx` and `wall.css` (class `beacon-main-
   plays, 11:11, 3:14 PM.
 - **By voice**: event `penny_open` {view: trick, id, emoji}, sent by `script.penny_trick` (penny-ai `ha/penny_tricks.yaml`).
 
-## Timer, Music and Weather screens (penny.45, 2026-12-24)
+## Timer, Music and Weather screens (penny.45 and .46, 2026-12-24)
 
 They replace Beacon's own when Penny's home is on (`TimerScreen.tsx`, `MusicScreen.tsx`, `WeatherScreen.tsx`; logic without React in
 `screens.ts`, tests in `screens.test.tsx`). Designed from three Photodump concepts.
 
 - **Timer**: Penny's own timers (`view_assist.set_timer`, `sensor.kitchen` attribute `timers`), so voice timers show here and these
-  ring like hers. No pause: View Assist has none. Adding time sets the new timer before it cancels the old one.
+  ring like hers. A running timer at the top of the dashboard opens the same rings in a panel (`TimerSheet`). No pause: View Assist has none. Adding time sets the new timer before it cancels the old one.
 - **Music**: Music Assistant's speakers (`music_players` in `config.ts`), one stream at a time: tapping a speaker moves the music
   (`transfer_queue`). The tiles find Spotify's own playlists by name (ids starting `37i9dQZF1D`), kept a week in the browser.
 - **Weather**: met.no gives inches of rain, not a chance of rain, so the bars are inches. The sentence is `weatherLine`.

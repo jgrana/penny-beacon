@@ -76,6 +76,7 @@
   display: grid; grid-template-columns: 236px 1fr 1px 1fr; gap: 20px; align-items: center; padding: 20px 26px; text-align: left;
 }
 .ph-wx .now { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
+.wx-wet path:not(:first-child) { stroke: #60a5fa; }
 .ph-wx .now .big { grid-row: span 2; color: #fcd34d; display: grid; }
 .ph-wx .now .tmp { font-family: Fraunces, Georgia, serif; font-size: 74px; line-height: 1; font-weight: 600; }
 .ph-wx .now .cond { font-size: 21px; color: #b8c4dc; }

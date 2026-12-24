@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { countdown, feelsLike, inches, moods, official, songPosition, spokenDuration, stepMinutes, timerViews, weatherLine, type Hour } from './screens';
-import { TimerScreen } from './TimerScreen';
+import { TimerScreen, TimerSheet } from './TimerScreen';
 import { MusicScreen } from './MusicScreen';
 import type { Hass } from './useParentHass';
 
@@ -67,6 +67,17 @@ describe('the screens', () => {
     await waitFor(() => expect(calls).toHaveLength(3));
     expect(calls[1]).toMatch(/^set_timer 3 minutes.* oven$/);
     expect(calls[2]).toBe('cancel_timer old');
+  });
+  it('opens a running timer in a panel, which closes once it is cancelled', async () => {
+    const mk = (timers: object[]) => ({ states: { 'sensor.kitchen': st('sensor.kitchen', '', { timers }) }, callWS } as unknown as Hass);
+    const callWS = vi.fn(async (_m: any) => ({ response: {} }));
+    const onClose = vi.fn();
+    const { rerender } = render(<TimerSheet hass={mk([{ id: 't1', name: 'tea', expires: new Date(Date.now() + 90000).toISOString() }])} onClose={onClose} />);
+    fireEvent.click(screen.getByLabelText('Cancel Tea'));
+    expect(callWS.mock.calls[0][0]).toMatchObject({ service: 'cancel_timer', service_data: { timer_id: 't1' } });
+    expect(onClose).not.toHaveBeenCalled();
+    rerender(<TimerSheet hass={mk([])} onClose={onClose} />);
+    await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 2500 });
   });
   it('moves the music to another speaker instead of starting a second stream', () => {
     const callService = vi.fn(async () => ({}));

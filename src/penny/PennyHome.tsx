@@ -19,6 +19,8 @@ import type { FamilyMember } from '../types/family';
 import { PENNY_DEFAULTS, type PennyConfig, type PennyRoom, playsWhiteNoise } from './config';
 import { DinnerStrip } from './DinnerStrip';
 import { Thermostat } from './Thermostat';
+import { TimerSheet } from './TimerScreen';
+import { countdown } from './screens';
 import { BottomBoard } from './TodoPanel';
 import { CHANGES_SENSOR, RESEARCH_SENSOR, stepText } from './useResearch';
 import { playDelight, tapCounter } from './delight';
@@ -38,6 +40,7 @@ interface Props {
   calPage?: number;
   onCalPage?: (page: number) => void;
   onOpenWeather: () => void;
+  onOpenTimer?: () => void;
   onOpenCalendar: () => void;
   onOpenGrocery: () => void;
   onOpenMeals?: () => void;
@@ -72,7 +75,8 @@ export const WX_TEXT: Record<string, string> = {
 
 export function WxIcon({ cond, at, size }: { cond: string; at?: Date; size: number }) {
   const night = at ? at.getHours() < 6 || at.getHours() >= 18 : false;
-  const p = { size, strokeWidth: 1.8 };
+  // Whatever color the cloud has, what falls from it is blue (penny-home.css).
+  const p = { size, strokeWidth: 1.8, className: /rain|pouring|snow|hail/.test(cond) && !/lightning/.test(cond) ? 'wx-wet' : undefined };
   switch (cond) {
     case 'clear-night': return <Moon {...p} />;
     case 'sunny': return night ? <Moon {...p} /> : <Sun {...p} />;
@@ -127,7 +131,7 @@ export function useForecasts(hass: Hass, entity: string) {
 
 /* ----------------------------------------------------------------- component */
 export function PennyHome({
-  hass: liveHass, members, events, config, calPage = 0, onCalPage, onOpenWeather, onOpenCalendar, onOpenGrocery, onOpenMeals, onOpenNotes, onOpenResearch, onOpenWhatsNew, onEventClick,
+  hass: liveHass, members, events, config, calPage = 0, onCalPage, onOpenWeather, onOpenTimer, onOpenCalendar, onOpenGrocery, onOpenMeals, onOpenNotes, onOpenResearch, onOpenWhatsNew, onEventClick,
 }: Props) {
   const hass = useTapped(liveHass);
   const cfg = useMemo(() => ({ ...PENNY_DEFAULTS, ...(config || {}) }), [config]);
@@ -147,13 +151,14 @@ export function PennyHome({
     hass.callService(domain, service, {}, { entity_id: entityId }).catch((e) => console.warn('Penny: toggle', e));
   }, [hass]);
 
+  const [timersOpen, setTimersOpen] = useState(false);
   const [openRoom, setOpenRoom] = useState<PennyRoom | null>(null);
   const climateRoom = cfg.rooms.find((r) => r.climate && hass.states[r.climate]);
 
   return (
     <div className="penny-home">
       <div className="ph-wall">
-        <Header cfg={cfg} st={st} member={member} onDoor={() => popup({ type: 'custom:penny-door' })}
+        <Header onTimer={() => setTimersOpen(true)} cfg={cfg} st={st} member={member} onDoor={() => popup({ type: 'custom:penny-door' })}
           onResearch={onOpenResearch} onWhatsNew={onOpenWhatsNew}
           onNoiseOff={() => {
             if (cfg.white_noise && hass.states[cfg.white_noise]?.state === 'on') toggle(cfg.white_noise, 'turn_off');
@@ -174,6 +179,7 @@ export function PennyHome({
           {climateRoom?.climate && <Thermostat hass={hass} entity={climateRoom.climate} onOpen={() => setOpenRoom(climateRoom)} />}
         </div>
       </div>
+      {timersOpen && <TimerSheet hass={hass} onClose={() => setTimersOpen(false)} onMore={onOpenTimer} />}
       {openRoom && (
         <RoomSheet
           hass={hass}
@@ -209,9 +215,9 @@ function Face({ photo, fallback }: { photo?: string; fallback: ReactNode }) {
 }
 
 /* ------------------------------------------------------------------- header */
-function Header({ cfg, st, member, onDoor, onNoiseOff, onResearch, onWhatsNew }: {
+function Header({ cfg, st, member, onDoor, onNoiseOff, onTimer, onResearch, onWhatsNew }: {
   cfg: Cfg; st: St; member: (n?: string) => FamilyMember | undefined;
-  onDoor: () => void; onNoiseOff: () => void; onResearch?: (id?: string) => void; onWhatsNew?: () => void;
+  onDoor: () => void; onNoiseOff: () => void; onTimer: () => void; onResearch?: (id?: string) => void; onWhatsNew?: () => void;
 }) {
   const now = useNow(1000);
   const [t, ap] = fmtTime(now).split(' ');
@@ -228,8 +234,8 @@ function Header({ cfg, st, member, onDoor, onNoiseOff, onResearch, onWhatsNew }:
     const left = Math.max(0, Math.round((end - now.getTime()) / 1000));
     const name = String(tm.name || '').trim();
     alerts.push({
-      cls: 'amber', icon: <Timer size={26} />, title: name ? `${name} timer` : 'Timer',
-      sub: left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left` : 'done',
+      cls: 'amber', icon: <Timer size={26} />, title: name ? `${name[0].toUpperCase()}${name.slice(1)} timer` : 'Timer',
+      sub: left ? `${countdown(left)} left` : 'done', act: onTimer,
     });
   }
   const noise = st(cfg.white_noise);
