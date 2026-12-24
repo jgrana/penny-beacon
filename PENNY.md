@@ -280,3 +280,10 @@ They replace Beacon's own when Penny's home is on (`TimerScreen.tsx`, `MusicScre
 Sources, photos and source numbers in a report are links (`WebLink` in `web.tsx`, http and https only). The wall needs Penny Kiosk
 1.3.2-penny.6, which opens them over Penny with a way back. `useBackForPopups` and every `penny_open` that opens a screen close the
 page again. `useWallHold` tells the kiosk when somebody is using the wall, so its 10-minute reload waits.
+
+## Plex (penny.48, 2026-12-24)
+
+Menu **Plex** (`PlexScreen.tsx`, words in `plex.ts`): keep watching, favorites (shared by the family, kept in Home Assistant), new
+arrivals, whole libraries with sort, genre and "not seen yet", search. A film or series opens in a sheet; play turns the living
+room TV on, opens Plex there and starts it. All through `view_assist.penny_plex` (penny-view-assist 2026.7.0-penny.57), progress in
+`sensor.penny_plex`. Pictures have signed addresses and are made small by the Plex server.

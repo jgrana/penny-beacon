@@ -20,6 +20,7 @@ export const HIDEABLE_TABS = [
   'tasks',
   'leaderboard',
   'music',
+  'plex', // Penny fork: films and series
   'photos',
   'timer',
   'weather',

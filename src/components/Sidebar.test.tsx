@@ -39,14 +39,14 @@ describe('Sidebar hidden tabs', () => {
   });
 
   it('leaves hidden tabs out of the sidebar and keeps Settings', () => {
-    const { desktop } = renderSidebar(['music', 'photos']);
+    const { desktop } = renderSidebar(['music', 'plex', 'photos']);
     expect(within(desktop).queryByRole('button', { name: 'Music' })).toBeNull();
     expect(within(desktop).queryByRole('button', { name: 'Photos' })).toBeNull();
     expect(within(desktop).getByRole('button', { name: 'Settings' })).toBeInTheDocument();
   });
 
   it('gives a hidden tab\'s bottom-bar slot to the next tab and leaves it out of More', () => {
-    const { mobile } = renderSidebar(['music', 'photos']);
+    const { mobile } = renderSidebar(['music', 'plex', 'photos']);
     expect(mobileTabLabels(mobile)).toEqual(['Dashboard', 'Calendar', 'Chores', 'Lists', 'More']);
 
     fireEvent.click(within(mobile).getByRole('button', { name: 'More' }));
@@ -59,7 +59,7 @@ describe('Sidebar hidden tabs', () => {
 
   it('drops the More button when it would be empty', () => {
     const { mobile } = renderSidebar(
-      ['grocery', 'meals', 'recipes', 'pantry', 'notes', 'memory', 'research', 'whatsnew', 'tasks', 'leaderboard', 'music', 'photos', 'timer', 'weather'],
+      ['grocery', 'meals', 'recipes', 'pantry', 'notes', 'memory', 'research', 'whatsnew', 'tasks', 'leaderboard', 'music', 'plex', 'photos', 'timer', 'weather'],
       false,
     );
     expect(mobileTabLabels(mobile)).toEqual(['Dashboard', 'Calendar', 'Chores']);

@@ -32,7 +32,7 @@ export function PennyHomeButton({ onHome }: { onHome: () => void }) {
 }
 
 /** Screens somebody may be using without touching them. Research goes home on its own once it has been read. */
-export const STAY = ['dashboard', 'photos', 'music', 'recipes', 'research', 'timer', 'settings'];
+export const STAY = ['dashboard', 'photos', 'music', 'plex', 'recipes', 'research', 'timer', 'settings'];
 const IDLE_MS = 4 * 60000;
 
 /** The wall goes back to the dashboard after four untouched minutes. Phones and computers stay where they are. */

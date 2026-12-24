@@ -17,6 +17,7 @@ import { MusicScreen } from './penny/MusicScreen';
 import { TimerScreen } from './penny/TimerScreen';
 import { WeatherScreen } from './penny/WeatherScreen';
 import { backToPenny, useBackForPopups, useWallHold } from './penny/web';
+import { PlexScreen } from './penny/PlexScreen';
 import { RecipesView } from './penny/RecipesView';
 import { PantryView } from './penny/PantryView';
 import { MemoryView } from './penny/MemoryView';
@@ -956,7 +957,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
     } else if (view === 'research') {
       setPennyResearch(id ? { id, auto } : null);
       setActiveView('research');
-    } else if (view === 'whatsnew' || view === 'dashboard' || view === 'meals' || view === 'calendar' || view === 'grocery' || view === 'pantry' || view === 'notes' || view === 'memory') {
+    } else if (view === 'whatsnew' || view === 'dashboard' || view === 'meals' || view === 'calendar' || view === 'grocery' || view === 'pantry' || view === 'notes' || view === 'memory' || view === 'plex') {
       setActiveView(view as SidebarView);
     } else if (view === 'refresh_calendar') {
       // Penny just added an event: show it now instead of at the next 5-minute refresh.
@@ -1222,6 +1223,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
           <NotesView hass={pennyHass} />
         ) : activeView === 'pantry' ? (
           <PantryView hass={pennyHass} onOpenGrocery={() => setActiveView('grocery')} />
+        ) : activeView === 'plex' ? (
+          <PlexScreen hass={pennyHass} />
         ) : activeView === 'recipes' ? (
           <RecipesView hass={pennyHass} openSlug={pennyRecipe} onOpened={() => setPennyRecipe(null)} onReading={cooking.setReading} />
         ) : activeView === 'chores' ? (

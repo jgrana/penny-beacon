@@ -13,6 +13,7 @@ import {
   CloudSun,
   UtensilsCrossed,
   ChefHat,
+  Clapperboard,
   Package,
   StickyNote, TextSearch, Sparkles, Brain,
   MoreHorizontal,
@@ -63,6 +64,8 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'tasks', icon: <ClipboardList size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.tasks' },
   { id: 'leaderboard', icon: <Trophy size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.leaderboard' },
   { id: 'music', icon: <Music size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.music' },
+  // Penny fork: the family's films and series.
+  { id: 'plex', icon: <Clapperboard size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.plex' },
   { id: 'photos', icon: <Image size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.photos' },
   { id: 'timer', icon: <TimerIcon size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.timer' },
   { id: 'weather', icon: <CloudSun size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.weather' },

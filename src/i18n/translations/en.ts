@@ -34,6 +34,7 @@ export const en = {
   'nav.pantry': 'Pantry',
   'nav.notes': 'Notes',
   'nav.research': 'Research',
+  'nav.plex': 'Plex',
   'nav.whatsnew': 'What’s new',
   'nav.memory': 'Memory',
   'nav.tasks': 'Tasks',

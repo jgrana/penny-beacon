@@ -29,6 +29,7 @@ export const de: Record<TranslationKey, string> = {
   'nav.pantry': 'Vorrat',
   'nav.notes': 'Notizen',
   'nav.research': 'Recherche',
+  'nav.plex': 'Plex',
   'nav.whatsnew': 'Neuigkeiten',
   'nav.memory': 'Gedächtnis',
   'nav.tasks': 'To-dos',

@@ -8,7 +8,7 @@ import {
 
 describe('normalizeHiddenTabs', () => {
   it('keeps known ids once, in sidebar order', () => {
-    expect(normalizeHiddenTabs(['photos', 'music', 'photos', 'nope', 7, 'settings'])).toEqual(['music', 'photos']);
+    expect(normalizeHiddenTabs(['photos', 'music', 'plex', 'photos', 'nope', 7, 'settings'])).toEqual(['music', 'plex', 'photos']);
   });
 
   it('treats a missing or broken value as nothing hidden', () => {
@@ -35,14 +35,14 @@ describe('splitMobileTabs', () => {
   it('matches the original bar when nothing is hidden', () => {
     const { bar, more } = splitMobileTabs([...HIDEABLE_TABS]);
     expect(bar).toEqual(['dashboard', 'calendar', 'chores', 'music']);
-    expect(more).toEqual(['grocery', 'meals', 'recipes', 'pantry', 'notes', 'memory', 'research', 'whatsnew', 'tasks', 'leaderboard', 'photos', 'timer', 'weather']);
+    expect(more).toEqual(['grocery', 'meals', 'recipes', 'pantry', 'notes', 'memory', 'research', 'whatsnew', 'tasks', 'leaderboard', 'plex', 'photos', 'timer', 'weather']);
   });
 
   it('gives a hidden tab\'s slot to the next shown tab', () => {
     const visible = HIDEABLE_TABS.filter((id) => id !== 'music' && id !== 'photos');
     const { bar, more } = splitMobileTabs(visible);
     expect(bar).toEqual(['dashboard', 'calendar', 'chores', 'grocery']);
-    expect(more).toEqual(['meals', 'recipes', 'pantry', 'notes', 'memory', 'research', 'whatsnew', 'tasks', 'leaderboard', 'timer', 'weather']);
+    expect(more).toEqual(['meals', 'recipes', 'pantry', 'notes', 'memory', 'research', 'whatsnew', 'tasks', 'leaderboard', 'plex', 'timer', 'weather']);
   });
 
   it('leaves More empty when four or fewer tabs are shown', () => {
