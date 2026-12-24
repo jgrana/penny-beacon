@@ -56,7 +56,7 @@ export interface RoomExtra { kind: ExtraKind; label: string; on: boolean }
 
 const isTv = (s: HassEntity) => s.entity_id.includes('_tv') || s.attributes.device_class === 'tv';
 
-/** What a room has besides lights, for the strip on its tile: one entry per kind, `on` when any of it is open, on or playing. */
+/** What a room has besides lights, for the button on its tile: one entry per kind, `on` when any of it is open, on or playing. */
 export function roomExtras(hass: Hass, cfg: PennyConfig, ids: string[]): RoomExtra[] {
   const all = ids.map((id) => hass.states[id]).filter(Boolean);
   const of = (domain: string) => all.filter((s) => s.entity_id.startsWith(`${domain}.`));
@@ -76,9 +76,11 @@ export function roomExtras(hass: Hass, cfg: PennyConfig, ids: string[]): RoomExt
   add('noise', 'Noise', noise, (s) => s.state === 'on' || playsWhiteNoise(cfg.white_noise_player ? hass.states[cfg.white_noise_player] : undefined));
   add('switch', 'Switches', switches.filter((s) => !noise.includes(s)), (s) => s.state === 'on');
   // A room with a TV shows one icon for TV and speakers, so the tile never needs more than three or four.
-  const hasTv = players.some(isTv);
+  // A Google display calls itself a TV, but to people it's the kitchen speaker.
+  const realTv = (s: HassEntity) => isTv(s) && !s.entity_id.includes('_display');
+  const hasTv = players.some(realTv);
   add(hasTv ? 'tv' : 'speaker', hasTv ? 'TV' : 'Speaker', players,
-    (s) => s.state === 'playing' || (isTv(s) && !['off', 'standby', 'unavailable', 'unknown'].includes(s.state)));
+    (s) => s.state === 'playing' || (realTv(s) && !['off', 'standby', 'unavailable', 'unknown'].includes(s.state)));
   add('camera', 'Camera', cameras, () => false);
   add('lock', 'Lock', of('lock'), (s) => s.state === 'unlocked');
   return out;

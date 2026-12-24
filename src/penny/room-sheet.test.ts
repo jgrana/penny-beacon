@@ -51,3 +51,11 @@ describe('what a room tile shows', () => {
     expect(show(hass({ 'light.kitchen': ['on'], 'sensor.kitchen_temperature': ['70'] }))).toEqual([]);
   });
 });
+
+describe('a Google display', () => {
+  it('is a speaker on the tile, although Home Assistant calls it a TV', () => {
+    const id = 'media_player.kitchen_display';
+    const hass = { states: { [id]: { entity_id: id, state: 'idle', attributes: { device_class: 'tv' } } } } as never;
+    expect(roomExtras(hass, PENNY_DEFAULTS, [id])).toEqual([{ kind: 'speaker', label: 'Speaker', on: false }]);
+  });
+});

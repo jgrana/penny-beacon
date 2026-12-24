@@ -223,11 +223,11 @@ penny-view-assist also copies the dog walks to a shared calendar for phones (`pe
   `sensor.penny_memory` (penny-view-assist 2026.7.0-penny.45). Opens with `penny_open` {view: memory}.
 - `backup_exclude` in `penny_beacon/config.yaml`: the screen saver's photo copies stay out of Home Assistant's backups.
 
-## Room tiles: two buttons (penny.40, 2026-12-24)
+## Room tiles: two buttons (penny.40 and .41, 2026-12-24)
 
-- Each room on the home is two full-width buttons: the light with the room's name on top, and a strip below that opens the
-  room sheet. The strip shows an icon for each kind of thing in the room besides lights (shades, climate, fan, white noise,
-  TV, speaker, camera, switches), coloured when open, on or playing. One kind: icon and word. In a room with a TV the
-  speakers are part of the TV icon.
+- The rooms are two rows of four. Each has two buttons side by side: the light with the room's name, and a raised blue one that
+  opens the room sheet. It says what it does ("Controls ›", or "Shades ›" / "Fan ›" when there is one kind of thing), with an icon
+  for each kind in the room besides lights, coloured when open, on or playing. Icons alone (penny.40) didn't look tappable.
 - `roomExtras` in `RoomSheet.tsx` makes that list from the same `roomEntities` the sheet uses, so a new device assigned to a
-  room's area shows on the tile by itself. The row is 170 px high (was 116); the calendar gave up the difference.
+  room's area shows by itself. In a room with a TV the speakers are part of the TV icon. The rows are 196 px high (was 116); the
+  calendar gave up the difference.

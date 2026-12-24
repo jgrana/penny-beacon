@@ -589,7 +589,7 @@ const EXTRA_ICON: Record<ExtraKind, LucideIcon> = {
   shades: Blinds, climate: Thermometer, fan: Fan, noise: AudioWaveform, tv: Tv, speaker: Speaker, camera: Cctv, switch: Power, lock: Lock,
 };
 
-/** Two buttons per room: the light (top, with the name), and a strip showing what else is in there, which opens the room. */
+/** Two buttons per room: the light (left, with the name), and one that says it opens the rest, with icons of what is in there. */
 function Rooms({ hass, cfg, st, toggle, onOpen }: {
   hass: Hass; cfg: Cfg; st: St; toggle: (id: string, service?: string) => void; onOpen: (room: Cfg['rooms'][number]) => void;
 }) {
@@ -621,12 +621,13 @@ function Rooms({ hass, cfg, st, toggle, onOpen }: {
             )}
             <button type="button" className="more" onClick={open}
               aria-label={`${r.name} controls${extras.length ? `: ${extras.map((e) => e.label).join(', ')}` : ''}`}>
-              {extras.map((e) => {
-                const Icon = EXTRA_ICON[e.kind];
-                return <i key={e.kind} className={e.on ? `on ${e.kind}` : ''}><Icon size={extras.length === 2 ? 28 : 24} /></i>;
-              })}
-              {extras.length === 1 && <span>{extras[0].label}</span>}
-              {extras.length === 0 && <span>More</span>}
+              <span className="ics">
+                {extras.map((e) => {
+                  const Icon = EXTRA_ICON[e.kind];
+                  return <i key={e.kind} className={e.on ? `on ${e.kind}` : ''}><Icon size={26} /></i>;
+                })}
+              </span>
+              <span className="go">{extras.length === 1 ? extras[0].label : 'Controls'}<ChevronRight size={20} /></span>
             </button>
           </div>
         );
