@@ -10,7 +10,7 @@ import {
   AudioWaveform, Blinds, ChevronDown, ChevronUp, Fan, Lightbulb, LightbulbOff, Lock, LockOpen, Minus, Music,
   Pause, Play, Plus, Power, Square, Thermometer, Tv, Video, Volume2, X,
 } from 'lucide-react';
-import type { PennyConfig, PennyRoom } from './config';
+import { playsWhiteNoise, type PennyConfig, type PennyRoom } from './config';
 import type { Hass, HassEntity } from './useParentHass';
 import { moveTarget, targetOf, targetText } from './Thermostat';
 import './room-sheet.css';
@@ -49,6 +49,39 @@ export function roomEntities(hass: Hass, cfg: PennyConfig, room: PennyRoom): str
     if (eid && hass.states[eid]) ids.add(eid);
   }
   return [...ids].filter((eid) => !hidden.has(eid) && DOMAINS.includes(eid.split('.')[0]));
+}
+
+export type ExtraKind = 'shades' | 'climate' | 'fan' | 'noise' | 'tv' | 'speaker' | 'camera' | 'switch' | 'lock';
+export interface RoomExtra { kind: ExtraKind; label: string; on: boolean }
+
+const isTv = (s: HassEntity) => s.entity_id.includes('_tv') || s.attributes.device_class === 'tv';
+
+/** What a room has besides lights, for the strip on its tile: one entry per kind, `on` when any of it is open, on or playing. */
+export function roomExtras(hass: Hass, cfg: PennyConfig, ids: string[]): RoomExtra[] {
+  const all = ids.map((id) => hass.states[id]).filter(Boolean);
+  const of = (domain: string) => all.filter((s) => s.entity_id.startsWith(`${domain}.`));
+  const out: RoomExtra[] = [];
+  const add = (kind: ExtraKind, label: string, list: HassEntity[], on: (s: HassEntity) => boolean) => {
+    if (list.length) out.push({ kind, label, on: list.some(on) });
+  };
+  const players = of('media_player');
+  const cameras = of('camera');
+  const switches = [...of('input_boolean'), ...of('switch')];
+  const noise = switches.filter((s) => s.entity_id === cfg.white_noise);
+  add('shades', 'Shades', of('cover'), (s) => ['open', 'opening', 'closing'].includes(s.state));
+  const climate = of('climate');
+  const now = climate[0]?.attributes.current_temperature;
+  add('climate', now != null ? `${Math.round(now)}°` : 'Climate', climate, (s) => ['heating', 'cooling'].includes(s.attributes.hvac_action));
+  add('fan', 'Fan', of('fan'), (s) => s.state === 'on');
+  add('noise', 'Noise', noise, (s) => s.state === 'on' || playsWhiteNoise(cfg.white_noise_player ? hass.states[cfg.white_noise_player] : undefined));
+  add('switch', 'Switches', switches.filter((s) => !noise.includes(s)), (s) => s.state === 'on');
+  // A room with a TV shows one icon for TV and speakers, so the tile never needs more than three or four.
+  const hasTv = players.some(isTv);
+  add(hasTv ? 'tv' : 'speaker', hasTv ? 'TV' : 'Speaker', players,
+    (s) => s.state === 'playing' || (isTv(s) && !['off', 'standby', 'unavailable', 'unknown'].includes(s.state)));
+  add('camera', 'Camera', cameras, () => false);
+  add('lock', 'Lock', of('lock'), (s) => s.state === 'unlocked');
+  return out;
 }
 
 const KIND: Record<string, string> = {
@@ -296,7 +329,7 @@ export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props)
 
   const playerRow = (p: HassEntity) => {
     const a = p.attributes;
-    const tv = p.entity_id.includes('_tv') || a.device_class === 'tv';
+    const tv = isTv(p);
     const playing = p.state === 'playing';
     const title = a.media_title ? [a.media_title, a.media_artist].filter(Boolean).join(' · ') : (p.state === 'off' ? 'Off' : p.state === 'idle' ? 'Idle' : offline(p) ? 'Offline' : p.state);
     const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { roomEntities } from './RoomSheet';
+import { roomEntities, roomExtras } from './RoomSheet';
 import { PENNY_DEFAULTS } from './config';
 import type { Hass } from './useParentHass';
 
@@ -28,5 +28,26 @@ describe('room sheet entities', () => {
     expect(roomEntities(hass, PENNY_DEFAULTS, bedroom).sort()).toEqual([
       'cover.bedroom_shades', 'light.master_bedroom_johns_light', 'light.master_bedroom_stephs_light',
     ]);
+  });
+});
+
+describe('what a room tile shows', () => {
+  const hass = (states: Record<string, [string, Record<string, unknown>?]>) => ({
+    states: Object.fromEntries(Object.entries(states).map(([id, [state, attributes = {}]]) => [id, { ...st(id), state, attributes }])),
+  }) as unknown as Hass;
+  const show = (h: Hass) => roomExtras(h, PENNY_DEFAULTS, Object.keys(h.states)).map((e) => `${e.label}${e.on ? '*' : ''}`);
+
+  it('names each kind once and marks what is open, on or playing', () => {
+    expect(show(hass({
+      'light.living_room': ['on'], 'cover.living_room_1': ['closed'], 'cover.living_room_2': ['open'],
+      'media_player.living_room_tv': ['off'], 'media_player.living_room_soundbar': ['playing'], 'camera.living_room_living_room': ['streaming'],
+    }))).toEqual(['Shades*', 'TV*', 'Camera']);
+  });
+  it('shows the temperature, white noise and the fan', () => {
+    expect(show(hass({ 'climate.hallway_hallway': ['heat', { current_temperature: 70.6, hvac_action: 'idle' }] }))).toEqual(['71°']);
+    expect(show(hass({ 'input_boolean.nursery_white_noise': ['on'], 'fan.office_fan': ['off'] }))).toEqual(['Fan', 'Noise*']);
+  });
+  it('is empty for a room with only lights', () => {
+    expect(show(hass({ 'light.kitchen': ['on'], 'sensor.kitchen_temperature': ['70'] }))).toEqual([]);
   });
 });

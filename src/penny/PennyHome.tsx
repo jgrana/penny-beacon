@@ -9,10 +9,10 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  AudioWaveform, BellRing, CalendarDays, Cctv, ChevronLeft, ChevronRight, CircleAlert, Clock, Cloud, CloudDrizzle, CloudFog,
+  AudioWaveform, BellRing, Blinds, CalendarDays, Cctv, ChevronLeft, ChevronRight, CircleAlert, Clock, Cloud, CloudDrizzle, CloudFog,
   CloudHail, CloudLightning, CloudMoon, CloudRain, CloudRainWind, CloudSnow, CloudSun, DoorOpen, Fan, GitPullRequest, LoaderCircle, Lightbulb,
-  LightbulbOff, Moon, Music, Pause, Play, SkipBack, SkipForward, Sun, TextSearch, Timer,
-  Video, WifiOff, Wind,
+  LightbulbOff, Lock, Moon, Music, Pause, Play, Power, SkipBack, SkipForward, Speaker, Sun, TextSearch, Thermometer, Timer, Tv,
+  Video, WifiOff, Wind, type LucideIcon,
 } from 'lucide-react';
 import type { CalendarEvent } from '../types';
 import type { FamilyMember } from '../types/family';
@@ -23,7 +23,7 @@ import { BottomBoard } from './TodoPanel';
 import { CHANGES_SENSOR, RESEARCH_SENSOR, stepText } from './useResearch';
 import { useSwipe } from './useSwipe';
 import { useTapped } from './useTapped';
-import { RoomSheet } from './RoomSheet';
+import { RoomSheet, roomEntities, roomExtras, type ExtraKind } from './RoomSheet';
 import { browserModId, type Hass, type HassEntity } from './useParentHass';
 import './penny-home.css';
 import './notes.css';
@@ -164,7 +164,7 @@ export function PennyHome({
         <DinnerStrip hass={hass} onOpenMeals={onOpenMeals} />
         <BottomBoard hass={hass} cfg={cfg} member={member} tint={hexA} onOpenGrocery={onOpenGrocery} onNotes={onOpenNotes}
           face={(t) => <Face photo={personPhoto(cfg, st, t.member)} fallback={member(t.member)?.avatar || t.title[0]} />} />
-        <Rooms cfg={cfg} st={st} toggle={toggle} onOpen={setOpenRoom} />
+        <Rooms hass={hass} cfg={cfg} st={st} toggle={toggle} onOpen={setOpenRoom} />
         <div className="ph-foot">
           <NowPlaying hass={hass} cfg={cfg} />
           {climateRoom?.climate && <Thermostat hass={hass} entity={climateRoom.climate} onOpen={() => setOpenRoom(climateRoom)} />}
@@ -585,41 +585,49 @@ function WeekCalendar({ cfg, st, members, events, page, onPage, onOpen, onEventC
 }
 
 /* -------------------------------------------------------------------- rooms */
-function Rooms({ cfg, st, toggle, onOpen }: {
-  cfg: Cfg; st: St; toggle: (id: string, service?: string) => void; onOpen: (room: Cfg['rooms'][number]) => void;
+const EXTRA_ICON: Record<ExtraKind, LucideIcon> = {
+  shades: Blinds, climate: Thermometer, fan: Fan, noise: AudioWaveform, tv: Tv, speaker: Speaker, camera: Cctv, switch: Power, lock: Lock,
+};
+
+/** Two buttons per room: the light (top, with the name), and a strip showing what else is in there, which opens the room. */
+function Rooms({ hass, cfg, st, toggle, onOpen }: {
+  hass: Hass; cfg: Cfg; st: St; toggle: (id: string, service?: string) => void; onOpen: (room: Cfg['rooms'][number]) => void;
 }) {
-  const isOn = (s?: HassEntity) => s?.state === 'on';
+  // Which devices are in which room only changes with Home Assistant's registries, not with every state.
+  const count = Object.keys(hass.states).length;
+  const inRoom = useMemo(() => cfg.rooms.map((r) => roomEntities(hass, cfg, r)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cfg, hass.entities, hass.devices, count]);
   return (
     <div className="ph-rooms">
-      {cfg.rooms.map((r) => {
-        const light = st(r.light); const fan = st(r.fan); const noise = st(r.noise);
-        const lightOn = isOn(light);
-        const fanOn = isOn(fan);
-        // White noise the speaker plays on its own ("Hey Google, play white noise") counts too.
-        const noiseOn = noise?.state === 'on'
-          || (!!noise && r.noise === cfg.white_noise && playsWhiteNoise(st(cfg.white_noise_player)));
-        const btn = (kind: string, ent: HassEntity, icon: ReactNode, on: boolean) => (
-          <button type="button" className={`rb ${kind} ${on ? 'on' : ''} ${ent.state === 'unavailable' ? 'off-line' : ''}`}
-            onClick={(e) => { e.stopPropagation(); toggle(ent.entity_id); }} aria-label={`${r.name} ${kind}`} aria-pressed={on}>
-            {icon}
-          </button>
-        );
-        // The corner says what else is going on in there; shades, cameras and the rest are in the room sheet.
-        const corner: ReactNode = noiseOn ? <AudioWaveform size={18} aria-label="White noise on" /> : fanOn ? <Fan size={18} aria-label="Fan on" /> : null;
+      {cfg.rooms.map((r, i) => {
+        const light = st(r.light);
+        const on = light?.state === 'on';
+        const extras = roomExtras(hass, cfg, inRoom[i]);
+        const open = () => onOpen(r);
         return (
-          <div
-            key={r.name}
-            className={`ph-card ph-room ${lightOn ? 'lit' : ''}`}
-            role="button"
-            tabIndex={0}
-            aria-label={`${r.name} details`}
-            onClick={() => onOpen(r)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onOpen(r); }}
-          >
-            {light ? btn('light', light, lightOn ? <Lightbulb size={30} /> : <LightbulbOff size={30} />, lightOn)
-              : <div className="rb cam">{r.camera ? <Video size={30} /> : <DoorOpen size={30} />}</div>}
-            <div className="nm">{r.name}</div>
-            {corner && <div className="corner">{corner}</div>}
+          <div key={r.name} className={`ph-card ph-room ${on ? 'lit' : ''}`}>
+            {light ? (
+              <button type="button" className={`lt ${light.state === 'unavailable' ? 'off-line' : ''}`} aria-pressed={on}
+                aria-label={`${r.name} light`} onClick={() => toggle(light.entity_id)}>
+                {on ? <Lightbulb size={34} /> : <LightbulbOff size={34} />}
+                <span className="nm">{r.name}</span>
+              </button>
+            ) : (
+              <button type="button" className="lt plain" aria-label={`Open ${r.name}`} onClick={open}>
+                {r.camera ? <Video size={34} /> : <DoorOpen size={34} />}
+                <span className="nm">{r.name}</span>
+              </button>
+            )}
+            <button type="button" className="more" onClick={open}
+              aria-label={`${r.name} controls${extras.length ? `: ${extras.map((e) => e.label).join(', ')}` : ''}`}>
+              {extras.map((e) => {
+                const Icon = EXTRA_ICON[e.kind];
+                return <i key={e.kind} className={e.on ? `on ${e.kind}` : ''}><Icon size={extras.length === 2 ? 28 : 24} /></i>;
+              })}
+              {extras.length === 1 && <span>{extras[0].label}</span>}
+              {extras.length === 0 && <span>More</span>}
+            </button>
           </div>
         );
       })}
