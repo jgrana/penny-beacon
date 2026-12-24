@@ -21,6 +21,7 @@ import { DinnerStrip } from './DinnerStrip';
 import { Thermostat } from './Thermostat';
 import { BottomBoard } from './TodoPanel';
 import { CHANGES_SENSOR, RESEARCH_SENSOR, stepText } from './useResearch';
+import { playDelight, tapCounter } from './delight';
 import { useSwipe } from './useSwipe';
 import { useTapped } from './useTapped';
 import { RoomSheet, roomEntities, roomExtras, type ExtraKind } from './RoomSheet';
@@ -88,6 +89,9 @@ function WxIcon({ cond, at, size }: { cond: string; at?: Date; size: number }) {
     default: return <Cloud {...p} />;
   }
 }
+
+/** Easter egg: three quick taps on the clock and Penny swims by. */
+const clockTaps = tapCounter(3);
 
 /* -------------------------------------------------------------------- hooks */
 function useNow(ms: number) {
@@ -258,7 +262,7 @@ function Header({ cfg, st, member, onDoor, onNoiseOff, onResearch, onWhatsNew }:
 
   return (
     <div className="ph-head">
-      <div className="ph-clock">
+      <div className="ph-clock" onClick={() => { if (clockTaps()) playDelight('swim'); }}>
         <div className="t">{t}<small>{ap}</small></div>
         <div className="d">{now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
       </div>
@@ -311,7 +315,7 @@ function Weather({ hass, cfg, st, onOpen }: { hass: Hass; cfg: Cfg; st: St; onOp
   return (
     <button type="button" className="ph-card ph-wx" onClick={onOpen}>
       <div className="now">
-        <span className="big"><WxIcon cond={w.state} at={new Date()} size={76} /></span>
+        <span className={`big ${/rain|pouring|snow/.test(w.state) ? 'wet' : ''}`}><WxIcon cond={w.state} at={new Date()} size={76} /></span>
         <div className="tmp">{Math.round(a.temperature)}°</div>
         <div className="cond">{WX_TEXT[w.state] || w.state}</div>
         <div className="hl">
@@ -496,7 +500,8 @@ function WeekCalendar({ cfg, st, members, events, page, onPage, onOpen, onEventC
         )}
         <div className="legend">
           {members.filter((m) => m.calendar_entity || (m.additional_calendar_entities || []).length).map((m) => (
-            <span key={m.id || m.name} className="lg" role="img" aria-label={m.name}>
+            <span key={m.id || m.name} className="lg" role="img" aria-label={m.name}
+              onClick={/🐶|🐕|🐩/u.test(m.avatar || '') ? () => playDelight('paws') : undefined}>
               <i style={{ background: hexA(m.color, 0.35), borderColor: m.color }}>
                 <Face photo={personPhoto(cfg, st, m.name)} fallback={m.avatar || m.name[0]} />
               </i>
@@ -659,8 +664,9 @@ function NowPlaying({ hass, cfg }: { hass: Hass; cfg: Cfg }) {
   const artist = a.media_artist || a.media_album_name || a.app_name;
   return (
     <div className="ph-card ph-np">
-      <div className="art" style={a.entity_picture ? { backgroundImage: `url('${a.entity_picture}')` } : undefined}>
+      <div className="art" onClick={() => { if (p.state === 'playing') playDelight('dance'); }} style={a.entity_picture ? { backgroundImage: `url('${a.entity_picture}')` } : undefined}>
         {!a.entity_picture && <Music size={28} />}
+        {p.state === 'playing' && <span className="eq" aria-hidden="true"><i /><i /><i /></span>}
       </div>
       <div className="meta"><b>{a.media_title || a.friendly_name}</b><span>{[artist, a.friendly_name].filter(Boolean).join(' · ')}</span></div>
       <div className="ctl">

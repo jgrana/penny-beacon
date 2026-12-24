@@ -10,7 +10,9 @@ import { pennyBusy } from './penny/config';
 import { pennyEventRange, pennyPageRange } from './penny/range';
 import { PENNY_DEFAULTS } from './penny/config';
 import { PennyMenuButton } from './penny/PennyMenuButton';
-import { FAMILY_LISTS, PennyHomeButton, useCooking, useIdleHome } from './penny/wall';
+import { FAMILY_LISTS, PennyHomeButton, useCooking, useIdleHome, usePennyDay } from './penny/wall';
+import { playDelight, trickFor } from './penny/delight';
+import { DelightLayer } from './penny/DelightLayer';
 import { RecipesView } from './penny/RecipesView';
 import { PantryView } from './penny/PantryView';
 import { MemoryView } from './penny/MemoryView';
@@ -936,8 +938,10 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   const cooking = useCooking();
   const goHome = useCallback(() => setActiveView('dashboard'), []);
   useIdleHome(pennyDrawer, activeView, goHome);
+  const pennyMood = usePennyDay(pennyHass, dashboardEvents, pennyDrawer && activeView === 'dashboard');
   // Penny fork: Home Assistant scripts can open a screen (and a recipe) on the wall.
-  usePennyOpen(pennyHass, ({ view, recipe, id, auto }) => {
+  usePennyOpen(pennyHass, ({ view, recipe, id, auto, emoji }) => {
+    if (view === 'trick') { playDelight(trickFor(id), emoji); return; }
     if (view === 'recipes') {
       setPennyRecipe(recipe || null);
       setActiveView('recipes');
@@ -1092,7 +1096,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
     <TimerProvider>
     <div className={`beacon ${showNav ? `beacon--sidebar-${sidebarPos}` : 'beacon--kiosk'} ${isIngress ? 'beacon--ingress' : ''} ${compact ? 'beacon--compact' : ''}${pennyDrawer ? ` beacon--penny-drawer${pennyNavOpen ? ' beacon--penny-drawer-open' : ''}${activeView === 'dashboard' && pennyHomeOn ? ' beacon--penny-home' : ''}` : ''}`}>
       {pennyDrawer && (
-        <PennyMenuButton open={pennyNavOpen} onToggle={() => setPennyNavOpen((o) => !o)} onClose={() => setPennyNavOpen(false)} />
+        <PennyMenuButton open={pennyNavOpen} onToggle={() => setPennyNavOpen((o) => !o)} onClose={() => setPennyNavOpen(false)} mood={pennyMood} />
       )}
       {/* Kiosk hides the sidebar until the corner gesture (or Escape) reveals it. */}
       {(offerKioskGesture || offerGuestGesture) && (
@@ -1450,6 +1454,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
         onOpen={() => handleChangeView('timer')}
       />
       <ToastHost />
+      {pennyDrawer && <DelightLayer mood={pennyMood} quiet={intercomActive} />}
     </div>
     </TimerProvider>
     </I18nContext.Provider>

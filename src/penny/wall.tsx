@@ -2,10 +2,12 @@
  * Penny fork: what every screen on the wall shares: the way back to the dashboard, going back by itself,
  * and staying awake while somebody cooks from a recipe.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { House } from 'lucide-react';
 import { PENNY_DEFAULTS } from './config';
-import { browserModId } from './useParentHass';
+import type { CalendarEvent } from '../types';
+import { minuteTrick, outfit, playDelight } from './delight';
+import { browserModId, type Hass } from './useParentHass';
 import './wall.css';
 
 /** The lists on the Lists screen: the same Home Assistant lists as on the dashboard, groceries first. */
@@ -57,4 +59,29 @@ export function useCooking() {
     return () => { window.clearTimeout(timer); window.removeEventListener('pointerdown', poke, true); };
   }, [reading]);
   return { awake, setReading };
+}
+
+/** What Penny wears now, and the little things that happen by themselves on the wall's dashboard. */
+export function usePennyDay(hass: Hass | null, events: CalendarEvent[], onDashboard: boolean, isWall = browserModId() === 'haos_kiosk') {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    let id = 0;
+    const next = () => { id = window.setTimeout(() => { setNow(new Date()); next(); }, 60050 - (Date.now() % 60000)); };
+    next();
+    return () => window.clearTimeout(id);
+  }, []);
+  const day = now.toDateString();
+  const titles = events.filter((e) => new Date(e.allDay ? `${e.start.slice(0, 10)}T00:00` : e.start).toDateString() === day).map((e) => e.title);
+  const titlesRef = useRef(titles);
+  titlesRef.current = titles;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; } // not on opening the page
+    if (!isWall || !onDashboard || document.querySelector('.modal, [role="dialog"], .intercom-call')) return;
+    const d = minuteTrick(now, titlesRef.current);
+    if (d) playDelight(d.trick, d.emoji);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [now]);
+  const w = hass?.states[PENNY_DEFAULTS.weather];
+  return outfit(now, w && { state: w.state, temperature: w.attributes.temperature }, titles);
 }

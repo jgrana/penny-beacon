@@ -1,0 +1,82 @@
+/* Penny fork: tricks and small touches. Only transform and opacity move, so the Pi can keep up. */
+.penny-whale { display: block; }
+.penny-whale svg { display: block; width: 100%; height: 100%; }
+.dl-layer { position: fixed; inset: 0; z-index: 10050; pointer-events: none; overflow: hidden; contain: strict; }
+.dl-layer .penny-whale { width: 210px; height: 213px; }
+
+.dl-peek { position: absolute; right: 70px; bottom: -14px; transform: translateY(110%); animation: dl-peek 5s cubic-bezier(.3,1.25,.5,1) both; }
+@keyframes dl-peek { 0%, 100% { transform: translateY(110%) rotate(-6deg); } 14%, 80% { transform: translateY(18%) rotate(-6deg); } }
+
+.dl-swim, .dl-sleigh { position: absolute; left: 0; top: 34%; animation: dl-cross 8.6s linear both; }
+.dl-sleigh { top: 9%; animation-duration: 9.2s; }
+@keyframes dl-cross { from { transform: translateX(-460px); } to { transform: translateX(calc(100vw + 60px)); } }
+.dl-wave { position: relative; display: flex; align-items: flex-end; animation: dl-wave 2.1s ease-in-out infinite; }
+@keyframes dl-wave { 0%, 100% { transform: translateY(0) rotate(5deg); } 50% { transform: translateY(-70px) rotate(-5deg); } }
+.dl-trail { position: absolute; left: -18px; bottom: 60px; width: 26px; height: 26px; border: 3px solid #93c5fd; border-radius: 50%; opacity: 0; animation: dl-trail 1.8s ease-out infinite; }
+@keyframes dl-trail { 0% { opacity: .9; transform: translate(0, 0) scale(.4); } 100% { opacity: 0; transform: translate(-150px, -90px) scale(1.2); } }
+.dl-sleigh-svg { width: 250px; height: 162px; }
+.dl-sleigh u { width: 46px; border-top: 4px solid #fbbf24; margin: 0 -10px 74px -26px; }
+.dl-sleigh .penny-whale { width: 170px; height: 172px; }
+
+.dl-leap { position: absolute; left: 50%; bottom: 0; }
+.dl-arc { transform-origin: 50% 100%; animation: dl-leap 2.5s cubic-bezier(.3,.1,.6,1) both; }
+@keyframes dl-leap {
+  0% { transform: translate(-420px, 260px) rotate(-50deg); } 45% { transform: translate(-105px, -620px) rotate(0); animation-timing-function: cubic-bezier(.4,0,.7,.9); }
+  100% { transform: translate(210px, 280px) rotate(55deg); }
+}
+.dl-splash { position: absolute; left: 290px; bottom: 0; }
+.dl-splash b { position: absolute; bottom: 0; width: 20px; height: 34px; border-radius: 60% 60% 50% 50%; background: #7fbcff; opacity: 0; transform-origin: 50% 100%; animation: dl-splash .9s ease-out 2.1s both; }
+@keyframes dl-splash { 0% { opacity: 1; transform: rotate(var(--a)) translateY(20px) scale(.6); } 60% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-230px) scale(1); } }
+
+.dl-roll, .dl-dance { position: absolute; left: 50%; top: 40%; margin: -106px 0 0 -105px; }
+.dl-roll { animation: dl-roll 3.2s cubic-bezier(.4,0,.3,1) both; }
+@keyframes dl-roll { 0% { opacity: 0; transform: scale(.2) rotate(0); } 18% { opacity: 1; transform: scale(1.7) rotate(0); } 28% { transform: scale(1.6) rotate(-18deg); } 66% { transform: scale(1.7) rotate(720deg); } 86% { opacity: 1; transform: scale(1.7) rotate(720deg); } 100% { opacity: 0; transform: scale(.2) rotate(720deg); } }
+.dl-dance { animation: dl-pop 5.8s both; }
+.dl-dance .penny-whale { animation: dl-dance .62s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes dl-pop { 0%, 100% { opacity: 0; transform: scale(.4); } 8%, 92% { opacity: 1; transform: scale(1.5); } }
+@keyframes dl-dance { from { transform: translateX(-26px) rotate(-14deg); } to { transform: translateX(26px) rotate(14deg); } }
+
+.dl-bit { position: absolute; font-style: normal; opacity: 0; animation: 4s linear both; line-height: 1; }
+.dl-bit.flake, .dl-bit.emoji, .dl-bit.confetti { top: -60px; animation-name: dl-fall; }
+.dl-bit.flake { color: #dbeafe; font-size: 40px; }
+.dl-bit.emoji { font-size: 60px; }
+.dl-bit.confetti { width: 16px; height: 26px; border-radius: 4px; animation-name: dl-tumble; }
+.dl-bit.bubble { bottom: -60px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(147,197,253,.85); background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.55), rgba(147,197,253,.1) 45%); animation-name: dl-rise; }
+.dl-bit.note { bottom: 8%; color: #bfdbfe; font-size: 84px; animation-name: dl-rise; }
+.dl-bit.heart { bottom: -60px; font-size: 52px; }
+.dl-bit.star { top: calc(10% + var(--dx) * 4 + 260px); color: #fde68a; font-size: 44px; animation-name: dl-twinkle; }
+@keyframes dl-fall { 0% { opacity: 0; transform: translate(0, 0) scale(var(--s)); } 8%, 85% { opacity: .95; } 100% { opacity: 0; transform: translate(var(--dx), 104vh) scale(var(--s)) rotate(120deg); } }
+@keyframes dl-tumble { 0% { opacity: 1; transform: translate(0, 0) rotate(0) rotateX(0); } 90% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), 104vh) rotate(420deg) rotateX(720deg); } }
+@keyframes dl-rise { 0% { opacity: 0; transform: translate(0, 0) scale(calc(var(--s) * .6)); } 12%, 80% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -96vh) scale(var(--s)); } }
+@keyframes dl-twinkle { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 50% { opacity: 1; transform: scale(calc(var(--s) * 1.2)) rotate(40deg); } }
+.dl-paws { position: absolute; left: 0; right: 0; top: 41%; height: 80px; }
+.dl-paws b { position: absolute; width: 50px; height: 50px; opacity: 0; transform: rotate(80deg); animation: dl-paw 2.2s ease-out both; }
+@keyframes dl-paw { 0% { opacity: 0; } 10%, 55% { opacity: 1; } 100% { opacity: 0; } }
+.dl-wish { position: absolute; left: 0; right: 0; top: 34%; text-align: center; color: #fff; font: 600 54px Fraunces, Georgia, serif; text-shadow: 0 4px 30px #0b1020, 0 0 60px #0b1020; animation: dl-pop 6s both; }
+.dl-wish span { display: block; font-size: 150px; line-height: 1; color: #fde68a; }
+
+/* ---- small touches on the page ---- */
+/* Penny on the menu button: she moves for a few seconds now and then, not all day. */
+.penny-menu-btn .penny-whale { width: 48px; height: 49px; pointer-events: none; }
+.penny-menu-btn .penny-whale:not(.awake) svg, .penny-menu-btn .penny-whale:not(.awake) svg * { animation-play-state: paused !important; }
+/* A screen slides in instead of blinking in. */
+@keyframes dl-page { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.beacon--penny-drawer .beacon-main > * { animation: dl-page .24s ease-out; }
+/* A lamp warms up. */
+.ph-room.lit .lt svg { animation: dl-lamp .5s ease-out; }
+@keyframes dl-lamp { 0% { transform: scale(.7) rotate(-14deg); } 55% { transform: scale(1.25) rotate(8deg); } 100% { transform: none; } }
+/* A tick well earned. */
+.ph-todo .it.done .bx, .ph-list .item.done .bx { animation: dl-tick .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes dl-tick { 0% { transform: scale(.6); } 60% { transform: scale(1.35) rotate(8deg); } 100% { transform: none; } }
+/* Something is playing. */
+.ph-np .art { position: relative; }
+.ph-np .eq { position: absolute; right: 5px; bottom: 5px; display: flex; align-items: flex-end; gap: 3px; height: 24px; padding: 4px 5px; border-radius: 8px; background: rgba(8,12,26,.72); }
+.ph-np .eq i { width: 4px; height: 16px; border-radius: 2px; background: #86efac; transform-origin: 50% 100%; animation: dl-eq 1.1s steps(6) infinite alternate; }
+.ph-np .eq i:nth-child(2) { animation-duration: .8s; } .ph-np .eq i:nth-child(3) { animation-duration: 1.35s; }
+@keyframes dl-eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+/* It really is raining. */
+.ph-wx .big.wet svg path:not(:first-child) { animation: dl-drip 1.2s steps(6) infinite; }
+.ph-wx .big.wet svg path:nth-child(3) { animation-delay: .4s; } .ph-wx .big.wet svg path:nth-child(4) { animation-delay: .8s; }
+@keyframes dl-drip { 0% { opacity: 0; transform: translateY(-2px); } 40%, 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(3px); } }
+
+@media (prefers-reduced-motion: reduce) { .dl-layer { display: none; } .beacon--penny-drawer .beacon-main > *, .ph-room.lit .lt svg, .ph-np .eq i, .ph-wx .big svg path { animation: none !important; } }

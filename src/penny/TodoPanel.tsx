@@ -10,6 +10,7 @@ import type { PennyConfig, PennyTaskList } from './config';
 import type { Hass } from './useParentHass';
 import { dueLabel, mergeTodos, useTodoLists, type SharedTodo } from './todos';
 import { useNotes } from './useNotes';
+import { playDelight } from './delight';
 
 const GROCERY = 'todo.shopping_list';
 const FILTER_MS = 2 * 60 * 1000;
@@ -44,6 +45,11 @@ export function BottomBoard({ hass, cfg, member, face, tint, onOpenGrocery, onNo
   const todos = mergeTodos(only ? people.filter((t) => t.entity === only) : people, items);
   const grocery = groceryList ? items[GROCERY] : null;
   const now = new Date();
+  // The last one of the day: Penny jumps for it.
+  const finish = (i: SharedTodo) => {
+    if (!done.has(i.uid) && todos.every((t) => t.uid === i.uid || done.has(t.uid))) window.setTimeout(() => playDelight('leap'), 350);
+    void complete(i.list.entity, i.uid);
+  };
   const who = (t: PennyTaskList) => {
     const color = member(t.member)?.color || '#64748b';
     return <i className="who" style={{ background: tint(color, 0.25), borderColor: color }}>{face(t)}</i>;
@@ -77,7 +83,7 @@ export function BottomBoard({ hass, cfg, member, face, tint, onOpenGrocery, onNo
               const due = dueLabel(i.due, now);
               return (
                 <div key={`${i.list.entity}|${i.uid}`} className={`it ${done.has(i.uid) ? 'done' : ''}`}>
-                  <button type="button" className="do" onClick={() => complete(i.list.entity, i.uid)}>
+                  <button type="button" className="do" onClick={() => finish(i)}>
                     <span className="bx" />
                     <span className="tx">{i.summary}{due && <small className={due === 'Overdue' ? 'late' : ''}>{due}</small>}</span>
                   </button>

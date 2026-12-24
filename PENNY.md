@@ -247,3 +247,18 @@ Shared by every screen: `src/penny/wall.tsx` and `wall.css` (class `beacon-main-
 - **Recipes** keep the screen saver away while one is open (90 minutes after the last touch at most).
 - Beacon's desk-sized screens are enlarged on the wall with `zoom`; the event form too, and it no longer opens the keyboard for an
   existing event. Weather opens on today's hours and shows pressure in its own unit.
+
+## Joy (penny.44, 2026-12-24)
+
+- `src/penny/delight.ts` decides (tricks, outfits, special minutes), `DelightLayer.tsx` draws, `delight.css` moves. Silent, never
+  touchable, one at a time, never over an intercom call. Only transform and opacity are animated. `playDelight('swim')` from anywhere.
+- **Penny on the menu button is alive** (7 seconds awake, 40 resting) and dresses for the day: holiday hats, a party hat when an event
+  today is a birthday, nightcap at night, umbrella, woolly hat or sunglasses for the weather. `delight-whale.ts` and `.css` are
+  generated from penny-view-assist `penny/whale/build_whale.py`; the holiday hats are only here.
+- **By itself**, on the wall's dashboard from 7 AM to 9 PM: she peeks up on the hour and swims by at noon; the sleigh flies on
+  Christmas Eve from 4 PM.
+- **Small touches**: a leap when the last to-do is ticked, screens slide in, lamps warm up, bars on the album art while music plays,
+  rain drips from the rain icon.
+- **Easter eggs**: five quick taps on Penny, three on the clock, one on the dog's face in the calendar, one on the album art while it
+  plays, 11:11, 3:14 PM.
+- **By voice**: event `penny_open` {view: trick, id, emoji}, sent by `script.penny_trick` (penny-ai `ha/penny_tricks.yaml`).

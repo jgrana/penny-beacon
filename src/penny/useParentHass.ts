@@ -99,7 +99,7 @@ export function browserModId(): string | null {
  * ({view, recipe?, browser_id?}). With browser_id set, only that Browser Mod browser
  * (the wall is haos_kiosk) reacts.
  */
-export function usePennyOpen(hass: Hass | null, onOpen: (data: { view: string; recipe?: string; id?: string; auto?: boolean }) => void) {
+export function usePennyOpen(hass: Hass | null, onOpen: (data: { view: string; recipe?: string; id?: string; auto?: boolean; emoji?: string }) => void) {
   const conn = hass?.connection;
   // Always call the latest handler (the subscription is made once per connection).
   const handler = useRef(onOpen);
@@ -115,6 +115,7 @@ export function usePennyOpen(hass: Hass | null, onOpen: (data: { view: string; r
       if (typeof d.view === 'string') handler.current({
           view: d.view, recipe: typeof d.recipe === 'string' ? d.recipe : undefined,
           id: typeof d.id === 'string' ? d.id : undefined, auto: d.auto === true,
+          emoji: typeof d.emoji === 'string' && d.emoji ? d.emoji.slice(0, 12) : undefined,
         });
     }, 'penny_open').then((u) => { if (gone) u(); else unsub = u; }).catch(() => { /* not allowed for this user */ });
     return () => { gone = true; if (unsub) unsub(); };
