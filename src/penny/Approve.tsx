@@ -31,10 +31,12 @@ export function Approve({ hass, onWaiting }: { hass: Hass | null; onWaiting: (ur
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hass?.callWS, ready, onWaiting]);
   useEffect(() => { void load(); }, [sig, load]);
+  // While GitHub is still testing one, look again soon: somebody may be waiting to press the button.
+  const testing = !!data?.pulls.some((p) => p.checks === 'running');
   useEffect(() => {
-    const id = window.setInterval(() => void load(), 120000);
+    const id = window.setInterval(() => void load(), testing ? 25000 : 120000);
     return () => window.clearInterval(id);
-  }, [load]);
+  }, [load, testing]);
 
   const status = deployText(deploy?.state, deploy?.attributes as Record<string, string>);
   return (
