@@ -136,7 +136,7 @@ function Refs({ t }: { t: string }) {
   return <sup>{t.split(/\s*,\s*/).map((n, i) => <span key={n}>{i > 0 && ', '}<WebLink url={urls[n]} label={`Source ${n}`}>{n}</WebLink></span>)}</sup>;
 }
 
-function Spans({ text }: { text: string }) {
+export function Spans({ text }: { text: string }) {
   return <>{toSpans(text).map((s, i) => (s.k === 'b' ? <b key={i}>{s.t}</b> : s.k === 'ref' ? <Refs key={i} t={s.t} /> : <span key={i}>{s.t}</span>))}</>;
 }
 

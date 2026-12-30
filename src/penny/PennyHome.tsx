@@ -7,7 +7,7 @@
  * `hass` (see useParentHass). Taps open Beacon's own screens where Beacon has
  * one (weather, calendar, grocery) and Penny's Browser Mod popups otherwise.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   AudioWaveform, BellRing, Blinds, CalendarDays, Cctv, ChevronLeft, ChevronRight, CircleAlert, Clock, Cloud, CloudDrizzle, CloudFog,
   CloudHail, CloudLightning, CloudMoon, CloudRain, CloudRainWind, CloudSnow, CloudSun, DoorOpen, Fan, GitPullRequest, LoaderCircle, Lightbulb,
@@ -24,6 +24,7 @@ import { countdown } from './screens';
 import { BottomBoard } from './TodoPanel';
 import { CHANGES_SENSOR, RESEARCH_SENSOR, stepText } from './useResearch';
 import { playDelight, tapCounter } from './delight';
+import { Cameras } from './Cameras';
 import { useSwipe } from './useSwipe';
 import { useTapped } from './useTapped';
 import { RoomSheet, roomEntities, roomExtras, type ExtraKind } from './RoomSheet';
@@ -61,10 +62,6 @@ export const hexA = (hex: string | undefined, a: number) => {
   if (!m) return `rgba(96,165,250,${a})`;
   const n = parseInt(m[1], 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
-};
-const ago = (t: number) => {
-  const m = Math.round((Date.now() - t) / 60000);
-  return m < 1 ? 'Just now' : m === 1 ? '1 min ago' : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
 };
 
 export const WX_TEXT: Record<string, string> = {
@@ -342,73 +339,6 @@ function Weather({ hass, cfg, st, onOpen }: { hass: Hass; cfg: Cfg; st: St; onOp
           <WxIcon cond={f.condition} size={38} />, f.temperature, f.templow != null ? `${Math.round(f.templow)}°` : null))}
       </div>
     </button>
-  );
-}
-
-/* ------------------------------------------------------------------ cameras */
-function onWallScreen() {
-  // Nest snapshots come from go2rtc's API, which only listens on the Pi itself.
-  try {
-    return /^(localhost|127\.0\.0\.1)$/.test(window.parent.location.hostname);
-  } catch {
-    return /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
-  }
-}
-
-function Cameras({ cfg, st, onOpen }: { hass: Hass; cfg: Cfg; st: St; onOpen: (c: Cfg['cameras'][number]) => void }) {
-  const [shots, setShots] = useState<Record<number, { src: string; at: number }>>({});
-  const loading = useRef<Record<number, boolean>>({});
-  const last = useRef<Record<number, number>>({});
-  const stRef = useRef(st);
-  stRef.current = st;
-  const tick = useNow(60000);
-
-  useEffect(() => {
-    const local = onWallScreen();
-    const timers: number[] = [];
-    cfg.cameras.forEach((c, i) => {
-      const every = (c.door ? cfg.door_refresh_min : cfg.nest_refresh_min) * 60000;
-      if (Date.now() - (last.current[i] || 0) < every || loading.current[i]) return;
-      let url: string | null = null;
-      const now = Date.now();
-      if (c.door) {
-        const s = stRef.current(c.entity);
-        if (s?.attributes.access_token) url = `/api/camera_proxy/${c.entity}?token=${s.attributes.access_token}&t=${now}`;
-      } else if (local && c.stream) {
-        url = `http://localhost:${cfg.go2rtc_port}/api/frame.jpeg?src=${encodeURIComponent(c.stream)}&t=${now}`;
-      }
-      if (!url) return;
-      loading.current[i] = true;
-      // Stagger Nest cameras so only one stream starts at a time.
-      timers.push(window.setTimeout(() => {
-        const img = new Image();
-        img.onload = () => {
-          loading.current[i] = false;
-          last.current[i] = Date.now();
-          setShots((p) => ({ ...p, [i]: { src: url as string, at: Date.now() } }));
-        };
-        img.onerror = () => { loading.current[i] = false; last.current[i] = Date.now() - every + 60000; };
-        img.src = url as string;
-      }, c.door ? 0 : i * 4000));
-    });
-    return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [tick, cfg]);
-
-  return (
-    <div className="ph-cams">
-      {cfg.cameras.map((c, i) => {
-        const shot = shots[i];
-        return (
-          <button key={c.name} type="button" className="ph-cam" onClick={() => onOpen(c)}>
-            <div className="ph">{c.door ? <BellRing size={52} /> : <Cctv size={52} />}</div>
-            {shot && <img alt="" src={shot.src} />}
-            <div className="tag">{c.name}</div>
-            <div className="age">{shot ? ago(shot.at) : (!c.door && !onWallScreen() ? 'Live view on the wall' : '')}</div>
-            <div className="live"><i />Live</div>
-          </button>
-        );
-      })}
-    </div>
   );
 }
 

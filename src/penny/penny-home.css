@@ -101,7 +101,8 @@
   position: relative; overflow: hidden; border-radius: 26px; background: linear-gradient(135deg, #1f2b46, #121a2c);
   border: 1px solid rgba(255,255,255,.08);
 }
-.ph-cam img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: ph-fade .6s; }
+.ph-cam img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ph-cam img.next { opacity: 0; }
 @keyframes ph-fade { from { opacity: 0; } }
 .ph-cam .ph { position: absolute; inset: 0; display: grid; place-items: center; color: #52627f; }
 .ph-cam .tag { position: absolute; left: 14px; top: 12px; padding: 6px 14px; border-radius: 14px; font-size: 18px; font-weight: 600; background: rgba(8,12,24,.6); }

@@ -65,8 +65,10 @@ export interface PennyConfig {
   /** Music Assistant's speakers, in the order of the Music screen. */
   music_players: { name: string; entity: string; kind?: 'tv' | 'all' }[];
   hidden_players: string[];
+  /** Minutes between camera pictures while nobody is at the wall (Cameras.tsx). */
   nest_refresh_min: number;
   door_refresh_min: number;
+  night_refresh_min: number;
   go2rtc_port: number;
 }
 
@@ -140,8 +142,9 @@ export const PENNY_DEFAULTS: PennyConfig = {
     { name: 'All speakers', entity: 'media_player.all_speakers_music', kind: 'all' },
   ],
   hidden_players: ['media_player.haos_kiosk', 'media_player.penny_preview', 'media_player.penny_media_player'],
-  nest_refresh_min: 10,
-  door_refresh_min: 5,
+  nest_refresh_min: 2,
+  door_refresh_min: 2,
+  night_refresh_min: 10,
   go2rtc_port: 1984,
 };
 

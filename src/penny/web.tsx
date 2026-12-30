@@ -80,6 +80,21 @@ export function useWallHold(hass: Hass | null, view: string, isWall = onWall()) 
       if (top.pennyHold === hold) delete top.pennyHold;
     };
   }, [isWall]);
+
+  // Before an update installs itself, Home Assistant asks whether somebody is busy here (penny-view-assist penny/deploy.py).
+  const conn = hass?.connection;
+  useEffect(() => {
+    if (!isWall || !conn) return undefined;
+    let off: (() => void) | null = null;
+    let gone = false;
+    conn.subscribeEvents((ev) => {
+      const { hass: h, view: v } = now.current;
+      const hold = (window.parent as Window & { pennyHold?: () => boolean }).pennyHold;
+      // Whoever is on What's new is waiting for the update.
+      if (ev.data?.status === 'ask' && v !== 'whatsnew' && hold?.()) h?.callWS({ type: 'view_assist/penny_deploy', action: 'hold' }).catch(() => { /* then it installs */ });
+    }, 'penny_deploy').then((u) => { if (gone) u(); else off = u; }).catch(() => { /* not allowed for this user */ });
+    return () => { gone = true; off?.(); };
+  }, [isWall, conn]);
 }
 
 /**

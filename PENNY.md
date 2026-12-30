@@ -313,3 +313,17 @@ new page) and eight of the tricks from `delight.ts` as buttons.
 - `penny_open` {view: kids} turns it on. Nothing turns it off by voice. Other screens opened meanwhile show only after leaving.
 - The kiosk's own touch gestures work outside this page (two or three fingers tapping several times open other pages or the keyboard),
   so they have to be taken out in the Penny Kiosk app's settings.
+
+## Approving changes on the wall, and livelier cameras (penny.54, 2026-12-30)
+
+- **What's new** shows pull requests that wait for a yes (`Approve.tsx`): what they do, a picture, whether the tests passed, and
+  "Merge and install" behind a PIN. Home Assistant checks the PIN and does the merging (penny-view-assist `penny/deploy.py`,
+  `view_assist/penny_deploy`). Requests that were turned down are no longer listed.
+- What is merged installs itself. Before it does, Home Assistant fires `penny_deploy` {status: ask}, and a wall in use answers "hold" (`web.tsx`).
+- **Version numbers**: a change without one gets the next number from `.github/workflows/penny-build.yml`, after its image is built. So a pull
+  request leaves `penny_beacon/config.yaml` alone.
+- **Pictures in pull requests** come from a branch `claude/preview-<request id>`, linked in the text as raw.githubusercontent.com addresses.
+  Only made-up data in them: this repository is public.
+- **Cameras** (`Cameras.tsx`): from a touch until two minutes after the last one, the Nest tiles follow the video, a new picture about
+  every 4 seconds, and the front door every 15. Otherwise every 2 minutes, at night every 10. Google allows about 100 commands an hour for each camera
+  and every snapshot costs two, so a faster rate only works by keeping one stream open.

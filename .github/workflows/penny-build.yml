@@ -4,6 +4,10 @@ name: Build Penny Beacon
 # and pushes ghcr.io/jgrana/penny-beacon:<version from penny_beacon/config.yaml>.
 # Home Assistant pulls that tag when the app is installed or updated.
 # Upstream Beacon's workflows are removed in this fork (see PENNY.md).
+#
+# On a pull request it only runs the checks. On main it also gives the change a new version number if it has none of
+# its own, so two pull requests never clash over it. The wall installs each new image by itself
+# (penny-view-assist penny/deploy.py).
 
 on:
   push:
@@ -23,21 +27,59 @@ on:
       - "index.html"
       - "vite.config.ts"
       - ".github/workflows/penny-build.yml"
+  pull_request:
   workflow_dispatch:
 
 concurrency:
-  group: penny-build
+  group: penny-build-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: false
 
 jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Type-check, test and build the Penny code
+        run: |
+          npm ci --ignore-scripts
+          npx tsc --noEmit
+          npx vitest run src/penny
+          npm run build
+
   build:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
-      contents: read
+      contents: write
       packages: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: New version number, if the change has none
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -e
+          FILE=penny_beacon/config.yaml
+          version() { git show "$1:$FILE" 2>/dev/null | sed -nE 's/^version:[[:space:]]*"?([^"]*)"?.*/\1/p'; }
+          NOW=$(version HEAD)
+          if [ "$(version "$BEFORE" || true)" = "$NOW" ]; then
+            NEXT="${NOW%.*}.$(( ${NOW##*.} + 1 ))"
+            sed -i "s/^version:.*/version: \"$NEXT\"/" "$FILE"
+            echo "BUMPED=$NEXT" >> "$GITHUB_ENV"
+          fi
 
       - name: Read version
         id: version
@@ -78,3 +120,17 @@ jobs:
           tags: |
             ghcr.io/jgrana/penny-beacon:${{ steps.version.outputs.version }}
             ghcr.io/jgrana/penny-beacon:latest
+
+      # Last, so main never names a version that has no image.
+      - name: Save the new version number
+        if: env.BUMPED != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add penny_beacon/config.yaml
+          git commit -qm "Version $BUMPED"
+          for i in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1

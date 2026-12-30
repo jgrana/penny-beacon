@@ -21,6 +21,26 @@ export interface ChangeRequest { id: string; request: string; at: string; status
 export interface ChangeRow { repo: string; app: string; version: string; title: string; at: string; sha: string; url: string }
 export interface ChangeLog { changes: ChangeRow[]; requests: ChangeRequest[]; missing: string[] }
 
+/** A pull request that waits for a yes (penny-view-assist penny/deploy.py). */
+export interface Pull {
+  repo: string; app: string; number: number; title: string; at: string; url: string; sha: string; text: string;
+  pictures: { alt: string; url: string }[]; files: number; fits: boolean | null; checks: 'ok' | 'running' | 'failed' | 'none';
+}
+export interface Pulls { pulls: Pull[]; can_merge: boolean; auto: boolean; error?: string }
+export const DEPLOY_SENSOR = 'sensor.penny_deploy';
+
+/** What an update is doing right now, in words; null when there is none. */
+export function deployText(state?: string, a: Record<string, string> = {}): { text: string; sub: string; bad?: boolean; busy?: boolean } | null {
+  switch (state) {
+    case 'building': return { text: 'An update is being made', sub: 'It installs itself when it is ready, usually within 5 minutes.', busy: true };
+    case 'waiting': return { text: 'An update is ready', sub: `It waits, because ${a.reason || 'something is going on'}.` };
+    case 'installing': return { text: 'Installing an update', sub: a.app === 'Penny' ? 'Penny is away for a minute or two.' : 'This screen goes blank for a minute.', busy: true };
+    case 'restarting': return { text: 'Penny is restarting', sub: 'Back in about a minute.', busy: true };
+    case 'failed': return { text: 'An update didn’t install', sub: `${a.app || ''} ${a.version || ''}: ${a.reason || ''}`.trim(), bad: true };
+    default: return null;
+  }
+}
+
 export const isRunning = (s: string) => ['queued', 'planning', 'searching', 'reading', 'writing'].includes(s);
 
 export function stepText(status: string, pages = 0): string {

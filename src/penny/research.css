@@ -77,3 +77,38 @@
 .wn-row small { flex: none; font-size: 16px; color: #8b9bb8; }
 .wn-row em { flex: none; font-style: normal; font-size: 15px; font-weight: 600; padding: 5px 12px; border-radius: 14px; background: rgba(251,191,36,.18); color: #fcd34d; }
 .wn-note { margin-top: 20px; font-size: 17px; color: #8b9bb8; }
+
+/* Changes that wait for a yes (Approve.tsx) */
+.wn-req.bad { background: rgba(239,68,68,.16); border-color: rgba(248,113,113,.4); } .wn-req.bad > svg { color: #fca5a5; }
+.ap-card { margin-bottom: 22px; padding: 26px 28px; border-radius: 28px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); }
+.ap-card header { display: flex; align-items: flex-start; gap: 18px; }
+.ap-card h3 { flex: 1; margin: 0; font-size: 30px; font-weight: 600; line-height: 1.25; }
+.ap-card header small { flex: none; margin-top: 4px; padding: 7px 16px; border-radius: 16px; background: rgba(255,255,255,.09); font-size: 17px; color: #cbd5e1; }
+.ap-pictures { display: flex; gap: 18px; margin-top: 20px; overflow-x: auto; scrollbar-width: none; }
+.nt-view .ap-pictures button { flex: none; max-width: 100%; }
+.ap-pictures img { display: block; height: 560px; max-width: 100%; object-fit: contain; border-radius: 20px; background: #0b1120; border: 1px solid rgba(255,255,255,.12); }
+.ap-pictures span { display: block; margin-top: 8px; font-size: 17px; color: #8b9bb8; }
+.ap-none { margin: 14px 0 0; font-size: 18px; color: #8b9bb8; }
+.ap-text { position: relative; max-height: 210px; margin-top: 18px; overflow: hidden; font-size: 21px; line-height: 1.5; color: #cbd5e1; }
+.ap-text:not(.all) { -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.ap-text.all { max-height: none; }
+.ap-text h4 { margin: 18px 0 6px; font-size: 21px; color: #eaf0ff; } .ap-text h4:first-child { margin-top: 0; }
+.ap-text p { margin: 0 0 12px; } .ap-text ul, .ap-text ol { margin: 0 0 12px; padding-left: 28px; } .ap-text b { color: #eaf0ff; }
+.nt-view .ap-more { height: 56px; font-size: 19px; font-weight: 600; color: #93c5fd; }
+.ap-check { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; font-size: 19px; color: #fcd34d; }
+.ap-check.ok { color: #4ade80; } .ap-check.running { color: #93c5fd; } .ap-check.bad { color: #fca5a5; }
+.ap-card footer { display: flex; gap: 16px; margin-top: 20px; }
+.nt-view .ap-go, .nt-view .ap-link { display: inline-flex; align-items: center; gap: 12px; height: 76px; padding: 0 30px; border-radius: 22px; font-size: 22px; font-weight: 600; color: #fff; text-decoration: none; background: rgba(255,255,255,.1); }
+.nt-view .ap-go { background: #2563eb; } .nt-view .ap-go:disabled { opacity: .4; }
+.ap-full { position: fixed; inset: 0; z-index: 1250; display: grid; place-items: center; padding: 30px; background: rgba(3,7,18,.93); }
+.ap-full img { max-width: 100%; max-height: calc(100vh - 60px); border-radius: 22px; }
+.nt-view .ap-full button { position: absolute; right: 34px; top: 34px; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: rgba(15,23,42,.9); border: 1px solid rgba(255,255,255,.2); }
+.ap-back { align-items: center; padding-top: 0; }
+.ap-pad { position: relative; width: 560px; padding: 36px 40px 40px; border-radius: 34px; text-align: center; background: #0f172a; border: 1px solid rgba(255,255,255,.14); }
+.ap-pad h3 { margin: 0 60px 8px; font-size: 30px; } .ap-pad > p { margin: 0; font-size: 19px; color: #a9b7d0; }
+.nt-view .ap-x { position: absolute; right: 22px; top: 22px; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.09); }
+.ap-dots { display: flex; justify-content: center; align-items: center; gap: 14px; height: 74px; font-size: 20px; color: #8b9bb8; } .ap-dots i { width: 20px; height: 20px; border-radius: 50%; background: #93c5fd; }
+.ap-pad .ap-error { min-height: 30px; margin-bottom: 14px; color: #fca5a5; }
+.ap-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.nt-view .ap-keys button { height: 100px; border-radius: 26px; display: grid; place-items: center; text-align: center; font-size: 36px; font-weight: 600; background: rgba(255,255,255,.09); }
+.nt-view .ap-keys .go { background: #2563eb; } .nt-view .ap-keys button:disabled { opacity: .4; }

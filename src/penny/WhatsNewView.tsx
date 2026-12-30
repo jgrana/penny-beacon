@@ -1,24 +1,26 @@
 /**
- * Penny fork: What's new. On top, the changes the family asked Penny for by voice and where
- * they stand; below, everything that changed, read from GitHub by Home Assistant.
+ * Penny fork: What's new. On top, changes that wait for a yes (Approve.tsx), then the ones the
+ * family asked Penny for by voice and where they stand; below, everything that changed, read from GitHub by Home Assistant.
  */
 import { useEffect, useState } from 'react';
 import { CircleCheck, CircleX, GitPullRequest, LoaderCircle, Sparkles } from 'lucide-react';
 import type { Hass } from './useParentHass';
 import { dayName } from './report';
 import { CHANGES_SENSOR, ask, installedState, type ChangeLog, type ChangeRequest } from './useResearch';
+import { Approve } from './Approve';
 import './notes.css';
 import './research.css';
 
 const STATUS: Record<string, [string, string]> = {
   started: ['Being worked on', 'run'], ready: ['Waiting for John to approve', 'wait'], merged: ['Approved', 'ok'],
-  closed: ['Not taken', 'off'], not_merged: ['Never approved', 'off'], no_pr: ['Nothing came back', 'off'],
+  no_pr: ['Nothing came back', 'off'],
 };
 
 export function WhatsNewView({ hass }: { hass: Hass | null }) {
   const [log, setLog] = useState<ChangeLog | null>(null);
   const [failed, setFailed] = useState(false);
   const [app, setApp] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState<string[]>([]);
   const sig = hass?.states[CHANGES_SENSOR]?.last_updated;
   useEffect(() => {
     if (!hass) return undefined;
@@ -31,6 +33,8 @@ export function WhatsNewView({ hass }: { hass: Hass | null }) {
   }, [sig, hass?.callWS]);
 
   const now = new Date();
+  // What was turned down or forgotten is nobody's news. What waits for a yes has a card of its own above.
+  const asked = (log?.requests || []).filter((r) => !['closed', 'not_merged'].includes(r.status) && !(r.status === 'ready' && r.pull_requests.some((p) => waiting.includes(p.url))));
   const rows = (log?.changes || []).filter((r) => !app || r.app === app);
   const apps = [...new Set((log?.changes || []).map((r) => r.app))];
   const days: { day: string; rows: typeof rows }[] = [];
@@ -44,8 +48,9 @@ export function WhatsNewView({ hass }: { hass: Hass | null }) {
       <div className="nt-head"><div className="nt-title"><h1>What’s new</h1><span>Say “Hey Penny, make the clock bigger” to ask for a change</span></div></div>
       <div className="nt-scroll">
         {failed && !log && <div className="nt-empty"><Sparkles size={48} /><b>Couldn’t load the changes</b><span>Home Assistant didn’t answer. Come back in a minute.</span></div>}
-        {!!log?.requests.length && <h2 className="wn-h">Asked for</h2>}
-        {log?.requests.map((r) => <Request key={r.id} r={r} now={now} />)}
+        <Approve hass={hass} onWaiting={setWaiting} />
+        {!!asked.length && <h2 className="wn-h">Asked for</h2>}
+        {asked.map((r) => <Request key={r.id} r={r} now={now} />)}
         {!!log?.changes.length && (
           <div className="wn-top"><h2 className="wn-h">Changelog</h2>
             <div className="wn-apps">{apps.map((a) => <button key={a} type="button" className={app === a ? 'on' : ''} aria-pressed={app === a} onClick={() => setApp(app === a ? null : a)}>{a}</button>)}</div>
