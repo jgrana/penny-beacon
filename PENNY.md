@@ -294,3 +294,16 @@ room TV on and plays it there (not in the TV's Plex app), with pause, 30 seconds
 
 Penny plays the file itself, never a converted one (the server is slow at that), so a film the TV may not play, or not with sound, says so
 before you press play (`tv_note`, penny.51).
+
+## Kids mode (penny.53, 2026-12-29)
+
+Menu **Kids mode** (`KidsMode.tsx`, `kids.css`): a dark page to draw on with several fingers at once (colors, a rainbow, three sizes, eraser,
+new page) and eight of the tricks from `delight.ts` as buttons.
+
+- `App.tsx` draws it *instead of* the dashboard, not over it, and `penny-kids-mode` in the browser's storage keeps it on through a reload
+  (the picture itself is not kept). The screen saver, calls coming in and alarms still work.
+- The way out: hold "Grown-ups" at the top left for three seconds, then tap three numbers written as words. It keeps a small child in;
+  it is not a lock.
+- `penny_open` {view: kids} turns it on. Nothing turns it off by voice. Other screens opened meanwhile show only after leaving.
+- The kiosk's own touch gestures work outside this page (two or three fingers tapping several times open other pages or the keyboard),
+  so they have to be taken out in the Penny Kiosk app's settings.
