@@ -14,6 +14,7 @@ import {
   UtensilsCrossed,
   ChefHat,
   Clapperboard,
+  Palette,
   Package,
   StickyNote, TextSearch, Sparkles, Brain,
   MoreHorizontal,
@@ -66,6 +67,8 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'music', icon: <Music size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.music' },
   // Penny fork: the family's films and series.
   { id: 'plex', icon: <Clapperboard size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.plex' },
+  // Penny fork: drawing page for a small child. App.tsx shows it instead of the dashboard.
+  { id: 'kids', icon: <Palette size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.kids' },
   { id: 'photos', icon: <Image size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.photos' },
   { id: 'timer', icon: <TimerIcon size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.timer' },
   { id: 'weather', icon: <CloudSun size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.weather' },

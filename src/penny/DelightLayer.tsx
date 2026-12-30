@@ -14,7 +14,7 @@ export function PennyWhale({ mood = '', className = '' }: { mood?: string; class
   return <span className={`penny-whale ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-const MS: Record<Trick, number> = {
+export const TRICK_MS: Record<Trick, number> = {
   peek: 5200, swim: 9000, leap: 3200, roll: 3400, bubbles: 7000, snow: 10000, confetti: 5000, sleigh: 9500, paws: 5200, wish: 6500, hearts: 6500,
   dance: 6000, rain: 6500,
 };
@@ -88,7 +88,7 @@ export function DelightLayer({ mood = '', quiet = false }: { mood?: string; quie
       if (busy.current || hush.current) return;
       busy.current = true;
       setNow({ ...d, n: ++n });
-      timer = window.setTimeout(() => { busy.current = false; setNow(null); }, MS[d.trick]);
+      timer = window.setTimeout(() => { busy.current = false; setNow(null); }, TRICK_MS[d.trick]);
     });
     return () => { off(); window.clearTimeout(timer); busy.current = false; };
   }, []);

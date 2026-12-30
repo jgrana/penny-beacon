@@ -300,3 +300,16 @@ before you press play (`tv_note`, penny.51).
 Lights in a room sheet that can change color have a palette button: four whites, ten colors and a rainbow slider
 (`LightColor.tsx`). "Color all" beside the Lights heading sets the whole room through its group. Picking a color turns the light on.
 It goes by `supported_color_modes`, so every Hue bulb gets it by itself, white-only ones get the whites, and plain dimmers nothing.
+
+## Kids mode (penny.53, 2026-12-29)
+
+Menu **Kids mode** (`KidsMode.tsx`, `kids.css`): a dark page to draw on with several fingers at once (colors, a rainbow, three sizes, eraser,
+new page) and eight of the tricks from `delight.ts` as buttons.
+
+- `App.tsx` draws it *instead of* the dashboard, not over it, and `penny-kids-mode` in the browser's storage keeps it on through a reload
+  (the picture itself is not kept). The screen saver, calls coming in and alarms still work.
+- The way out: hold "Grown-ups" at the top left for three seconds, then tap three numbers written as words. It keeps a small child in;
+  it is not a lock.
+- `penny_open` {view: kids} turns it on. Nothing turns it off by voice. Other screens opened meanwhile show only after leaving.
+- The kiosk's own touch gestures work outside this page (two or three fingers tapping several times open other pages or the keyboard),
+  so they have to be taken out in the Penny Kiosk app's settings.
