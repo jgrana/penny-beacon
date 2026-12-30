@@ -344,7 +344,7 @@ undo, new sheet, and the whale for a trick. **My drawings** has everything that 
 - Files: `/data/drawings/<id>.jpg` (about 100 KB each, in the backups), routes under `/api/penny/drawings`. At 200 it asks to throw some away and never
   removes one by itself. "Draw on a copy" leaves the first drawing as it was. Throwing away asks first.
 - `penny_open` {view: draw} opens it (`kids` still works).
-- The kiosk's own touch gestures (two or three fingers tapping several times) can still open other pages or the keyboard; they are set in the Penny Kiosk app.
+- The kiosk's shortcuts for two and three fingers are off since 2026-12-30 (penny-kiosk `gestures`); only the top right corner still opens the keyboard.
 
 ## Approving changes on the wall, and livelier cameras (penny.54, 2026-12-30)
 
