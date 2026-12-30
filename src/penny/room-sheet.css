@@ -110,6 +110,24 @@
   flex: none; width: 72px; height: 72px; border-radius: 18px; background: #1e293b center/cover; display: grid; place-items: center; color: #64748b;
 }
 
+/* Light colors: the panel spans the sheet under its light, and "dense" lets the next light fill the gap beside it. */
+.rs-grid.lights { grid-auto-flow: row dense; }
+.rs-sheet .rs-palette[aria-expanded="true"] { background: rgba(255,255,255,.2); }
+.rs-color {
+  grid-column: 1 / -1; padding: 20px 24px 24px; border-radius: 26px;
+  background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.08);
+}
+.rs-color-now { font-size: 18px; font-weight: 400; color: #8b9bb8; }
+.rs-swatches { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.rs-sheet .rs-swatch { height: 72px; border-radius: 22px; border: 3px solid transparent; }
+.rs-sheet .rs-swatch.active { border-color: #0f172a; box-shadow: 0 0 0 4px #fff; }
+.rs-hue { margin-top: 14px; }
+.rs-hue .rs-slider::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00);
+}
+.rs-hue .rs-slider::-moz-range-track { background: linear-gradient(90deg, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00); }
+.rs-hue .rs-slider::-moz-range-progress { background: transparent; }
+
 /* Climate */
 .rs-climate {
   display: grid; grid-template-columns: 1fr auto; gap: 18px 24px; align-items: center;
