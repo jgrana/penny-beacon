@@ -6,6 +6,27 @@ The Grana family's fork of [asachs01/beacon](https://github.com/asachs01/beacon)
 (members, chores, meals, grocery, settings); this fork adds the Penny wall page
 as the Dashboard screen and the Penny look.
 
+## Pull requests
+
+For whoever makes a change on a branch, the change-request task included. Where the task's own instructions differ on these points, this
+is newer.
+
+- **Leave the version numbers alone** (`penny_beacon/config.yaml`, `manifest.json`). GitHub numbers each merged change, and two open
+  changes would clash over it. Only `PENNY_VERSION` in `penny_cards.js` and its entry in `const.py` go up when that file changes. Write notes
+  in a new file `docs/penny/<request id>.md` instead of at the end of `PENNY.md`, for the same reason.
+- **Show what it looks like.** Changes are approved on the wall, which shows the pictures of a pull request. If the change can be seen,
+  open the changed screen with made-up data (fake `hass`, fake names) in a browser of 1080 x 1920, take a PNG of what is new, and look at
+  it yourself first. For movement, a GIF of a few seconds: at most 540 pixels wide, 12 frames a second, 4 MB. Three pictures at most.
+- Push the pictures, and nothing else, to a branch without history (`git checkout --orphan`) named `claude/preview-<request id>`, and link each
+  one right under the first paragraph, on its own line:
+  `![What to look at](https://raw.githubusercontent.com/jgrana/<repository>/refs/heads/claude/preview-<request id>/<file>)`.
+  The wall shows only addresses like this. File names: letters, digits and dashes. Keep the preview code out of the commit.
+- They are public: only made-up data, never a photo of the house, a camera or a real calendar.
+- Nothing to see (her voice, something in the background)? Leave pictures out and say in one line how to try it.
+- The first paragraph says in one to three sentences what will be different. Open it ready for review, not as a draft.
+- Merging installs it: nobody has to update anything by hand after that.
+- `penny/changes.py`, `penny/deploy.py`, `src/penny/Approve.tsx`, `.github/` and their tests decide what gets approved. A change request never touches them.
+
 ## What's different from upstream
 
 | Change | Where |
@@ -35,7 +56,7 @@ as a "Beacon" app in this repository's store; don't install that one.
 ## Versions
 
 `penny_beacon/config.yaml` `version` is `<upstream version>-penny.<n>`, for
-example `1.74.0-penny.1`. Bump `n` for every change of ours; reset it to 1 when
+example `1.74.0-penny.1`. `n` goes up with every change of ours (GitHub does it if the change didn't); reset it to 1 when
 merging a new upstream release. Every push to `main` that touches app files
 builds and pushes the image for that version, then Home Assistant offers the
 update.
