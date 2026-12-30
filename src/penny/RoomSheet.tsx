@@ -2,16 +2,17 @@
  * Penny home: the full-screen sheet a room tile opens. It lists everything
  * Home Assistant has in that room's area (lights, shades, climate, fans,
  * switches, speakers and TVs, cameras, sensors) with controls sized for the
- * wall: per-light brightness, per-shade position, thermostat, fan speed and
+ * wall: per-light brightness and color, per-shade position, thermostat, fan speed and
  * volume. Entities named on the tile (from config.ts) are always included.
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AudioWaveform, Blinds, ChevronDown, ChevronUp, Fan, Lightbulb, LightbulbOff, Lock, LockOpen, Minus, Music,
-  Pause, Play, Plus, Power, Square, Thermometer, Tv, Video, Volume2, X,
+  Palette, Pause, Play, Plus, Power, Square, Thermometer, Tv, Video, Volume2, X,
 } from 'lucide-react';
 import { playsWhiteNoise, type PennyConfig, type PennyRoom } from './config';
 import type { Hass, HassEntity } from './useParentHass';
+import { LightColorPanel, colorKind, shownColor } from './LightColor';
 import { moveTarget, targetOf, targetText } from './Thermostat';
 import './room-sheet.css';
 
@@ -154,6 +155,7 @@ function wallScreen() {
 
 export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props) {
   const [opened] = useState(() => Date.now());
+  const [colorOf, setColorOf] = useState<string | null>(null);
   SHEET_NAMES = cfg.sheet_names;
   const areaName = room.area ? hass.areas?.[room.area]?.name : undefined;
   const ids = useMemo(() => roomEntities(hass, cfg, room), [hass, cfg, room]);
@@ -214,12 +216,25 @@ export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props)
     </section>
   );
 
+  const paletteButton = (l: HassEntity, name: string, text?: string) => (
+    <button type="button" className="rs-palette" aria-label={`${name} color`} aria-expanded={colorOf === l.entity_id}
+      style={{ boxShadow: shownColor(l) && `inset 0 0 0 4px ${shownColor(l)}` }} onClick={() => setColorOf(colorOf === l.entity_id ? null : l.entity_id)}>
+      <Palette size={text ? 22 : 28} />{text && <span>{text}</span>}
+    </button>
+  );
+  const colorPanel = (l: HassEntity, name: string) => colorOf === l.entity_id && !offline(l) && (
+    <LightColorPanel light={l} name={name} onPick={(data) => call('light', 'turn_on', l.entity_id, data)} />
+  );
+  // One color for the whole room, when its group can do that.
+  const roomColor = lightGroup && lightList.length > 1 && colorKind(lightGroup) && !offline(lightGroup) ? lightGroup : undefined;
+
   const lightRow = (l: HassEntity) => {
     const on = l.state === 'on';
     const dimmable = (l.attributes.supported_color_modes || []).some((m: string) => m !== 'onoff');
     const pct = on ? Math.round(((l.attributes.brightness ?? 255) / 255) * 100) : 0;
     return (
-      <div key={l.entity_id} className={`rs-row light ${on ? 'on' : ''} ${offline(l) ? 'offline' : ''}`}>
+      <Fragment key={l.entity_id}>
+      <div className={`rs-row light ${on ? 'on' : ''} ${offline(l) ? 'offline' : ''}`}>
         <button type="button" className="rs-toggle" onClick={() => call('light', 'toggle', l.entity_id)} disabled={offline(l)}>
           {on ? <Lightbulb size={30} /> : <LightbulbOff size={30} />}
         </button>
@@ -231,7 +246,10 @@ export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props)
               onCommit={(v) => (v === 0 ? call('light', 'turn_off', l.entity_id) : call('light', 'turn_on', l.entity_id, { brightness_pct: v }))} />
           )}
         </div>
+        {colorKind(l) && !offline(l) && <div className="rs-btns">{paletteButton(l, shortName(l, room, areaName))}</div>}
       </div>
+      {colorPanel(l, shortName(l, room, areaName))}
+      </Fragment>
     );
   };
 
@@ -393,7 +411,9 @@ export function RoomSheet({ hass, cfg, room, onClose, onCamera, onDoor }: Props)
 
         <div className="rs-body">
           {climates.length > 0 && section('Climate', <Thermometer size={24} />, climates.map(climateCard))}
-          {lightList.length > 0 && section('Lights', <Lightbulb size={24} />, <div className="rs-grid">{lightList.map(lightRow)}</div>)}
+          {lightList.length > 0 && section('Lights', <Lightbulb size={24} />, (
+            <div className="rs-grid lights">{roomColor && colorPanel(roomColor, 'All lights')}{lightList.map(lightRow)}</div>
+          ), roomColor && <div className="rs-hd-btns">{paletteButton(roomColor, 'All lights', 'Color all')}</div>)}
           {covers.length > 0 && section('Shades', <Blinds size={24} />,
             <div className="rs-grid one">{coverList.map(coverRow)}</div>,
             coverGroup && covers.length > 1 ? (
