@@ -30,7 +30,7 @@ export const fr: Record<TranslationKey, string> = {
   'nav.notes': 'Notes',
   'nav.research': 'Recherches',
   'nav.plex': 'Plex',
-  'nav.kids': 'Mode enfant',
+  'nav.draw': 'Dessiner',
   'nav.whatsnew': 'Nouveautés',
   'nav.memory': 'Mémoire',
   'nav.tasks': 'Tâches',

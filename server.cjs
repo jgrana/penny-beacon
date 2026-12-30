@@ -117,6 +117,8 @@ const pennyMealieCache = new Map();
 const mealieService = createMealieService({ env: process.env, cache: pennyMealieCache });
 // Penny fork: recipe book and meal plan (lib/penny-recipes.cjs).
 const pennyRecipes = require('./lib/penny-recipes.cjs').createPennyRecipes({ env: process.env, mealieCache: pennyMealieCache });
+// Penny fork: the family's drawings (lib/penny-drawings.cjs).
+const pennyDrawings = require('./lib/penny-drawings.cjs').createPennyDrawings({ dataDir: DATA_DIR, collectBody });
 
 const MIME_TYPES = {
   '.html': 'text/html',
@@ -1835,6 +1837,10 @@ function handleRequest(req, res) {
   // Penny fork: recipe book routes, same session gate as Mealie.
   if (pathname.startsWith('/api/penny/')) {
     if (!requireSession(req, res)) return;
+    if (pathname === '/api/penny/drawings' || pathname.startsWith('/api/penny/drawings/')) {
+      pennyDrawings.handle(req, res, pathname);
+      return;
+    }
     pennyRecipes.handle(req, res, pathname, new URL(req.url, 'http://localhost').searchParams);
     return;
   }

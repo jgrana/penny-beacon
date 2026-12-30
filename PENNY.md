@@ -322,18 +322,29 @@ Lights in a room sheet that can change color have a palette button: four whites,
 (`LightColor.tsx`). "Color all" beside the Lights heading sets the whole room through its group. Picking a color turns the light on.
 It goes by `supported_color_modes`, so every Hue bulb gets it by itself, white-only ones get the whites, and plain dimmers nothing.
 
-## Kids mode (penny.53, 2026-12-29)
+## Camera tiles without a blink (2026-12-30)
 
-Menu **Kids mode** (`KidsMode.tsx`, `kids.css`): a dark page to draw on with several fingers at once (colors, a rainbow, three sizes, eraser,
-new page) and eight of the tricks from `delight.ts` as buttons.
+The picture before stays under the new one (`under` in `Cameras.tsx`): WebKitGTK fires `load` before it can paint, and with a new picture every
+four seconds that moment showed as a flicker.
 
-- `App.tsx` draws it *instead of* the dashboard, not over it, and `penny-kids-mode` in the browser's storage keeps it on through a reload
-  (the picture itself is not kept). The screen saver, calls coming in and alarms still work.
-- The way out: hold "Grown-ups" at the top left for three seconds, then tap three numbers written as words. It keeps a small child in;
-  it is not a lock.
-- `penny_open` {view: kids} turns it on. Nothing turns it off by voice. Other screens opened meanwhile show only after leaving.
-- The kiosk's own touch gestures work outside this page (two or three fingers tapping several times open other pages or the keyboard),
-  so they have to be taken out in the Penny Kiosk app's settings.
+## Draw (2026-12-30; replaces Kids mode of penny.53)
+
+Menu **Draw** (`Draw.tsx`, `drawing.ts`, `draw.css`, server `lib/penny-drawings.cjs`): paper, eleven crayons that can be switched to markers, three sizes, eraser, 16 stamps,
+undo, new sheet, and the whale for a trick. **My drawings** has everything that was drawn.
+
+- **Touch, not pointer events.** The wall's browser (WebKitGTK) gives pointer events for a finger only once it is lifted, or cancels them, so Kids mode
+  drew nothing and its "hold for three seconds" way out never opened. `drawing.ts` listens to `touchstart`/`touchmove` itself and cancels them, `touchcancel`
+  ends a line like `touchend`, and the mouse is only for computers. Never build anything for the wall that needs holding a finger down.
+- `useSteadyTouch` (`web.tsx`) turns off zooming with two fingers and the browser's menu on a resting finger, on every screen of the wall and in
+  Home Assistant around it. Web pages opened from Research get the same from penny-kiosk.
+- **Nothing keeps you in.** One tap on Done leaves. Drawings save themselves two seconds after the last line and when leaving, so a stray tap
+  costs nothing; coming back within half an hour goes on with the same sheet. The dashboard comes back after ten untouched minutes.
+- Buttons answer when the finger lands (`Tap`), because small children slide and let go late. The click a browser sends afterwards is ignored (`isGhost`).
+  Buttons that open another screen wait for the click, or it would land on whatever comes up.
+- Files: `/data/drawings/<id>.jpg` (about 100 KB each, in the backups), routes under `/api/penny/drawings`. At 200 it asks to throw some away and never
+  removes one by itself. "Draw on a copy" leaves the first drawing as it was. Throwing away asks first.
+- `penny_open` {view: draw} opens it (`kids` still works).
+- The kiosk's own touch gestures (two or three fingers tapping several times) can still open other pages or the keyboard; they are set in the Penny Kiosk app.
 
 ## Approving changes on the wall, and livelier cameras (penny.54, 2026-12-30)
 

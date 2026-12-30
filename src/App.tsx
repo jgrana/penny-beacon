@@ -16,9 +16,9 @@ import { DelightLayer } from './penny/DelightLayer';
 import { MusicScreen } from './penny/MusicScreen';
 import { TimerScreen } from './penny/TimerScreen';
 import { WeatherScreen } from './penny/WeatherScreen';
-import { backToPenny, useBackForPopups, useNoTitleBar, useWallHold } from './penny/web';
+import { backToPenny, useBackForPopups, useNoTitleBar, useSteadyTouch, useWallHold } from './penny/web';
 import { PlexScreen } from './penny/PlexScreen';
-import { KidsMode, useKidsMode } from './penny/KidsMode';
+import { Draw } from './penny/Draw';
 import { RecipesView } from './penny/RecipesView';
 import { PantryView } from './penny/PantryView';
 import { MemoryView } from './penny/MemoryView';
@@ -472,7 +472,6 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   const [kioskNavRevealed, setKioskNavRevealed] = useState(false);
   // Penny fork: inside Home Assistant the side menu is a drawer behind the whale button.
   const [pennyNavOpen, setPennyNavOpen] = useState(false);
-  const [kidsMode, setKidsMode] = useKidsMode();
   const [pennyRecipe, setPennyRecipe] = useState<string | null>(null);
   const [pennyResearch, setPennyResearch] = useState<{ id: string; auto?: boolean } | null>(null);
 
@@ -808,15 +807,9 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
       }
       // All other views: close any open panel and switch view
       setShowLeaderboard(false);
-      // Penny fork: kids mode takes the place of the whole dashboard; a grown-up comes back to the first screen.
-      if (view === 'kids') {
-        setActiveView('dashboard');
-        setKidsMode(true);
-        return;
-      }
       setActiveView(view);
     },
-    [guest.active, setKidsMode],
+    [guest.active],
   );
 
   useEffect(() => {
@@ -956,6 +949,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   useBackForPopups(pennyHass);
   useWallHold(pennyHass, activeView);
   useNoTitleBar();
+  useSteadyTouch();
   // Penny fork: Home Assistant scripts can open a screen (and a recipe) on the wall.
   usePennyOpen(pennyHass, ({ view, recipe, id, auto, emoji }) => {
     if (view === 'trick') { playDelight(trickFor(id), emoji); return; }
@@ -968,8 +962,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
       setActiveView('research');
     } else if (view === 'whatsnew' || view === 'dashboard' || view === 'meals' || view === 'calendar' || view === 'grocery' || view === 'pantry' || view === 'notes' || view === 'memory' || view === 'plex') {
       setActiveView(view as SidebarView);
-    } else if (view === 'kids') {
-      handleChangeView('kids');
+    } else if (view === 'draw' || view === 'kids') {
+      setActiveView('draw');
     } else if (view === 'refresh_calendar') {
       // Penny just added an event: show it now instead of at the next 5-minute refresh.
       void refetchActiveRanges();
@@ -1111,29 +1105,11 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
     );
   }
 
-  // Penny fork: nothing of the dashboard is drawn in kids mode, so there is nothing to get to. Calls and alarms still come through.
-  if (kidsMode) {
-    return (
-      <I18nContext.Provider value={i18n}>
-      <TimerProvider>
-        <div className="kids-shell">
-          <KidsMode onExit={() => setKidsMode(false)} />
-          <IntercomCall onActivityChange={onIntercomActivity} />
-          {nightMode}
-          <DisplayScreenSaver settings={settings} suppressed={intercomActive || pennyTalking} />
-          <ActiveTimerChip showRunning={false} onOpen={() => {}} />
-          <DelightLayer mood={pennyMood} quiet={intercomActive} />
-        </div>
-      </TimerProvider>
-      </I18nContext.Provider>
-    );
-  }
-
   return (
     <I18nContext.Provider value={i18n}>
     <TimerProvider>
     <div className={`beacon ${showNav ? `beacon--sidebar-${sidebarPos}` : 'beacon--kiosk'} ${isIngress ? 'beacon--ingress' : ''} ${compact ? 'beacon--compact' : ''}${pennyDrawer ? ` beacon--penny-drawer${pennyNavOpen ? ' beacon--penny-drawer-open' : ''}${activeView === 'dashboard' && pennyHomeOn ? ' beacon--penny-home' : ''}` : ''}`}>
-      {pennyDrawer && (
+      {pennyDrawer && activeView !== 'draw' && (
         <PennyMenuButton open={pennyNavOpen} onToggle={() => setPennyNavOpen((o) => !o)} onClose={() => setPennyNavOpen(false)} mood={pennyMood} />
       )}
       {/* Kiosk hides the sidebar until the corner gesture (or Escape) reveals it. */}
@@ -1172,7 +1148,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
 
       {/* Main content area */}
       <div className={`beacon-main beacon-main--${activeView}`}>
-        {activeView === 'dashboard' && pennyHomeOn && pennyHass ? (
+        {activeView === 'draw' ? null : activeView === 'dashboard' && pennyHomeOn && pennyHass ? (
           <>
             <PennyHome
               hass={pennyHass}
@@ -1471,7 +1447,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
 
       {/* GroceryView is now rendered as a full view above */}
 
-      {pennyDrawer && activeView !== 'dashboard' && activeView !== 'photos' && <PennyHomeButton onHome={goHome} />}
+      {pennyDrawer && !['dashboard', 'photos', 'draw'].includes(activeView) && <PennyHomeButton onHome={goHome} />}
 
       {/* Now Playing bar — Music tab on, and a player actually playing.
           Hidden on the Music and Photos views (Photos has its own overlay). */}
@@ -1502,6 +1478,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
         onOpen={() => handleChangeView('timer')}
       />
       <ToastHost />
+      {activeView === 'draw' && <Draw onDone={goHome} />}
       {pennyDrawer && <DelightLayer mood={pennyMood} quiet={intercomActive} />}
     </div>
     </TimerProvider>

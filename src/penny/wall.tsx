@@ -34,18 +34,22 @@ export function PennyHomeButton({ onHome }: { onHome: () => void }) {
 /** Screens somebody may be using without touching them. Research goes home on its own once it has been read. */
 export const STAY = ['dashboard', 'photos', 'music', 'plex', 'recipes', 'research', 'timer', 'settings'];
 const IDLE_MS = 4 * 60000;
+const DRAW_IDLE_MS = 10 * 60000; // a child looks at a drawing for a while
 
 /** The wall goes back to the dashboard after four untouched minutes. Phones and computers stay where they are. */
 export function useIdleHome(on: boolean, view: string, goHome: () => void, isWall = browserModId() === 'haos_kiosk') {
   useEffect(() => {
     if (!on || !isWall || STAY.includes(view)) return;
-    let timer = window.setTimeout(goHome, IDLE_MS);
-    const poke = () => { window.clearTimeout(timer); timer = window.setTimeout(goHome, IDLE_MS); };
+    const ms = view === 'draw' ? DRAW_IDLE_MS : IDLE_MS;
+    let timer = window.setTimeout(goHome, ms);
+    const poke = () => { window.clearTimeout(timer); timer = window.setTimeout(goHome, ms); };
     window.addEventListener('pointerdown', poke, true);
+    window.addEventListener('touchstart', poke, true);
     window.addEventListener('keydown', poke, true);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener('pointerdown', poke, true);
+      window.removeEventListener('touchstart', poke, true);
       window.removeEventListener('keydown', poke, true);
     };
   }, [on, isWall, view, goHome]);

@@ -21,7 +21,7 @@ export const HIDEABLE_TABS = [
   'leaderboard',
   'music',
   'plex', // Penny fork: films and series
-  'kids', // Penny fork: drawing page for a small child
+  'draw', // Penny fork: paper and crayons
   'photos',
   'timer',
   'weather',

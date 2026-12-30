@@ -49,10 +49,12 @@ export function useNear(): boolean {
     let top: Window = window;
     try { if (window.parent.document) top = window.parent; } catch { /* another site around us */ }
     window.addEventListener('pointerdown', touch, true);
+    window.addEventListener('touchstart', touch, true);
     if (top !== window) top.addEventListener('pointerdown', touch, true);
     return () => {
       window.clearTimeout(id);
       window.removeEventListener('pointerdown', touch, true);
+      window.removeEventListener('touchstart', touch, true);
       if (top !== window) top.removeEventListener('pointerdown', touch, true);
     };
   }, []);
@@ -81,7 +83,9 @@ function Tile({ c, st, cfg, near, night, streams, delay, onOpen }: {
   c: Camera; st: (id?: string) => HassEntity | undefined; cfg: PennyConfig; near: boolean; night: boolean; streams: string | null; delay: number; onOpen: () => void;
 }) {
   const wall = onWallScreen();
-  // The new picture loads out of sight and then takes the place of the old one, so nothing blinks.
+  // The new picture loads out of sight and then comes on top of the old one, which stays under it: the wall's browser says a picture is
+  // loaded before it can paint it, and for that moment there would be nothing.
+  const [under, setUnder] = useState<string | null>(null);
   const [front, setFront] = useState<{ src: string; at: number } | null>(null);
   const [back, setBack] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -125,10 +129,11 @@ function Tile({ c, st, cfg, near, night, streams, delay, onOpen }: {
   return (
     <button type="button" className="ph-cam" onClick={onOpen}>
       <div className="ph">{c.door ? <BellRing size={52} /> : <Cctv size={52} />}</div>
+      {under && under !== front?.src && <img key={under} alt="" src={under} />}
       {front && <img key={front.src} alt="" src={front.src} />}
       {back && back !== front?.src && (
         <img key={back} className="next" alt="" src={back}
-          onLoad={() => { failed.current = false; asked.current = Date.now(); setFront({ src: back, at: Date.now() }); setBack(null); setNow(Date.now()); }}
+          onLoad={() => { failed.current = false; asked.current = Date.now(); setUnder(front?.src ?? null); setFront({ src: back, at: Date.now() }); setBack(null); setNow(Date.now()); }}
           onError={() => { failed.current = true; asked.current = Date.now(); setBack(null); }} />
       )}
       <div className="tag">{c.name}</div>

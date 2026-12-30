@@ -61,6 +61,7 @@ export function useWallHold(hass: Hass | null, view: string, isWall = onWall()) 
     let touched = 0;
     const touch = () => { touched = Date.now(); };
     window.addEventListener('pointerdown', touch, true);
+    window.addEventListener('touchstart', touch, true);
     top.addEventListener('pointerdown', touch, true);
     const hold = () => {
       const { hass: h, view: v } = now.current;
@@ -76,6 +77,7 @@ export function useWallHold(hass: Hass | null, view: string, isWall = onWall()) 
     top.document.querySelector('home-assistant')?.dispatchEvent(new CustomEvent('hass-suspend-when-hidden', { detail: { suspend: false }, bubbles: true, composed: true }));
     return () => {
       window.removeEventListener('pointerdown', touch, true);
+      window.removeEventListener('touchstart', touch, true);
       top.removeEventListener('pointerdown', touch, true);
       if (top.pennyHold === hold) delete top.pennyHold;
     };
@@ -111,4 +113,40 @@ export function useNoTitleBar(isWall = onWall(), frame: Element | null = window.
     style.textContent = '.header { display: none !important; } iframe { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; border: 0; }';
     at.appendChild(style);
   }, [isWall, frame]);
+}
+
+/**
+ * On the wall: no zooming with two fingers, and no browser menu when a finger rests on something (that menu also took the finger
+ * away from whatever was under it). Saying no to the touch of the second finger is what keeps WebKitGTK from starting a zoom.
+ */
+export function useSteadyTouch(isWall = onWall(), windows: () => Window[] = () => (window.parent === window ? [window] : [window, window.parent])) {
+  useEffect(() => {
+    if (!isWall) return undefined;
+    const no = (e: Event) => { if (e.cancelable) e.preventDefault(); };
+    const second = (e: TouchEvent) => { if (e.touches.length > 1) no(e); };
+    const act = { capture: true, passive: false };
+    const all = windows();
+    const moves = new Set<Window>();
+    // Listening to every move would make scrolling wait for this page, so only while there are two fingers.
+    const offs = all.map((w) => {
+      const start = (e: TouchEvent) => {
+        second(e);
+        if (e.touches.length > 1 && !moves.has(w)) { moves.add(w); w.addEventListener('touchmove', second, act); }
+      };
+      const end = (e: TouchEvent) => { if (e.touches.length < 2 && moves.delete(w)) w.removeEventListener('touchmove', second, act); };
+      w.addEventListener('touchstart', start, act);
+      w.addEventListener('touchend', end, true);
+      w.addEventListener('touchcancel', end, true);
+      w.addEventListener('contextmenu', no, true);
+      return () => {
+        w.removeEventListener('touchstart', start, act);
+        w.removeEventListener('touchmove', second, act);
+        w.removeEventListener('touchend', end, true);
+        w.removeEventListener('touchcancel', end, true);
+        w.removeEventListener('contextmenu', no, true);
+      };
+    });
+    return () => offs.forEach((off) => off());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isWall]);
 }

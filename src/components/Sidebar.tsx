@@ -68,7 +68,7 @@ export const NAV_ITEMS: NavItem[] = [
   // Penny fork: the family's films and series.
   { id: 'plex', icon: <Clapperboard size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.plex' },
   // Penny fork: drawing page for a small child. App.tsx shows it instead of the dashboard.
-  { id: 'kids', icon: <Palette size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.kids' },
+  { id: 'draw', icon: <Palette size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.draw' },
   { id: 'photos', icon: <Image size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.photos' },
   { id: 'timer', icon: <TimerIcon size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.timer' },
   { id: 'weather', icon: <CloudSun size={ICON_SIZE} strokeWidth={STROKE_WIDTH} />, labelKey: 'nav.weather' },
