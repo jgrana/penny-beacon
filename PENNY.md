@@ -12,7 +12,7 @@ as the Dashboard screen and the Penny look.
 |---|---|
 | Penny home: clock, alerts, presence, weather, cameras, 5-day calendar, room tiles, per-person lists, now playing. Shown as the Dashboard when Beacon runs inside Home Assistant (setting "Penny home", on by default). Uses the Home Assistant frontend's own `hass` from the parent page, so state is live and service calls run as the signed-in user | `src/penny/` |
 | Entities the Penny home shows (rooms, cameras, lists, people) | `src/penny/config.ts` |
-| Room sheet: tapping a room tile opens a full dashboard for that room, built from its Home Assistant area (each light with brightness, each shade with position, thermostat, fan speed, switches, speakers and TVs with volume, cameras) | `src/penny/RoomSheet.tsx`, `src/penny/room-sheet.css` (room `area` and `sheet_hidden` in `config.ts`) |
+| Room sheet: tapping a room tile opens a full dashboard for that room, built from its Home Assistant area (each light with brightness and color, each shade with position, thermostat, fan speed, switches, speakers and TVs with volume, cameras) | `src/penny/RoomSheet.tsx`, `src/penny/room-sheet.css` (room `area` and `sheet_hidden` in `config.ts`) |
 | Taps on lights, fans and switches show at once and hold until Home Assistant reports them (8 s at most), on the room tiles and in the room sheet | `src/penny/useTapped.ts` |
 | Talking to Penny counts as using the screen: the screen saver leaves (or doesn't start) while she listens, thinks or talks, and its timer starts over after | `pennyBusy` in `src/penny/config.ts`, `src/App.tsx` |
 | Loads today + 6 days of events while the Penny home is up | `src/App.tsx` (search "Penny fork") |
@@ -294,3 +294,9 @@ room TV on and plays it there (not in the TV's Plex app), with pause, 30 seconds
 
 Penny plays the file itself, never a converted one (the server is slow at that), so a film the TV may not play, or not with sound, says so
 before you press play (`tv_note`, penny.51).
+
+## Light colors (penny.52, 2026-12-29)
+
+Lights in a room sheet that can change color have a palette button: four whites, ten colors and a rainbow slider
+(`LightColor.tsx`). "Color all" beside the Lights heading sets the whole room through its group. Picking a color turns the light on.
+It goes by `supported_color_modes`, so every Hue bulb gets it by itself, white-only ones get the whites, and plain dimmers nothing.
