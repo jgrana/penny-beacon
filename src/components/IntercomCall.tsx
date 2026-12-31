@@ -1,3 +1,4 @@
+import { getDeviceSessionToken } from '../api/device-session';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Phone } from 'lucide-react';
@@ -93,6 +94,11 @@ export interface IntercomServices {
 
 const defaultServices: IntercomServices = {
   connect(onMessage, onClose) {
+    // Penny fork: inside Home Assistant nobody pairs, and the server answers every try with "pair first". The wall asked 50,000 times a day.
+    if (window.location.pathname.startsWith('/api/hassio_ingress/') && !getDeviceSessionToken()) {
+      onClose?.({ code: 4001, reason: 'not_a_device' });
+      return Promise.reject(new Error('this screen is not paired'));
+    }
     const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
     const client = createSignalingClient({
       url: intercomWebSocketUrl(origin),
