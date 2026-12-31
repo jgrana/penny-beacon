@@ -16,7 +16,18 @@ if (typeof window !== 'undefined') window.addEventListener('touchstart', () => {
 /** Browsers send a mouse press after a touch, at the same place; by then something else can be there. */
 export const isGhost = () => Date.now() - lastTouch < GHOST_MS;
 
-interface Stroke { x: number; y: number; mx: number; my: number }
+interface Stroke { x: number; y: number; mx: number; my: number; at: number; vx: number; vy: number }
+
+/** The wall repaints about 30 times a second, so a line always came a little after the finger. */
+const AHEAD_MS = 32;
+const AHEAD_MAX = 70;
+/** Where the finger will be when this is on the screen, from how fast it goes. */
+export function ahead(s: { x: number; y: number; vx: number; vy: number }): [number, number] {
+  const dx = s.vx * AHEAD_MS, dy = s.vy * AHEAD_MS;
+  const far = Math.hypot(dx, dy);
+  const k = far > AHEAD_MAX ? AHEAD_MAX / far : 1;
+  return [s.x + dx * k, s.y + dy * k];
+}
 interface Step { page: HTMLCanvasElement; blank: boolean }
 
 /** Wax on paper: a tile of the color with little holes. Every pixel is there or not, so overlapping bits of one line don't get darker. */
@@ -29,6 +40,8 @@ export function waxHoles(size: number, random: () => number = Math.random): bool
     return (at(x, y) * 2 + at(x + 1, y) + at(x - 1, y) + at(x, y + 1) + at(x, y - 1)) / 6 < 0.3;
   });
 }
+
+const now = () => performance.now();
 
 export class Paper {
   tool: Tool = { kind: 'crayon', color: '#2563eb' };
@@ -43,9 +56,13 @@ export class Paper {
   private wax = new Map<string, CanvasPattern | string>();
   private holes: boolean[] | null = null;
   private hue = 0;
+  private tone: CanvasPattern | string = '#000'; // the ink of the last bit
   private canvas: HTMLCanvasElement;
+  /** Lies over the paper and holds only the end of each line, up to and just ahead of the finger. It is wiped with every move. */
+  private tips: HTMLCanvasElement | null;
+  private wet: [number, number, number, number] | null = null;
 
-  constructor(canvas: HTMLCanvasElement) { this.canvas = canvas; }
+  constructor(canvas: HTMLCanvasElement, tips: HTMLCanvasElement | null = null) { this.canvas = canvas; this.tips = tips; }
 
   private get g() { return this.canvas.getContext('2d'); }
   get canUndo() { return this.steps.length > 0; }
@@ -58,6 +75,7 @@ export class Paper {
     const old = this.blank ? null : this.copy();
     this.canvas.width = w;
     this.canvas.height = h;
+    if (this.tips) { this.tips.width = w; this.tips.height = h; }
     if (old) this.g?.drawImage(old, 0, 0);
   }
 
@@ -77,6 +95,7 @@ export class Paper {
     const g = this.g;
     if (!step || !g) return;
     this.strokes.clear();
+    this.drawTips();
     g.globalCompositeOperation = 'source-over';
     g.clearRect(0, 0, this.canvas.width, this.canvas.height);
     g.drawImage(step.page, 0, 0);
@@ -89,6 +108,7 @@ export class Paper {
   start(picture?: CanvasImageSource) {
     const g = this.g;
     this.strokes.clear();
+    this.drawTips();
     this.spare.push(...this.steps.splice(0).map((s) => s.page));
     this.spare.length = Math.min(this.spare.length, 2);
     this.blank = !picture;
@@ -117,6 +137,30 @@ export class Paper {
     return ink;
   }
 
+  private drawTips() {
+    const g = this.tips?.getContext('2d');
+    if (!g) return;
+    if (this.wet) { const [a, b, c, d] = this.wet; g.clearRect(a, b, c - a, d - b); this.wet = null; }
+    if (this.tool.kind === 'stamp' || !this.strokes.size) return;
+    const erase = this.tool.kind === 'eraser';
+    const width = erase ? this.size * 1.8 : this.size;
+    g.strokeStyle = erase ? PAPER : this.tone;
+    g.lineWidth = width;
+    g.lineCap = 'round';
+    const box: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
+    this.strokes.forEach((s) => {
+      const [x, y] = ahead(s);
+      g.beginPath();
+      g.moveTo(s.mx, s.my);
+      g.quadraticCurveTo(s.x, s.y, x, y);
+      g.stroke();
+      const r = width / 2 + 2;
+      box[0] = Math.min(box[0], s.mx - r, s.x - r, x - r); box[1] = Math.min(box[1], s.my - r, s.y - r, y - r);
+      box[2] = Math.max(box[2], s.mx + r, s.x + r, x + r); box[3] = Math.max(box[3], s.my + r, s.y + r, y + r);
+    });
+    this.wet = [Math.floor(box[0]), Math.floor(box[1]), Math.ceil(box[2]), Math.ceil(box[3])];
+  }
+
   private line(s: Stroke, x: number, y: number) {
     const g = this.g;
     if (!g) return;
@@ -128,7 +172,8 @@ export class Paper {
       color = `hsl(${Math.round(this.hue / step) * step}, 88%, 54%)`;
     }
     g.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
-    g.strokeStyle = erase ? '#000' : this.ink(color);
+    this.tone = erase ? '#000' : this.ink(color);
+    g.strokeStyle = this.tone;
     g.lineWidth = erase ? this.size * 1.8 : this.size;
     g.lineCap = 'round';
     // From the middle of the last bit to the middle of this one, with the finger's place as the bend: round, not cornered.
@@ -154,15 +199,22 @@ export class Paper {
   begin(id: number, x: number, y: number) {
     if (!this.strokes.size) this.remember(); // fingers that draw together are one step
     if (this.tool.kind === 'stamp') this.stamp(x, y);
-    const s = { x, y, mx: x, my: y };
+    const s = { x, y, mx: x, my: y, at: now(), vx: 0, vy: 0 };
     this.strokes.set(id, s);
     if (this.tool.kind !== 'stamp') this.line(s, x + 0.1, y); // a tap is a dot
     if (this.tool.kind !== 'eraser') this.blank = false;
+    this.drawTips();
   }
   move(id: number, x: number, y: number) {
     const s = this.strokes.get(id);
     if (!s || this.tool.kind === 'stamp' || Math.hypot(x - s.x, y - s.y) < 1.5) return;
+    // Half the old speed, half the new: one jumpy reading doesn't throw the tip, and a turn is followed at once.
+    const t = now(), ms = Math.max(4, t - s.at);
+    const vx = (x - s.x) / ms, vy = (y - s.y) / ms;
+    const turned = vx * s.vx + vy * s.vy < 0;
+    s.vx = turned ? 0 : (s.vx + vx) / 2; s.vy = turned ? 0 : (s.vy + vy) / 2; s.at = t;
     this.line(s, x, y);
+    this.drawTips();
   }
   end(id: number) {
     const s = this.strokes.get(id);
@@ -170,6 +222,7 @@ export class Paper {
     // The curve stops halfway to the last point; this is the rest of it.
     if (this.tool.kind !== 'stamp') this.line(s, s.x, s.y);
     this.strokes.delete(id);
+    this.drawTips();
     if (!this.strokes.size) this.onChange();
   }
 

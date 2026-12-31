@@ -10,6 +10,7 @@
 
 .dw-paper { position: relative; flex: 1; min-height: 0; border-radius: 30px; overflow: hidden; background: #fbf6ea; box-shadow: 0 10px 30px rgba(3,10,35,.45); }
 .dw-paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.dw-paper .dw-tips { pointer-events: none; }
 .dw-tray { position: absolute; left: 20px; right: 20px; bottom: 20px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px; padding: 16px; border-radius: 30px; background: #fff; box-shadow: 0 8px 34px rgba(3,10,35,.4); animation: dw-up .18s ease-out; }
 .dw-tray button { height: 108px; padding: 0; border-radius: 22px; background: #eef3fd; font-size: 62px !important; line-height: 1; }
 .dw-tray button.on { box-shadow: inset 0 0 0 5px #2563eb; }

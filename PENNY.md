@@ -339,6 +339,9 @@ undo, new sheet, and the whale for a trick. **My drawings** has everything that 
   Home Assistant around it. Web pages opened from Research get the same from penny-kiosk.
 - **Nothing keeps you in.** One tap on Done leaves. Drawings save themselves two seconds after the last line and when leaving, so a stray tap
   costs nothing; coming back within half an hour goes on with the same sheet. The dashboard comes back after ten untouched minutes.
+- **Lag** (measured on the wall, 2026-12-31): drawing a piece of line takes under 1 ms, but any change on the screen costs a repaint of the whole
+  screen, about 32 ms, however small the canvas is. So the end of each line is drawn on a second canvas on top, up to where the finger will be 32 ms
+  later (`ahead`, at most 70 px), and wiped with the next move.
 - Buttons answer when the finger lands (`Tap`), because small children slide and let go late. The click a browser sends afterwards is ignored (`isGhost`).
   Buttons that open another screen wait for the click, or it would land on whatever comes up.
 - Files: `/data/drawings/<id>.jpg` (about 100 KB each, in the backups), routes under `/api/penny/drawings`. At 200 it asks to throw some away and never

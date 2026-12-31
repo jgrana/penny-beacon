@@ -193,6 +193,7 @@ function Gallery({ settled, onNew, onUse, onDone }: { settled: () => Promise<unk
 
 export function Draw({ onDone }: { onDone: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const tips = useRef<HTMLCanvasElement>(null);
   const paper = useRef<Paper | null>(null);
   const { state, save, changed, sheet, settled } = useSaving(paper);
   const [tool, setTool] = useState<Tool>({ kind: 'crayon', color: '#2563eb' });
@@ -209,7 +210,7 @@ export function Draw({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const c = canvas.current;
     if (!c) return undefined;
-    const p = new Paper(c);
+    const p = new Paper(c, tips.current);
     paper.current = p;
     p.fit();
     p.onChange = () => { setUndo(p.canUndo); changed(); };
@@ -252,6 +253,7 @@ export function Draw({ onDone }: { onDone: () => void }) {
       </header>
       <div className="dw-paper">
         <canvas ref={canvas} aria-label="Paper to draw on" />
+        <canvas ref={tips} className="dw-tips" aria-hidden="true" />
         {tray && (
           <div className="dw-tray">
             {STAMPS.map((s) => <Tap key={s} name={`Stamp ${s}`} on={stamp === s} onTap={() => { setStamp(s); setTool({ kind: 'stamp', stamp: s }); setTray(false); }}>{s}</Tap>)}

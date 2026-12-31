@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import { createPennyDrawings } from '../../lib/penny-drawings.cjs';
 import { Draw, whenDrawn } from './Draw';
-import { Paper, waxHoles } from './drawing';
+import { ahead, Paper, waxHoles } from './drawing';
 import { useSteadyTouch } from './web';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -82,6 +82,11 @@ describe('paper', () => {
     window.dispatchEvent(new MouseEvent('mouseup'));
     expect(p.drawing).toBe(false);
     vi.restoreAllMocks();
+  });
+  it('puts the end of the line ahead of the finger, but not far', () => {
+    expect(ahead({ x: 100, y: 50, vx: 1, vy: 0 })).toEqual([132, 50]);
+    expect(ahead({ x: 0, y: 0, vx: 0, vy: 20 })[1]).toBe(70);
+    expect(ahead({ x: 7, y: 8, vx: 0, vy: 0 })).toEqual([7, 8]);
   });
   it('wax has some holes, not many', () => {
     const share = waxHoles(64).filter(Boolean).length / 64 ** 2;
