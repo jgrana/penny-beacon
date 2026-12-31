@@ -6,10 +6,10 @@
  * lib/penny-drawings.cjs.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, Check, Eraser, FilePlus2, House, Images, Pencil, Plus, Star, Trash2, Undo2 } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Eraser, FilePlus2, House, Images, Pencil, Plus, Star, Trash2, Undo2 } from 'lucide-react';
 import { withDeviceSession } from '../api/device-session';
 import { apiBase, getJson, postJson } from './RecipesView';
-import { isGhost, Paper, RAINBOW, type Tool } from './drawing';
+import { isGhost, Paper, PENCIL, RAINBOW, type Pen as PenKind, type Tool } from './drawing';
 import { playDelight, type Trick } from './delight';
 import whale from './penny-whale.svg';
 import './draw.css';
@@ -25,6 +25,7 @@ export const CRAYONS: [string, string][] = [
 ];
 const SIZES: [string, number][] = [['Thin', 14], ['Medium', 30], ['Thick', 60]];
 export const STAMPS = ['⭐', '❤️', '🐶', '🐱', '🦖', '🐳', '🦋', '🌸', '🌈', '☀️', '🚗', '🚀', '🍓', '⚽', '👑', '😀'];
+const PENS: [string, PenKind][] = [['Crayons', 'crayon'], ['Markers', 'marker'], ['Pencils', 'pencil']];
 const TRICKS: Trick[] = ['bubbles', 'confetti', 'swim', 'hearts', 'snow', 'paws', 'leap', 'roll'];
 
 const SAVE_MS = 2000;
@@ -59,9 +60,17 @@ function Tap({ onTap, name, on, className = '', children, disabled }: { onTap: (
   );
 }
 
-function Pen({ color, marker }: { color: string; marker: boolean }) {
+function Pen({ color, pen }: { color: string; pen: PenKind }) {
   const fill = color === RAINBOW ? 'url(#dw-rainbow)' : color;
-  if (marker) return (
+  if (pen === 'pencil') return (
+    <svg viewBox="0 0 60 150" aria-hidden="true">
+      <path d="M30 2 48 50H12z" fill="#efcf9f" />
+      <path d="M30 2l7 19q-7 5-14 0z" fill={fill} />
+      <path d="M12 50q6-9 12 0 6-9 12 0 6-9 12 0v106H12z" fill={fill} />
+      <rect x="12" y="54" width="10" height="100" fill="#fff" opacity=".3" /><rect x="38" y="54" width="10" height="100" fill="#000" opacity=".2" />
+    </svg>
+  );
+  if (pen === 'marker') return (
     <svg viewBox="0 0 60 150" aria-hidden="true">
       <path d="M25 5q5-5 10 0l3 19H22z" fill={fill} />
       <path d="M19 24h22l5 22H14z" fill="#dfe6f2" />
@@ -135,11 +144,13 @@ function useSaving(paper: { current: Paper | null }) {
   return { state, save, changed, sheet, settled };
 }
 
-function Gallery({ settled, onNew, onUse, onDone }: { settled: () => Promise<unknown>; onNew: () => void; onUse: (d: Drawing) => void; onDone: () => void }) {
+function Gallery({ settled, onNew, onEdit, onDone }: { settled: () => Promise<unknown>; onNew: () => void; onEdit: (d: Drawing) => void; onDone: () => void }) {
   const [items, setItems] = useState<Drawing[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<Drawing | null>(null);
   const [sure, setSure] = useState(false);
+  const [note, setNote] = useState('');
+  const copying = useRef(false);
   const read = useCallback(() => {
     setFailed(false);
     getJson<{ items: Drawing[] }>(API).then((r) => setItems(r.items)).catch(() => setFailed(true));
@@ -150,6 +161,16 @@ function Gallery({ settled, onNew, onUse, onDone }: { settled: () => Promise<unk
     void Promise.race([settled(), new Promise((ok) => { window.setTimeout(ok, 2500); })]).then(() => { if (on) read(); });
     return () => { on = false; };
   }, [read, settled]);
+  /** Another file with the same picture, first in the list. The one it was made from stays as it is. */
+  const copy = (d: Drawing) => {
+    if (copying.current) return;
+    copying.current = true;
+    setNote('');
+    postJson(`${API}/${newId()}`, 'POST', { copy: d.id })
+      .then(() => { setOpen(null); setNote('Copied. The copy is the first one here.'); read(); })
+      .catch((err) => { setOpen(null); if (err instanceof Error && err.message === 'http_507') setNote('No room for more: throw some away first.'); else setFailed(true); })
+      .finally(() => { copying.current = false; });
+  };
   const remove = (d: Drawing) => {
     postJson(`${API}/${d.id}`, 'DELETE').then(() => {
       if (easel?.id === d.id) easel = null;
@@ -164,10 +185,11 @@ function Gallery({ settled, onNew, onUse, onDone }: { settled: () => Promise<unk
         <h1>My drawings</h1>
       </header>
       {failed && <p className="dw-note">The drawings can't be reached right now. <button type="button" onClick={read}>Try again</button></p>}
+      {note && !failed && <p className="dw-note" role="status">{note}</p>}
       <div className="dw-wall">
         <button type="button" className="dw-card dw-new" onClick={onNew}><i className="pin" /><span className="sheet"><Plus size={90} strokeWidth={3} /><b>New drawing</b></span></button>
         {(items || []).map((d) => (
-          <button type="button" key={d.id} className="dw-card" onClick={() => setOpen(d)}>
+          <button type="button" key={d.id} className="dw-card" onClick={() => { setNote(''); setOpen(d); }}>
             <i className="pin" /><img className="sheet" src={src(d)} alt={`Drawing, ${whenDrawn(d.at)}`} loading="lazy" decoding="async" /><span className="day">{whenDrawn(d.at)}</span>
           </button>
         ))}
@@ -182,7 +204,8 @@ function Gallery({ settled, onNew, onUse, onDone }: { settled: () => Promise<unk
           ) : (
             <div className="dw-row">
               <button type="button" className="dw-pill" onClick={() => setOpen(null)}><ArrowLeft size={30} />Back</button>
-              <button type="button" className="dw-pill blue" onClick={() => onUse(open)}><Pencil size={28} />Draw on a copy</button>
+              <button type="button" className="dw-pill blue" onClick={() => onEdit(open)}><Pencil size={28} />Edit</button>
+              <button type="button" className="dw-pill" onClick={() => copy(open)}><Copy size={28} />Make a copy</button>
               <button type="button" className="dw-pill" aria-label="Throw away" onClick={() => setSure(true)}><Trash2 size={28} /></button></div>
           )}
         </div>
@@ -198,7 +221,7 @@ export function Draw({ onDone }: { onDone: () => void }) {
   const { state, save, changed, sheet, settled } = useSaving(paper);
   const [tool, setTool] = useState<Tool>({ kind: 'crayon', color: '#2563eb' });
   const [size, setSize] = useState(30);
-  const [marker, setMarker] = useState(false);
+  const [pen, setPen] = useState<PenKind>('crayon');
   const [stamp, setStamp] = useState('');
   const [tray, setTray] = useState(false);
   const [undo, setUndo] = useState(false);
@@ -223,7 +246,7 @@ export function Draw({ onDone }: { onDone: () => void }) {
     }
     return () => { save(); off(); window.removeEventListener('resize', fit); paper.current = null; };
   }, [changed, save, sheet]);
-  useEffect(() => { if (paper.current) { paper.current.tool = tool; paper.current.size = size; paper.current.marker = marker; } }, [tool, size, marker]);
+  useEffect(() => { if (paper.current) { paper.current.tool = tool; paper.current.size = size; paper.current.pen = pen; } }, [tool, size, pen]);
 
   const clean = () => { paper.current?.start(); sheet(); setUndo(false); setTray(false); };
   const next = () => {
@@ -232,12 +255,13 @@ export function Draw({ onDone }: { onDone: () => void }) {
     clean();
     if (data) setFly({ n: Date.now(), data });
   };
-  const use = (d: Drawing) => {
-    load(src(d)).then((img) => { clean(); paper.current?.start(img); setGallery(false); }).catch(() => { /* the gallery stays */ });
+  /** On with a drawing that is kept: it is saved in its own place again, and only once something was drawn. */
+  const edit = (d: Drawing) => {
+    load(src(d)).then((img) => { clean(); paper.current?.start(img); sheet(d.id); setGallery(false); }).catch(() => { /* the gallery stays */ });
   };
   const penColor = tool.kind === 'crayon' ? tool.color : last.current;
   // Whoever switches wants to draw, not to go on stamping.
-  const swap = () => { setMarker((m) => !m); setTool({ kind: 'crayon', color: penColor }); setTray(false); };
+  const take = (p: PenKind) => { setPen(p); setTool({ kind: 'crayon', color: penColor }); setTray(false); };
   const crayon = (color: string) => { last.current = color; setTool({ kind: 'crayon', color }); setTray(false); };
   const saved = { '': '', saved: 'Saved', waiting: 'Not saved yet, trying again', full: 'No room for more: throw some away' }[state];
 
@@ -249,6 +273,7 @@ export function Draw({ onDone }: { onDone: () => void }) {
       <header>
         <button type="button" className="dw-pill" onClick={onDone}><House size={30} />Done</button>
         <span className={`dw-saved ${state}`} role="status">{state === 'saved' && <Check size={24} />}{saved}</span>
+        <Tap name="New drawing" className="dw-pill dw-fresh" onTap={next}><FilePlus2 size={30} /><b>New drawing</b></Tap>
         <button type="button" className="dw-pill" onClick={() => { save(); setTray(false); setGallery(true); }}><Images size={30} />My drawings</button>
       </header>
       <div className="dw-paper">
@@ -262,20 +287,19 @@ export function Draw({ onDone }: { onDone: () => void }) {
       </div>
       <div className="dw-crayons">
         {CRAYONS.map(([name, color]) => (
-          <Tap key={name} name={name} on={tool.kind === 'crayon' && tool.color === color} onTap={() => crayon(color)}><Pen color={color} marker={marker} /></Tap>
+          <Tap key={name} name={name} on={tool.kind === 'crayon' && tool.color === color} onTap={() => crayon(color)}><Pen color={color} pen={pen} /></Tap>
         ))}
       </div>
       <div className="dw-tools">
-        <Tap name={marker ? 'Switch to crayons' : 'Switch to markers'} className="pens" onTap={swap}><span className={marker ? '' : 'on'}><Pen color={penColor} marker={false} /></span><span className={marker ? 'on' : ''}><Pen color={penColor} marker /></span></Tap>
-        {SIZES.map(([name, s]) => <Tap key={name} name={name} className="sky" on={size === s} onTap={() => setSize(s)}><i style={{ width: s, height: s }} /></Tap>)}
+        {PENS.map(([name, p]) => <Tap key={p} name={name} className="pens" on={pen === p && tool.kind === 'crayon'} onTap={() => take(p)}><Pen color={penColor} pen={p} /></Tap>)}
+        {SIZES.map(([name, s]) => <Tap key={name} name={name} className="sky" on={size === s} onTap={() => setSize(s)}><i style={pen === 'pencil' ? { width: s * PENCIL, height: s * PENCIL } : { width: s, height: s }} /></Tap>)}
         <Tap name="Eraser" className="rose" on={tool.kind === 'eraser'} onTap={() => { setTool({ kind: 'eraser' }); setTray(false); }}><Eraser size={58} /></Tap>
         <Tap name="Stamps" className="sun" on={tool.kind === 'stamp' || tray} onTap={() => setTray((t) => !t)}>{stamp && tool.kind === 'stamp' ? <span className="stamp">{stamp}</span> : <Star size={58} fill="currentColor" />}</Tap>
         <Tap name="Undo" className="mint" disabled={!undo} onTap={() => { paper.current?.undo(); }}><Undo2 size={58} strokeWidth={2.8} /></Tap>
-        <Tap name="New drawing" className="white" onTap={next}><FilePlus2 size={54} /></Tap>
         <Tap name="Penny does a trick" className="deep" onTap={() => { playDelight(TRICKS[trick.current % TRICKS.length]); trick.current += 1; }}><img src={whale} alt="" /></Tap>
       </div>
       {fly && <img key={fly.n} className="dw-fly" src={`data:image/jpeg;base64,${fly.data}`} alt="" onAnimationEnd={() => setFly(null)} />}
-      {gallery && <Gallery settled={settled} onNew={() => { clean(); setGallery(false); }} onUse={use} onDone={onDone} />}
+      {gallery && <Gallery settled={settled} onNew={() => { clean(); setGallery(false); }} onEdit={edit} onDone={onDone} />}
     </div>
   );
 }
