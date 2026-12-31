@@ -322,6 +322,12 @@ Lights in a room sheet that can change color have a palette button: four whites,
 (`LightColor.tsx`). "Color all" beside the Lights heading sets the whole room through its group. Picking a color turns the light on.
 It goes by `supported_color_modes`, so every Hue bulb gets it by itself, white-only ones get the whites, and plain dimmers nothing.
 
+## Requests on the Plex screen (2026-12-31)
+
+`PlexRequests.tsx`, through `view_assist.penny_seerr` (Home Assistant's Seerr integration). The tab **Requests** shows what was asked for and how far
+it is; a search on the Plex screen also lists what isn't on Plex yet, one more tap requests it. A series asks for season 1 or all. Posters come from
+image.tmdb.org. Without the integration the search shows only Plex, and the tab says how to connect it.
+
 ## Camera tiles without a blink (2026-12-30)
 
 The picture before stays under the new one (`under` in `Cameras.tsx`): WebKitGTK fires `load` before it can paint, and with a new picture every

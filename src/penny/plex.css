@@ -5,7 +5,7 @@
 .px-search { display: flex; align-items: center; gap: 14px; height: 68px; padding: 0 10px 0 22px; border-radius: 22px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); color: #94a3b8; }
 .px-search input { flex: 1; min-width: 0; background: none; border: 0; outline: none; font: 500 24px Inter, sans-serif; color: #fff; } .px-search input::placeholder { color: #8b9bb8; }
 .px-view .px-search button { width: 52px; height: 52px; display: grid; place-items: center; }
-.px-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.px-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 .px-view .px-tabs button { height: 66px; border-radius: 20px; text-align: center; font-size: 22px; font-weight: 600; background: rgba(255,255,255,.07); color: #cbd5e1; }
 .px-view .px-tabs button.on { background: #2563eb; color: #fff; }
 .px-filters { display: flex; flex: none; gap: 10px; padding: 4px 26px 12px; overflow-x: auto; scrollbar-width: none; } .px-filters::-webkit-scrollbar { display: none; }
@@ -57,6 +57,10 @@
 .px-tv .bar { display: block; height: 6px; margin-top: 8px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden; } .px-tv .bar em { display: block; height: 100%; background: #60a5fa; transform-origin: 0 50%; }
 .px-tv.bad { background: #451a1e; border-color: rgba(248,113,113,.5); color: #fca5a5; } .px-tv.bad span { color: #fecaca; }
 
+.px-none { margin: 18px 4px; font-size: 22px; color: #cbd5e1; }
+.px-view .pic .rq { left: 8px; right: 8px; bottom: 8px; top: auto; width: auto; height: auto; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 8px; border-radius: 12px; font: 600 15px Inter, sans-serif; background: rgba(30,64,175,.94); color: #fff; }
+.px-view .pic .rq.ok { background: rgba(21,128,61,.95); } .px-view .pic .rq.no { background: rgba(127,29,29,.95); }
+.rq-state { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; font-size: 22px; font-weight: 600; color: #93c5fd; } .rq-state.ok { color: #86efac; } .rq-state.no { color: #fca5a5; }
 @media (max-width: 700px) {
   .px-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; } .px-row .px-poster { width: 122px; } .px-row .px-wide { width: 230px; }
   .px-tabs { gap: 6px; } .px-view .px-tabs button { height: 50px; font-size: 15px; } .px-backdrop { padding: 12px; } .px-body { padding: 24px 18px; }

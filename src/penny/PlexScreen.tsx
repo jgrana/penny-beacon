@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Clapperboard, Heart, LoaderCircle, Pause, Play, RotateCcw, RotateCw, Search, Square, Star, Tv, TriangleAlert, X } from 'lucide-react';
+import { NotOnPlex, Requests } from './PlexRequests';
 import { ask } from './useResearch';
 import { cardLine, episodeLine, playLabel, type PlexItem } from './plex';
 import type { Hass } from './useParentHass';
@@ -13,8 +14,8 @@ import './plex.css';
 
 const SENSOR = 'sensor.penny_plex';
 type TvControl = 'pause' | 'resume' | 'stop' | 'back' | 'forward';
-type Tab = 'home' | 'movies' | 'shows' | 'favorites';
-const TABS: { id: Tab; label: string }[] = [{ id: 'home', label: 'For you' }, { id: 'movies', label: 'Movies' }, { id: 'shows', label: 'TV shows' }, { id: 'favorites', label: 'Favorites' }];
+type Tab = 'home' | 'movies' | 'shows' | 'favorites' | 'requests';
+const TABS: { id: Tab; label: string }[] = [{ id: 'home', label: 'For you' }, { id: 'movies', label: 'Movies' }, { id: 'shows', label: 'TV shows' }, { id: 'favorites', label: 'Favorites' }, { id: 'requests', label: 'Requests' }];
 const SORTS = [{ id: 'title', label: 'A to Z' }, { id: 'added', label: 'New here' }, { id: 'year', label: 'Year' }, { id: 'score', label: 'Best rated' }];
 interface Home { continue: PlexItem[]; movies: PlexItem[]; shows: PlexItem[]; favorites: PlexItem[]; counts: { movies: number; shows: number } }
 const PAGE = 48;
@@ -74,7 +75,8 @@ export function PlexScreen({ hass, open, onOpened }: { hass: Hass | null; open?:
       {ready && !error && !home && <div className="nt-empty"><LoaderCircle className="spin" size={48} /><span>Looking at what’s there…</span></div>}
       {home && (query.trim().length > 1 ? (
         <div className="nt-scroll" key="search">{!found ? <div className="nt-empty"><LoaderCircle className="spin" size={40} /></div>
-          : found.length ? <Grid items={found} loved={loved} onOpen={setShown} /> : <div className="nt-empty"><b>Nothing called “{query.trim()}”</b><span>Only what is on your Plex shows here.</span></div>}</div>
+          : found.length ? <Grid items={found} loved={loved} onOpen={setShown} /> : <p className="px-none">Nothing called “{query.trim()}” on your Plex.</p>}
+          {found && <NotOnPlex hass={hass} query={query.trim()} />}</div>
       ) : tab === 'home' ? (
         <div className="nt-scroll" key="home">
           {!!home.continue.length && <><h3>Keep watching</h3><div className="px-row wide">{home.continue.map((i) => (
@@ -86,7 +88,7 @@ export function PlexScreen({ hass, open, onOpened }: { hass: Hass | null; open?:
           <Strip title="New movies" items={home.movies} loved={loved} onOpen={setShown} />
           <Strip title="New in TV shows" items={home.shows} loved={loved} onOpen={setShown} />
         </div>
-      ) : tab === 'favorites' ? (
+      ) : tab === 'requests' ? <Requests hass={hass} /> : tab === 'favorites' ? (
         <div className="nt-scroll" key="fav">{favorites.length ? <Grid items={favorites} loved={loved} onOpen={setShown} />
           : <div className="nt-empty"><Heart size={48} /><b>No favorites yet</b><span>Open a movie or series and tap the heart. The whole family shares them.</span></div>}</div>
       ) : <Library key={tab} kind={tab} call={call} loved={loved} onOpen={setShown} />)}
