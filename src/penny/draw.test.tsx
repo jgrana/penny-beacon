@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 import { createPennyDrawings } from '../../lib/penny-drawings.cjs';
 import { Draw, whenDrawn } from './Draw';
-import { ahead, Paper, waxHoles } from './drawing';
+import { ahead, follow, Paper, waxHoles } from './drawing';
 import { useSteadyTouch } from './web';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -88,6 +88,40 @@ describe('paper', () => {
     expect(ahead({ x: 0, y: 0, vx: 0, vy: 20 })[1]).toBe(70);
     expect(ahead({ x: 7, y: 8, vx: 0, vy: 0 })).toEqual([7, 8]);
   });
+  it('steadies a slow finger and stays close to a fast one', () => {
+    expect(follow(0.02, 8)).toBeLessThan(0.25);
+    for (const speed of [0.1, 0.5, 1, 3]) {
+      let line = 0, finger = 0;
+      for (let i = 0; i < 200; i++) { finger += speed * 8; line += (finger - line) * follow(speed, 8); }
+      expect(finger - line).toBeLessThan(4);
+    }
+  });
+  it('goes by when the finger was there, not by when a waiting reading arrives', () => {
+    const { p } = page();
+    p.begin(1, 0, 0, 1000);
+    for (let i = 1; i <= 10; i++) p.move(1, i * 8, 0, 1000 + i * 8); // all at once, after a repaint
+    const s = (p as unknown as { strokes: Map<number, { vx: number }> }).strokes.get(1)!;
+    expect(s.vx).toBeCloseTo(1, 1);
+  });
+  it('takes the tip back to a finger that rests, and ends where the finger was', () => {
+    vi.useFakeTimers();
+    const { p } = page();
+    p.begin(1, 0, 0, 1000);
+    p.move(1, 40, 0, 1010);
+    const s = (p as unknown as { strokes: Map<number, { vx: number }> }).strokes.get(1)!;
+    expect(s.vx).toBeGreaterThan(0);
+    vi.advanceTimersByTime(100);
+    expect(s.vx).toBe(0);
+    calls = [];
+    p.end(1);
+    expect(calls.filter((x) => x.startsWith('quadraticCurveTo')).pop()).toBe('quadraticCurveTo(40,0,40,0)');
+  });
+  it('draws thinner with a pencil', () => {
+    const { p } = page();
+    p.size = 30; p.begin(1, 5, 5); expect(g.lineWidth).toBe(30); p.end(1);
+    p.pen = 'pencil'; p.begin(1, 5, 5); expect(g.lineWidth).toBe(10); p.end(1);
+    p.tool = { kind: 'eraser' }; p.begin(1, 5, 5); expect(g.lineWidth).toBe(54); p.end(1);
+  });
   it('wax has some holes, not many', () => {
     const share = waxHoles(64).filter(Boolean).length / 64 ** 2;
     expect(share).toBeGreaterThan(0.05);
@@ -147,15 +181,41 @@ describe('Draw', () => {
     expect(b('Stamp 🐶')).toBeNull();
     expect(b('Stamps').textContent).toBe('🐶');
   });
-  it('switches to markers and back, and keeps the color through a stamp', async () => {
+  it('switches between crayons, markers and pencils, and keeps the color through the eraser', async () => {
     const { b } = await show();
     const tap = (n: string) => act(async () => { b(n).dispatchEvent(new Event('touchstart', { bubbles: true })); });
+    expect(b('Crayons').className).toContain('on');
     await tap('Green'); await tap('Eraser');
-    await tap('Switch to markers');
-    expect(b('Green').className).toContain('on');
-    expect(b('Switch to crayons')).toBeTruthy();
-    await tap('Switch to crayons');
-    expect(b('Switch to markers')).toBeTruthy();
+    expect(b('Crayons').className).not.toMatch(/\bon\b/);
+    for (const pen of ['Pencils', 'Markers', 'Crayons']) {
+      await tap(pen);
+      expect(b(pen).className).toMatch(/\bon\b/);
+      expect(b('Green').className).toContain('on');
+    }
+  });
+  it('edits a kept drawing in its own place, and copies one', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('Image', class { onload = () => {}; set src(_: string) { queueMicrotask(() => this.onload()); } });
+    const sent: [string, string][] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, o: RequestInit = {}) => { if (o.method) sent.push([`${o.method} ${String(url).split('/drawings/')[1]}`, String(o.body)]); return { ok: true, json: async () => ({ items: [{ id: 'dold-1234', at: 5 }] }) }; }));
+    const { box, text } = await show();
+    const open = async () => {
+      await act(async () => { text('My drawings').click(); await vi.advanceTimersByTimeAsync(10); });
+      await act(async () => { (box.querySelector('.dw-card:not(.dw-new)') as HTMLButtonElement).click(); });
+    };
+    await open();
+    await act(async () => { text('Make a copy').click(); await vi.advanceTimersByTimeAsync(10); });
+    expect(sent).toHaveLength(1);
+    expect(sent[0][0]).not.toContain('dold-1234');
+    expect(sent[0][1]).toBe('{"copy":"dold-1234"}');
+    expect(box.textContent).toContain('Copied');
+    await act(async () => { (box.querySelector('.dw-card:not(.dw-new)') as HTMLButtonElement).click(); });
+    await act(async () => { text('Edit').click(); await vi.advanceTimersByTimeAsync(3000); });
+    expect(box.querySelector('.dw-gallery')).toBeNull();
+    expect(sent).toHaveLength(1); // looking is not changing
+    const c = box.querySelector('canvas')!;
+    await act(async () => { touch('touchstart', c, [[0, 10, 10]]); touch('touchend', c, [[0, 10, 10]], 0); await vi.advanceTimersByTimeAsync(2100); });
+    expect(sent[1][0]).toBe('POST dold-1234');
   });
   it('names the day', () => {
     const now = new Date(2026, 11, 30, 9);
@@ -194,9 +254,9 @@ describe('drawings on the server', () => {
     const svc = createPennyDrawings({ dataDir, maxCount, collectBody: async (r: { body?: string }) => Buffer.from(r.body || '') });
     return {
       dataDir,
-      go: async (method: string, tail = '', data?: string) => {
+      go: async (method: string, tail = '', data?: string, copy?: string) => {
         const res = { status: 0, body: undefined as unknown, headersSent: false, writeHead(s: number) { res.status = s; }, end(b: unknown) { res.body = b; } };
-        await svc.handle({ method, body: data && JSON.stringify({ data }) }, res, `/api/penny/drawings${tail}`);
+        await svc.handle({ method, body: JSON.stringify({ data, copy }) }, res, `/api/penny/drawings${tail}`);
         return { status: res.status, body: typeof res.body === 'string' ? JSON.parse(res.body) : res.body };
       },
     };
@@ -211,6 +271,16 @@ describe('drawings on the server', () => {
     expect((await go('GET', '/dabc-1234.jpg')).body).toBeInstanceOf(Buffer);
     expect((await go('DELETE', '/dabc-1234')).status).toBe(200);
     expect((await go('GET', '/dabc-1234.jpg')).status).toBe(404);
+  });
+  it('copies a drawing, the first one stays', async () => {
+    const { go, dataDir } = server(2);
+    await go('POST', '/dabc-1234', jpeg);
+    expect((await go('POST', '/dabc-5678', undefined, 'dabc-1234')).status).toBe(200);
+    expect(readdirSync(path.join(dataDir, 'drawings')).sort()).toEqual(['dabc-1234.jpg', 'dabc-5678.jpg']);
+    expect((await go('GET', '/dabc-5678.jpg')).body).toEqual((await go('GET', '/dabc-1234.jpg')).body);
+    expect((await go('POST', '/dabc-9999', undefined, 'dabc-1234')).status).toBe(507);
+    expect((await go('POST', '/dabc-9999', undefined, 'dnot-here')).status).toBe(404);
+    expect((await go('POST', '/dabc-9999', undefined, '../beacon-settings')).status).toBe(400);
   });
   it('takes only pictures, only under its own names, and never pushes an old one out', async () => {
     const { go } = server(1);
