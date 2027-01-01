@@ -42,6 +42,14 @@ export interface PennyTaskList {
   emoji?: string;
 }
 
+/** A chore that comes back every day, as a button on the home screen (DailyChores.tsx). */
+export interface PennyDailyChore {
+  /** What was done is saved under this, so keep it when changing the name. */
+  id: string;
+  name: string;
+  emoji?: string;
+}
+
 export interface PennyConfig {
   weather: string;
   inside_temp?: string;
@@ -54,6 +62,7 @@ export interface PennyConfig {
   cameras: PennyCamera[];
   rooms: PennyRoom[];
   tasks: PennyTaskList[];
+  daily_chores: PennyDailyChore[];
   /** Home Assistant camera entity -> go2rtc stream name, for live view and wall snapshots. */
   camera_streams: Record<string, string>;
   /** Friendlier names in room sheets. */
@@ -111,6 +120,10 @@ export const PENNY_DEFAULTS: PennyConfig = {
     { title: 'Steph', entity: 'todo.steph_tasks', member: 'Steph' },
     { title: 'Family', entity: 'todo.tasks', member: 'Family' },
     { title: 'Grocery', entity: 'todo.shopping_list', emoji: '🛒' },
+  ],
+  daily_chores: [
+    { id: 'feed-dog-morning', name: 'Feed the dog - morning', emoji: '☀️' },
+    { id: 'feed-dog-night', name: 'Feed the dog - night', emoji: '🌙' },
   ],
   camera_streams: {
     'camera.nursery_nursery': 'nursery',

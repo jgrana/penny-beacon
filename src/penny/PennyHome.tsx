@@ -17,6 +17,7 @@ import {
 import type { CalendarEvent } from '../types';
 import type { FamilyMember } from '../types/family';
 import { PENNY_DEFAULTS, type PennyConfig, type PennyRoom, playsWhiteNoise } from './config';
+import { DailyChores } from './DailyChores';
 import { DinnerStrip } from './DinnerStrip';
 import { Thermostat } from './Thermostat';
 import { TimerSheet } from './TimerScreen';
@@ -170,6 +171,7 @@ export function PennyHome({
         <WeekCalendar cfg={cfg} st={st} members={members} events={events} page={calPage} onPage={onCalPage}
           onOpen={onOpenCalendar} onEventClick={onEventClick} />
         <DinnerStrip hass={hass} onOpenMeals={onOpenMeals} />
+        <DailyChores chores={cfg.daily_chores} />
         <BottomBoard hass={hass} cfg={cfg} member={member} tint={hexA} onOpenGrocery={onOpenGrocery} onNotes={onOpenNotes}
           face={(t) => <Face photo={personPhoto(cfg, st, t.member)} fallback={member(t.member)?.avatar || t.title[0]} />} />
         <Rooms hass={hass} cfg={cfg} st={st} toggle={toggle} onOpen={setOpenRoom} />
