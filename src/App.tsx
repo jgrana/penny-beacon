@@ -43,6 +43,7 @@ import { readStoredCalendarLayout, useSettings } from './hooks/useSettings';
 import { hiddenCalendarIdsForView, useCalendarViewFilter } from './hooks/useCalendarViewFilter';
 import { useAppliedFonts } from './hooks/useAppliedFonts';
 import { ChoresView } from './components/ChoresView';
+import { useDoneTodos } from './penny/scores';
 import { Leaderboard } from './components/Leaderboard';
 import { Sidebar, SidebarView } from './components/Sidebar';
 import { MusicView } from './components/MusicView';
@@ -945,6 +946,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   const goHome = useCallback(() => setActiveView('dashboard'), []);
   useIdleHome(pennyDrawer, activeView, goHome);
   const pennyPhotos = usePhotos(pennyHass);
+  const doneTodos = useDoneTodos(pennyHomeOn ? pennyHass : null, showLeaderboard); // Penny fork
   const pennyMood = usePennyDay(pennyHass, dashboardEvents, pennyDrawer && activeView === 'dashboard');
   useBackForPopups(pennyHass);
   useWallHold(pennyHass, activeView);
@@ -1436,6 +1438,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
       <Leaderboard
         open={showLeaderboard}
         photos={pennyPhotos}
+        todos={doneTodos}
         onClose={handleClosePanel}
       />
       {showLeaderboard && (

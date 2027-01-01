@@ -16,9 +16,11 @@ const GROCERY = 'todo.shopping_list';
 const FILTER_MS = 2 * 60 * 1000;
 const PICK_MS = 30 * 1000;
 
-export function BottomBoard({ hass, cfg, member, face, tint, onOpenGrocery, onNotes }: {
+export function BottomBoard({ hass, cfg, member, face, tint, feeding, onOpenGrocery, onNotes }: {
   hass: Hass; cfg: PennyConfig; member: (n?: string) => FamilyMember | undefined;
   face: (list: PennyTaskList) => ReactNode; tint: (color: string | undefined, a: number) => string;
+  /** The dog's meals, between the heading and the list. */
+  feeding?: ReactNode;
   onOpenGrocery: () => void; onNotes?: () => void;
 }) {
   const { items, done, complete, move } = useTodoLists(hass, cfg.tasks);
@@ -72,6 +74,7 @@ export function BottomBoard({ hass, cfg, member, face, tint, onOpenGrocery, onNo
             })}
           </div>
         </div>
+        {feeding}
         {!loaded ? null : !todos.length ? (
           <div className="none">
             <b>{only ? `Nothing for ${people.find((t) => t.entity === only)?.title}` : 'All done'} ✨</b>

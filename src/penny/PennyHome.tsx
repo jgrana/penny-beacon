@@ -22,6 +22,7 @@ import { Thermostat } from './Thermostat';
 import { TimerSheet } from './TimerScreen';
 import { countdown } from './screens';
 import { BottomBoard } from './TodoPanel';
+import { DogFeeding } from './DogFeeding';
 import { CHANGES_SENSOR, RESEARCH_SENSOR, stepText } from './useResearch';
 import { playDelight, tapCounter } from './delight';
 import { Cameras } from './Cameras';
@@ -171,6 +172,8 @@ export function PennyHome({
           onOpen={onOpenCalendar} onEventClick={onEventClick} />
         <DinnerStrip hass={hass} onOpenMeals={onOpenMeals} />
         <BottomBoard hass={hass} cfg={cfg} member={member} tint={hexA} onOpenGrocery={onOpenGrocery} onNotes={onOpenNotes}
+          feeding={<DogFeeding hass={liveHass} members={members} people={cfg.people.map((p) => p.name)}
+            face={(m) => <Face photo={personPhoto(cfg, st, m.name)} fallback={m.avatar || m.name[0]} />} />}
           face={(t) => <Face photo={personPhoto(cfg, st, t.member)} fallback={member(t.member)?.avatar || t.title[0]} />} />
         <Rooms hass={hass} cfg={cfg} st={st} toggle={toggle} onOpen={setOpenRoom} />
         <div className="ph-foot">

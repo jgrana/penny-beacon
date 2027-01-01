@@ -61,7 +61,7 @@ export function useChores() {
   }, [today, completions, resetTime, weekStartsOn]);
 
   const addChore = useCallback(
-    async (chore: Omit<Chore, 'id'>) => {
+    async (chore: Omit<Chore, 'id'> & { id?: string }) => {
       await store.addChore(chore);
       await refresh();
     },

@@ -32,7 +32,7 @@
 .ph-wall > .ph-cams { height: 150px; }
 .ph-wall > .ph-cal { flex: 1 1 0; }
 .ph-wall > .ph-dinners { height: 204px; }
-.ph-wall > .ph-board { height: 300px; }
+.ph-wall > .ph-board { height: 352px; }
 .ph-wall > .ph-foot { height: 88px; display: flex; gap: 14px; }
 .ph-foot .ph-np { flex: 1; }
 .ph-wall > .ph-rooms { height: 196px; }
@@ -206,6 +206,17 @@
 .penny-home .ph-todo .do { flex: 1; display: flex; align-items: center; gap: 14px; padding: 6px 0; min-width: 0; text-align: left; }
 .penny-home .ph-todo .whose { flex: none; display: grid; place-items: center; width: 58px; margin-right: -6px; border-radius: 16px; }
 .penny-home .ph-todo .whose:active { background: rgba(255,255,255,.12); }
+/* the dog's meals */
+.ph-feed { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 2px 6px 6px 0; }
+.penny-home .ph-feed button { display: flex; align-items: center; gap: 14px; height: 74px; padding: 0 14px; border-radius: 20px; text-align: left; min-width: 0; color: #fcd34d; background: rgba(251,191,36,.1); border: 2px solid rgba(251,191,36,.4); }
+.penny-home .ph-feed button.fed { color: #86efac; background: rgba(34,197,94,.16); border-color: rgba(34,197,94,.55); }
+.ph-feed button > svg { flex: none; }
+.ph-todo .ph-feed .bx { width: 40px; height: 40px; border-color: currentColor; }
+.ph-todo .ph-feed .fed .bx { background: #22c55e; border-color: #22c55e; color: #fff; }
+.ph-todo .ph-feed .tx { display: flex; flex-direction: column; gap: 2px; }
+.ph-feed .tx b { font-size: 25px; font-weight: 600; color: #fff; white-space: nowrap; }
+.ph-todo .ph-feed .tx small { margin: 0; font-size: 19px; color: inherit; }
+.ph-todo .ph-feed .who { width: 44px; height: 44px; }
 .ph-give { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(2,6,16,.66); }
 .ph-give .box { width: 760px; max-width: 92vw; padding: 34px 36px 38px; border-radius: 34px; background: #14203a; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 30px 80px rgba(0,0,0,.5); text-align: center; }
 .ph-give h2 { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 40px; font-weight: 600; }

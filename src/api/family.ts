@@ -155,9 +155,12 @@ export class FamilyStore {
     return loadDataSync<Chore[]>(STORAGE_KEYS.chores, []);
   }
 
-  async addChore(chore: Omit<Chore, 'id'>): Promise<Chore> {
+  // Penny fork: a chore may bring its own id (dog feeding); it is never added twice.
+  async addChore(chore: Omit<Chore, 'id'> & { id?: string }): Promise<Chore> {
     const chores = await this.getChores();
-    const newChore: Chore = { ...chore, id: generateId() };
+    const existing = chore.id ? chores.find((c) => c.id === chore.id) : undefined;
+    if (existing) return existing;
+    const newChore: Chore = { ...chore, id: chore.id ?? generateId() };
     chores.push(newChore);
     await saveData(STORAGE_KEYS.chores, chores);
     return newChore;
