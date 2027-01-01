@@ -360,6 +360,9 @@ undo, new sheet, and the whale for a trick. **My drawings** has everything that 
 - **What's new** shows pull requests that wait for a yes (`Approve.tsx`): what they do, a picture, whether the tests passed, and
   "Merge and install" behind a PIN. Home Assistant checks the PIN and does the merging (penny-view-assist `penny/deploy.py`,
   `view_assist/penny_deploy`). Requests that were turned down are no longer listed.
+- **Update available** (`Update.tsx`, 2026-12-31): a banner under the clock while an update waits, and a row at the top of Settings > General
+  (`UpdateSettings` in `SettingsView.tsx`). Both open a window that says what is new and what is going on right now; **Install now** doesn't wait
+  for a quiet moment (`view_assist/penny_deploy` `latest` and `install`). No PIN, because only what is merged and tested can be installed.
 - What is merged installs itself. Before it does, Home Assistant fires `penny_deploy` {status: ask}, and a wall in use answers "hold" (`web.tsx`).
 - **Version numbers**: a change without one gets the next number from `.github/workflows/penny-build.yml`, after its image is built. So a pull
   request leaves `penny_beacon/config.yaml` alone.

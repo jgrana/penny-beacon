@@ -29,6 +29,7 @@ import { useSwipe } from './useSwipe';
 import { useTapped } from './useTapped';
 import { RoomSheet, roomEntities, roomExtras, type ExtraKind } from './RoomSheet';
 import { browserModId, type Hass, type HassEntity } from './useParentHass';
+import { UpdateBanner } from './Update';
 import './penny-home.css';
 import './notes.css';
 
@@ -161,6 +162,7 @@ export function PennyHome({
             if (cfg.white_noise && hass.states[cfg.white_noise]?.state === 'on') toggle(cfg.white_noise, 'turn_off');
             else if (cfg.white_noise_player) toggle(cfg.white_noise_player, 'media_stop');
           }} />
+        <UpdateBanner hass={liveHass} />
         <Weather hass={hass} cfg={cfg} st={st} onOpen={onOpenWeather} />
         <Cameras hass={hass} cfg={cfg} st={st} onOpen={(c) => (c.door
           ? popup({ type: 'custom:penny-door', title: c.name })

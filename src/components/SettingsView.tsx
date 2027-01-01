@@ -43,6 +43,7 @@ import { useRoutines } from '../hooks/useRoutines';
 import { resolveCalendarColor, CALENDAR_COLOR_PRESETS } from '../types';
 import { useTranslation, type TranslationKey } from '../i18n';
 import { demoSettingsSection } from '../demo/location';
+import { UpdateSettings } from '../penny/Update';
 import { ABOUT_LEGAL_LINKS } from '../about-links';
 import { DailyResetTimeField } from './DailyResetTimeField';
 import { FamilyNameField } from './FamilyNameField';
@@ -608,6 +609,7 @@ export function SettingsView({
   // ==== GENERAL ====
   const renderGeneral = () => (
     <>
+      <UpdateSettings />{/* Penny fork */}
       <h2 className="settings-section-title">{t('settings.general.title')}</h2>
       <p className="settings-section-desc">{t('settings.general.desc')}</p>
 

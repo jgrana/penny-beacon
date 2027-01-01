@@ -8,6 +8,7 @@ import type { Hass } from './useParentHass';
 import { toBlocks } from './report';
 import { Spans } from './ResearchView';
 import { WebLink } from './web';
+import { UpdateSheet } from './Update';
 import { CHANGES_SENSOR, DEPLOY_SENSOR, deployText, type Pull, type Pulls } from './useResearch';
 
 const WS = 'view_assist/penny_deploy';
@@ -16,6 +17,7 @@ const words = (e: unknown) => (e as { message?: string })?.message || 'That didn
 export function Approve({ hass, onWaiting }: { hass: Hass | null; onWaiting: (urls: string[]) => void }) {
   const [data, setData] = useState<Pulls | null>(null);
   const [asking, setAsking] = useState<Pull | null>(null);
+  const [now, setNow] = useState(false);
   const [picture, setPicture] = useState<{ alt: string; url: string } | null>(null);
   const deploy = hass?.states[DEPLOY_SENSOR];
   const ready = !!deploy;
@@ -45,8 +47,10 @@ export function Approve({ hass, onWaiting }: { hass: Hass | null; onWaiting: (ur
         <div className={`wn-req ap-status ${status.bad ? 'bad' : 'run'}`} role="status">
           {status.bad ? <CircleAlert size={32} /> : status.busy ? <LoaderCircle size={32} className="spin" /> : <Clock size={32} />}
           <div><b>{status.text}</b><span>{status.sub}</span></div>
+          {(deploy?.state === 'waiting' || status.bad) && <button type="button" className="up-go" onClick={() => setNow(true)}>{status.bad ? 'Try again' : 'Install now'}</button>}
         </div>
       )}
+      {now && hass && <UpdateSheet hass={hass} onClose={() => setNow(false)} />}
       {!!data?.pulls.length && <h2 className="wn-h">Waiting for a yes</h2>}
       {data?.error && <p className="wn-note">{data.error} This may not be the latest.</p>}
       {data?.pulls.map((p) => <Card key={`${p.repo}${p.number}`} p={p} canMerge={data.can_merge} onPicture={setPicture} onMerge={() => setAsking(p)} />)}
