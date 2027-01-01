@@ -544,6 +544,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   const pennyHomeOn = settings.pennyHome !== false && pennyHass !== null && !focusMemberId;
   const [pennyCalPage, setPennyCalPage] = useState(0);
   const [pennyChildId, setPennyChildId] = useState<string | null>(null);
+  const pennyChildren = childrenOf(members);
+  const pennyChild = pennyChildren.find((m) => m.id === pennyChildId) ?? pennyChildren[0];
   const eventRanges = useMemo(
     () => [
       ...rangesForView({
@@ -949,8 +951,6 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   const goHome = useCallback(() => setActiveView('dashboard'), []);
   useIdleHome(pennyDrawer, activeView, goHome);
   const pennyPhotos = usePhotos(pennyHass);
-  const pennyChildren = childrenOf(members);
-  const pennyChild = pennyChildren.find((m) => m.id === pennyChildId) ?? pennyChildren[0];
   const pennyMood = usePennyDay(pennyHass, dashboardEvents, pennyDrawer && activeView === 'dashboard');
   useBackForPopups(pennyHass);
   useWallHold(pennyHass, activeView);
