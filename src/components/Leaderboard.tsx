@@ -6,11 +6,14 @@ import { useSettings } from '../hooks/useSettings';
 import { MemberEarnings, formatChoreValue } from '../types/family';
 import { localDayKey } from '../api/date-keys';
 import { useTranslation } from '../i18n';
+import { countTodos, type DoneTodo } from '../penny/scores';
 
 interface LeaderboardProps {
   open: boolean;
   onClose: () => void;
   photos?: Record<string, string>;
+  /** Penny fork: finished to-dos. When given they count too, and the ranking goes by how much everyone did. */
+  todos?: DoneTodo[];
 }
 
 type Period = 'week' | 'month';
@@ -35,31 +38,39 @@ function getMonthRange(): [string, string] {
 
 const RANK_DECORATIONS = ['\u{1F947}', '\u{1F948}', '\u{1F949}'];
 
-export function Leaderboard({ open, onClose, photos = {} }: LeaderboardProps) {
+export function Leaderboard({ open, onClose, photos = {}, todos }: LeaderboardProps) {
   const { t } = useTranslation();
   const { members } = useFamily();
   const { settings } = useSettings();
-  const { getEarningsForPeriod, getStreakForMember } = useChores();
+  const { getEarningsForPeriod, getStreakForMember, refresh } = useChores();
   const [period, setPeriod] = useState<Period>('week');
   const [earnings, setEarnings] = useState<MemberEarnings[]>([]);
 
   const [start, end] = period === 'week' ? getWeekRange() : getMonthRange();
 
+  // Penny fork: this panel is always there, so read what was done since the page loaded each time it opens.
+  useEffect(() => {
+    if (open) void refresh();
+  }, [open, refresh]);
+
   useEffect(() => {
     getEarningsForPeriod(start, end).then(setEarnings);
-  }, [start, end, getEarningsForPeriod]);
+  }, [start, end, open, getEarningsForPeriod]);
 
   // Build ranked list — include members with zero earnings too
   const ranked = useMemo(() => {
     const earningsMap = new Map(earnings.map((e) => [e.member_id, e]));
+    const todoMap = todos ? countTodos(todos, start, end) : null;
     return members
       .map((m) => ({
         member: m,
         earnings: earningsMap.get(m.id) ?? { member_id: m.id, total_cents: 0, chore_count: 0 },
+        todoCount: todoMap?.get(m.name) ?? 0,
         streak: getStreakForMember(m.id),
       }))
-      .sort((a, b) => b.earnings.total_cents - a.earnings.total_cents);
-  }, [members, earnings, getStreakForMember]);
+      .sort((a, b) => (todoMap ? (b.earnings.chore_count + b.todoCount) - (a.earnings.chore_count + a.todoCount) : 0)
+        || b.earnings.total_cents - a.earnings.total_cents);
+  }, [members, earnings, getStreakForMember, todos, start, end]);
 
   return (
     <div className={`slide-panel slide-panel--right ${open ? 'slide-panel--open' : ''}`}>
@@ -116,6 +127,7 @@ export function Leaderboard({ open, onClose, photos = {} }: LeaderboardProps) {
                     ? t('leaderboard.choreCompletedSingular', { count: entry.earnings.chore_count })
                     : t('leaderboard.choresCompleted', { count: entry.earnings.chore_count })
                   }
+                  {todos && ` · ${entry.todoCount} ${entry.todoCount === 1 ? 'to-do' : 'to-dos'}`}
                 </span>
               </div>
               <StreakBadge streak={entry.streak} size="sm" />
