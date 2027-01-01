@@ -18,6 +18,7 @@ import type { CalendarEvent } from '../types';
 import type { FamilyMember } from '../types/family';
 import { PENNY_DEFAULTS, type PennyConfig, type PennyRoom, playsWhiteNoise } from './config';
 import { DinnerStrip } from './DinnerStrip';
+import { avatarPhoto, childrenOf } from './child';
 import { Thermostat } from './Thermostat';
 import { TimerSheet } from './TimerScreen';
 import { countdown } from './screens';
@@ -47,6 +48,7 @@ interface Props {
   onOpenGrocery: () => void;
   onOpenMeals?: () => void;
   onOpenNotes?: () => void;
+  onOpenChild?: (memberId: string) => void;
   onOpenResearch?: (id?: string) => void;
   onOpenWhatsNew?: () => void;
   onEventClick?: (event: CalendarEvent) => void;
@@ -129,7 +131,7 @@ export function useForecasts(hass: Hass, entity: string) {
 
 /* ----------------------------------------------------------------- component */
 export function PennyHome({
-  hass: liveHass, members, events, config, calPage = 0, onCalPage, onOpenWeather, onOpenTimer, onOpenCalendar, onOpenGrocery, onOpenMeals, onOpenNotes, onOpenResearch, onOpenWhatsNew, onEventClick,
+  hass: liveHass, members, events, config, calPage = 0, onCalPage, onOpenWeather, onOpenTimer, onOpenCalendar, onOpenGrocery, onOpenMeals, onOpenNotes, onOpenChild, onOpenResearch, onOpenWhatsNew, onEventClick,
 }: Props) {
   const hass = useTapped(liveHass);
   const cfg = useMemo(() => ({ ...PENNY_DEFAULTS, ...(config || {}) }), [config]);
@@ -157,7 +159,7 @@ export function PennyHome({
     <div className="penny-home">
       <div className="ph-wall">
         <Header onTimer={() => setTimersOpen(true)} cfg={cfg} st={st} member={member} onDoor={() => popup({ type: 'custom:penny-door' })}
-          onResearch={onOpenResearch} onWhatsNew={onOpenWhatsNew}
+          onResearch={onOpenResearch} onWhatsNew={onOpenWhatsNew} kids={onOpenChild ? childrenOf(members) : []} onChild={onOpenChild}
           onNoiseOff={() => {
             if (cfg.white_noise && hass.states[cfg.white_noise]?.state === 'on') toggle(cfg.white_noise, 'turn_off');
             else if (cfg.white_noise_player) toggle(cfg.white_noise_player, 'media_stop');
@@ -214,8 +216,8 @@ function Face({ photo, fallback }: { photo?: string; fallback: ReactNode }) {
 }
 
 /* ------------------------------------------------------------------- header */
-function Header({ cfg, st, member, onDoor, onNoiseOff, onTimer, onResearch, onWhatsNew }: {
-  cfg: Cfg; st: St; member: (n?: string) => FamilyMember | undefined;
+function Header({ cfg, st, member, kids, onChild, onDoor, onNoiseOff, onTimer, onResearch, onWhatsNew }: {
+  cfg: Cfg; st: St; member: (n?: string) => FamilyMember | undefined; kids: FamilyMember[]; onChild?: (memberId: string) => void;
   onDoor: () => void; onNoiseOff: () => void; onTimer: () => void; onResearch?: (id?: string) => void; onWhatsNew?: () => void;
 }) {
   const now = useNow(1000);
@@ -278,7 +280,7 @@ function Header({ cfg, st, member, onDoor, onNoiseOff, onTimer, onResearch, onWh
           </button>
         ))}
       </div>
-      <div className="ph-people">
+      <div className={`ph-people ${kids.length ? 'many' : ''}`}>
         {cfg.people.map((p) => {
           const s = st(p.person);
           const m = member(p.name);
@@ -296,6 +298,15 @@ function Header({ cfg, st, member, onDoor, onNoiseOff, onTimer, onResearch, onWh
             </div>
           );
         })}
+        {kids.map((k) => (
+          <button key={k.id} type="button" className="ph-card ph-person kid" aria-label={`Open ${k.name}’s page`} onClick={() => onChild?.(k.id)}>
+            <div className="av" style={{ background: hexA(k.color, 0.22), borderColor: k.color }}>
+              <Face photo={avatarPhoto(k)} fallback={avatarPhoto(k) ? k.name[0] : k.avatar || k.name[0]} />
+            </div>
+            <div className="n">{k.name}</div>
+            <div className="s">Open<ChevronRight size={18} /></div>
+          </button>
+        ))}
       </div>
     </div>
   );
