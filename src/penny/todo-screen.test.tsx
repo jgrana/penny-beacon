@@ -32,7 +32,11 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 describe('grouping', () => {
   it('goes by due date and leaves empty groups out', () => {
     const t = mergeTodos([A, B, FAM], { [A.entity]: [open('1', 'x', '2027-01-07'), open('2', 'x', '2027-01-06T08:00:00')], [B.entity]: [open('3', 'x')], [FAM.entity]: null });
-    expect(groupTodos(t, NOW).map((g) => `${g.title}:${g.items.map((i) => i.uid)}`)).toEqual(['Today:2', 'Tomorrow:1', 'Any time:3']);
+    expect(groupTodos(t, NOW).map((g) => `${g.title}:${g.items.map((i) => i.uid)}`)).toEqual(['Today:2', 'This week:1', 'Any time:3']);
+  });
+  it('calls the next six days this week, and puts what is overdue on top of today', () => {
+    const t = mergeTodos([A], { [A.entity]: [open('week', 'x', '2027-01-12'), open('later', 'x', '2027-01-13'), open('now', 'x', '2027-01-06'), open('late', 'x', '2026-12-30')] });
+    expect(groupTodos(t, NOW).map((g) => `${g.title}:${g.items.map((i) => i.uid)}`)).toEqual(['Today:late,now', 'This week:week', 'Later:later']);
   });
   it('remembers two weeks, newest first', () => {
     const c = (uid: string, completed?: string) => ({ uid, summary: uid, status: 'completed', completed });
@@ -44,7 +48,7 @@ describe('the To-dos screen', () => {
   it('shows everybody’s by default, by when they are due, and one person’s after a tap', async () => {
     const { container } = render(<TodoScreen hass={home().hass} members={[]} />);
     await screen.findByText('Fix the shelf');
-    expect([...container.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['Overdue1', 'Today1', 'Coming up1', 'Any time1']);
+    expect([...container.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['Today2', 'Later1', 'Any time1']);
     expect(screen.getByText('4 open · 2 due now')).toBeTruthy();
     fireEvent.click(within(screen.getByRole('group', { name: 'Whose' })).getByText(B.title));
     expect(screen.queryByText('Fix the shelf')).toBeNull();

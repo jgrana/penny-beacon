@@ -3,12 +3,12 @@
  * item with the face of the person it belongs to (which list it is on), and beside it the
  * note stuck to the dashboard with groceries under it.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { ChevronRight, Pin, StickyNote } from 'lucide-react';
 import type { FamilyMember } from '../types/family';
 import type { PennyConfig, PennyTaskList } from './config';
 import type { Hass } from './useParentHass';
-import { dueLabel, mergeTodos, useTodoLists, type SharedTodo } from './todos';
+import { dueLabel, groupTodos, mergeTodos, useTodoLists, type SharedTodo } from './todos';
 import { useNotes } from './useNotes';
 import { playDelight } from './delight';
 
@@ -16,11 +16,9 @@ const GROCERY = 'todo.shopping_list';
 const FILTER_MS = 2 * 60 * 1000;
 const PICK_MS = 30 * 1000;
 
-export function BottomBoard({ hass, cfg, member, face, tint, feeding, onOpenTodos, onOpenGrocery, onNotes }: {
+export function BottomBoard({ hass, cfg, member, face, tint, onOpenTodos, onOpenGrocery, onNotes }: {
   hass: Hass; cfg: PennyConfig; member: (n?: string) => FamilyMember | undefined;
   face: (list: PennyTaskList) => ReactNode; tint: (color: string | undefined, a: number) => string;
-  /** The dog's meals, between the heading and the list. */
-  feeding?: ReactNode;
   onOpenTodos?: () => void; onOpenGrocery: () => void; onNotes?: () => void;
 }) {
   const { items, done, complete, move } = useTodoLists(hass, cfg.tasks);
@@ -74,28 +72,33 @@ export function BottomBoard({ hass, cfg, member, face, tint, feeding, onOpenTodo
             })}
           </div>
         </div>
-        {feeding}
         {!loaded ? null : !todos.length ? (
           <div className="none">
             <b>{only ? `Nothing for ${people.find((t) => t.entity === only)?.title}` : 'All done'} ✨</b>
             <span>Say “Hey Penny, add call the dentist to Steph’s list”</span>
           </div>
         ) : (
-          <div className={`items ${todos.length > 4 ? 'two' : ''}`}>
-            {todos.map((i) => {
-              const due = dueLabel(i.due, now);
-              return (
-                <div key={`${i.list.entity}|${i.uid}`} className={`it ${done.has(i.uid) ? 'done' : ''}`}>
-                  <button type="button" className="do" onClick={() => finish(i)}>
-                    <span className="bx" />
-                    <span className="tx">{i.summary}{due && <small className={due === 'Overdue' ? 'late' : ''}>{due}</small>}</span>
-                  </button>
-                  <button type="button" className="whose" disabled={done.has(i.uid)} aria-label={`${i.list.title}’s. Give it to someone else`} onClick={() => setGiving(i)}>
-                    {who(i.list)}
-                  </button>
-                </div>
-              );
-            })}
+          <div className={`items ${todos.length > 2 ? 'two' : ''}`}>
+            {groupTodos(todos, now).map((g) => (
+              <Fragment key={g.title}>
+                <h3>{g.title}</h3>
+                {g.items.map((i) => {
+                  const label = dueLabel(i.due, now);
+                  const due = label === 'Today' ? null : label;
+                  return (
+                    <div key={`${i.list.entity}|${i.uid}`} className={`it ${done.has(i.uid) ? 'done' : ''}`}>
+                      <button type="button" className="do" onClick={() => finish(i)}>
+                        <span className="bx" />
+                        <span className="tx">{i.summary}{due && <small className={due === 'Overdue' ? 'late' : ''}>{due}</small>}</span>
+                      </button>
+                      <button type="button" className="whose" disabled={done.has(i.uid)} aria-label={`${i.list.title}’s. Give it to someone else`} onClick={() => setGiving(i)}>
+                        {who(i.list)}
+                      </button>
+                    </div>
+                  );
+                })}
+              </Fragment>
+            ))}
           </div>
         )}
       </div>

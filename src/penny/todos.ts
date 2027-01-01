@@ -29,15 +29,15 @@ const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padSt
 export const dayFrom = (now: Date, n: number) => dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n));
 
 export interface TodoGroup { title: string; items: SharedTodo[] }
-/** By when they are due, soonest first; what has no date comes last. Empty groups are left out. */
+/** Today (with what is overdue, on top), this week (the next six days), later, and what has no date. Empty groups are left out. */
 export function groupTodos(todos: SharedTodo[], now: Date): TodoGroup[] {
   const today = dayFrom(now, 0);
-  const tomorrow = dayFrom(now, 1);
+  const week = dayFrom(now, 6);
   const of = (i: SharedTodo) => {
     const d = i.due?.slice(0, 10);
-    return !d ? 'Any time' : d < today ? 'Overdue' : d === today ? 'Today' : d === tomorrow ? 'Tomorrow' : 'Coming up';
+    return !d ? 'Any time' : d <= today ? 'Today' : d <= week ? 'This week' : 'Later';
   };
-  return ['Overdue', 'Today', 'Tomorrow', 'Coming up', 'Any time']
+  return ['Today', 'This week', 'Later', 'Any time']
     .map((title) => ({ title, items: todos.filter((i) => of(i) === title) })).filter((g) => g.items.length);
 }
 

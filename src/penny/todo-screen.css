@@ -22,12 +22,11 @@
 .td-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 28px 130px; scrollbar-width: none; } .td-scroll::-webkit-scrollbar { display: none; }
 .td-scroll section { margin-bottom: 20px; padding: 18px 12px 6px 24px; border-radius: 30px; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.08); }
 .td-scroll h2 { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; font-size: 30px; } .td-scroll h2 em, .td-old .tg em { font: 600 20px Inter, sans-serif; color: #8b9bb8; }
-.td-scroll .late { border-color: rgba(248,113,113,.45); background: rgba(239,68,68,.09); } .td-scroll .late h2, .td-scroll .late .due { color: #fca5a5; }
 .td-it { display: flex; align-items: stretch; min-height: 84px; border-top: 1px solid rgba(255,255,255,.08); }
 .td-view .td-it .do { flex: 1; min-width: 0; display: flex; align-items: center; gap: 20px; padding: 12px 8px 12px 0; }
 .td-it .bx { flex: none; width: 44px; height: 44px; border-radius: 14px; border: 3px solid #60708f; display: grid; place-items: center; }
 .td-it .tx { flex: 1; min-width: 0; font-size: 28px; line-height: 1.25; overflow-wrap: anywhere; } .td-it .tx small { display: block; margin-top: 4px; font-size: 20px; color: #8b9bb8; white-space: pre-wrap; }
-.td-it .due { flex: none; font-size: 20px; font-weight: 600; color: #fcd34d; }
+.td-it .due { flex: none; font-size: 20px; font-weight: 600; color: #fcd34d; } .td-it .due.late { color: #fca5a5; }
 .td-view .td-it .ed { flex: none; display: flex; align-items: center; gap: 14px; padding: 0 16px; border-radius: 20px; } .td-it .ed > svg { color: #8b9bb8; } .td-view .td-it .ed:active { background: rgba(255,255,255,.1); }
 .td-it.done .tx { opacity: .55; text-decoration: line-through; } .td-it.done .bx { background: #22c55e; border-color: #22c55e; } .td-it.done .bx::after { content: "✓"; font-size: 28px; color: #fff; } .td-old .due { color: #8b9bb8; }
 .td-view .td-old .tg { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 66px; margin-top: -6px; font-size: 23px; font-weight: 600; color: #b8c4dc; } .td-old .tg svg { transform: rotate(-90deg); transition: transform .2s; } .td-old .tg[aria-expanded=true] svg { transform: none; }
