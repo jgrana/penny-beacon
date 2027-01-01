@@ -23,6 +23,8 @@ import { RecipesView } from './penny/RecipesView';
 import { PantryView } from './penny/PantryView';
 import { MemoryView } from './penny/MemoryView';
 import { NotesView } from './penny/NotesView';
+import { ChildView } from './penny/ChildView';
+import { childrenOf } from './penny/child';
 import { ResearchView } from './penny/ResearchView';
 import { WhatsNewView } from './penny/WhatsNewView';
 import { PennyMealsView } from './penny/PennyMealsView';
@@ -542,6 +544,9 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   const pennyTalking = pennyBusy(pennyHass?.states); // Penny fork: keeps the screen saver away
   const pennyHomeOn = settings.pennyHome !== false && pennyHass !== null && !focusMemberId;
   const [pennyCalPage, setPennyCalPage] = useState(0);
+  const [pennyChildId, setPennyChildId] = useState<string | null>(null);
+  const pennyChildren = childrenOf(members);
+  const pennyChild = pennyChildren.find((m) => m.id === pennyChildId) ?? pennyChildren[0];
   const eventRanges = useMemo(
     () => [
       ...rangesForView({
@@ -555,6 +560,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
       ...(pennyHomeOn && activeView === 'dashboard' ? [
         pennyEventRange(calendarToday), pennyPageRange(calendarToday, pennyCalPage, PENNY_DEFAULTS.calendar.days),
       ] : []),
+      ...(pennyHomeOn && activeView === 'child' ? [pennyEventRange(calendarToday)] : []),
     ],
     [activeView, dashboardDate, visibleWeekStart, settings.weekStartsOn, calendarLayout, visibleMonthStart, pennyHomeOn, calendarToday, pennyCalPage],
   );
@@ -1164,6 +1170,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
               onOpenGrocery={() => setActiveView('grocery')}
               onOpenMeals={() => setActiveView('meals')}
               onOpenNotes={() => setActiveView('notes')}
+              onOpenChild={(id) => { setPennyChildId(id); setActiveView('child'); }}
               onOpenResearch={(id) => { setPennyResearch(id ? { id } : null); setActiveView('research'); }}
               onOpenWhatsNew={() => setActiveView('whatsnew')}
               onEventClick={guest.canSee('editEvents') ? handleEventClick : undefined}
@@ -1226,6 +1233,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
           <WhatsNewView hass={pennyHass} />
         ) : activeView === 'memory' ? (
           <MemoryView hass={pennyHass} />
+        ) : activeView === 'child' ? (
+          pennyHass && pennyChild && <ChildView hass={pennyHass} child={pennyChild} events={dashboardEvents} />
         ) : activeView === 'notes' ? (
           <NotesView hass={pennyHass} />
         ) : activeView === 'pantry' ? (
