@@ -7,7 +7,7 @@
  * `hass` (see useParentHass). Taps open Beacon's own screens where Beacon has
  * one (weather, calendar, grocery) and Penny's Browser Mod popups otherwise.
  */
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   AudioWaveform, BellRing, Blinds, CalendarDays, Cctv, ChevronLeft, ChevronRight, CircleAlert, Clock, Cloud, CloudDrizzle, CloudFog,
   CloudHail, CloudLightning, CloudMoon, CloudRain, CloudRainWind, CloudSnow, CloudSun, DoorOpen, Fan, GitPullRequest, LoaderCircle, Lightbulb,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { CalendarEvent } from '../types';
 import type { FamilyMember } from '../types/family';
+import { layoutDay, type Slot } from './day-layout';
 import { PENNY_DEFAULTS, type PennyConfig, type PennyRoom, playsWhiteNoise } from './config';
 import { DinnerStrip } from './DinnerStrip';
 import { avatarPhoto, childrenOf } from './child';
@@ -395,6 +396,19 @@ function WeekCalendar({ cfg, st, members, events, page, onPage, onOpen, onEventC
       });
   }, [events, calColor, cfg.busy_calendars]);
 
+  // How high the hours are drawn: the banner and the alerts take room from the calendar. A new page is a new element.
+  const [grid, setGrid] = useState<HTMLDivElement | null>(null);
+  const [gridPx, setGridPx] = useState(300);
+  useLayoutEffect(() => {
+    if (!grid) return undefined;
+    const measure = () => { if (grid.clientHeight > 0) setGridPx(grid.clientHeight); };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(measure);
+    ro.observe(grid);
+    return () => ro.disconnect();
+  }, [grid]);
+
   const go = (p: number) => onPage?.(Math.max(PAGE_MIN, Math.min(PAGE_MAX, p)));
   const swipe = useSwipe((dir) => go(page + dir));
   const [prevPage, setPrevPage] = useState(page);
@@ -429,15 +443,16 @@ function WeekCalendar({ cfg, st, members, events, page, onPage, onOpen, onEventC
   const rng = `${day0.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${last.toLocaleDateString('en-US',
     day0.getMonth() === last.getMonth() ? { day: 'numeric' } : { month: 'short', day: 'numeric' })}`;
 
-  const block = (e: Ev, style: React.CSSProperties, short = false, key?: string) => (
+  const block = (e: Ev, style: React.CSSProperties, text: Slot<Ev>['text'] = 'two', key?: string) => (
     <button
       key={key}
       type="button"
-      className={`ph-ev ${e.busy ? 'busy' : ''} ${short ? 'short' : ''}`}
+      className={`ph-ev ${e.busy ? 'busy' : ''} ${text === 'two' ? '' : text === 'tight' ? 'tight' : 'short'}`}
+      aria-label={text === 'bar' ? `${e.title}, ${fmtTime(e.s)} to ${fmtTime(e.e)}` : undefined}
       style={{ ...style, backgroundColor: hexA(e.color, e.busy ? 0.14 : 0.26), borderColor: e.color }}
       onClick={(ev) => { ev.stopPropagation(); if (!e.busy && onEventClick) onEventClick(e.src); }}
     >
-      <b>{e.title}</b>{!e.allDay && <small>{fmtTime(e.s)}–{fmtTime(e.e)}</small>}
+      {text !== 'bar' && <b>{e.title}</b>}{(text === 'two' || text === 'tight') && !e.allDay && <small>{fmtTime(e.s)}–{fmtTime(e.e)}</small>}
     </button>
   );
 
@@ -485,12 +500,12 @@ function WeekCalendar({ cfg, st, members, events, page, onPage, onOpen, onEventC
           const dEnd = addDays(d, 1);
           return (
             <div className="ad" key={dayKey(d)}>
-              {evs.filter((e) => e.allDay && e.s < dEnd && e.e > d).slice(0, 2).map((e, i) => block(e, {}, false, `${i}`))}
+              {evs.filter((e) => e.allDay && e.s < dEnd && e.e > d).slice(0, 2).map((e, i) => block(e, {}, 'two', `${i}`))}
             </div>
           );
         })}
       </div>
-      <div className="grid">
+      <div className="grid" ref={setGrid}>
         <div className="hrs">
           {Array.from({ length: span }, (_, i) => {
             const hh = h0 + i;
@@ -500,40 +515,15 @@ function WeekCalendar({ cfg, st, members, events, page, onPage, onOpen, onEventC
           })}
         </div>
         {days.map((d) => {
-          const dEnd = addDays(d, 1);
-          const col = timed.filter((e) => e.s < dEnd && e.e > d).map((e) => ({
-            ev: e,
-            cs: e.s < d ? new Date(d.getTime() + h0 * 3600000) : e.s,
-            ce: e.e > dEnd ? new Date(dEnd.getTime() - 60000) : e.e,
-            lane: 0,
-            lanes: 1,
-          })).sort((a, b) => +a.cs - +b.cs || +b.ce - +a.ce);
-          // Lay overlapping events side by side.
-          const lanes: Date[] = [];
-          for (const x of col) {
-            let lane = lanes.findIndex((end) => end <= x.cs);
-            if (lane < 0) { lane = lanes.length; lanes.push(x.ce); }
-            lanes[lane] = x.ce;
-            x.lane = lane;
-          }
-          for (const x of col) {
-            x.lanes = col.filter((o) => o.cs < x.ce && o.ce > x.cs).reduce((m, o) => Math.max(m, o.lane + 1), 1);
-          }
+          const col = layoutDay(timed, d, h0, h1, gridPx);
           const isToday = dayKey(d) === dayKey(now);
           return (
             <div key={dayKey(d)} className={`col ${isToday ? 'today' : ''}`}>
               {Array.from({ length: span + 1 }, (_, i) => <div key={i} className="line" style={{ top: `${(i / span) * 100}%` }} />)}
-              {col.map((x, i) => {
-                const top = Math.max(0, pct(x.cs));
-                const bot = Math.min(100, pct(x.ce));
-                if (bot <= 0 || top >= 100) return null;
-                const w = 100 / x.lanes;
-                const mins = (+x.ce - +x.cs) / 60000;
-                return block(x.ev, {
-                  position: 'absolute', top: `${top}%`, height: `max(calc(${bot - top}% - 3px), 30px)`,
-                  left: `calc(${x.lane * w}% + 3px)`, width: `calc(${w}% - 6px)`,
-                }, mins < 75, `${i}`);
-              })}
+              {col.map((x, i) => block(x.ev, {
+                position: 'absolute', top: x.top, height: x.height - Math.min(3, x.height / 4),
+                left: `calc(${(x.lane * 100) / x.lanes}% + 3px)`, width: `calc(${100 / x.lanes}% - 6px)`,
+              }, x.text, `${i}`))}
               {isToday && now.getHours() >= h0 && now.getHours() < h1 && <div className="now" style={{ top: `${pct(now)}%` }} />}
             </div>
           );

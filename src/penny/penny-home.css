@@ -157,12 +157,14 @@
 .ph-cal .now { position: absolute; left: -4px; right: 0; border-top: 2px solid #f87171; z-index: 3; pointer-events: none; }
 .ph-cal .now::before { content: ""; position: absolute; left: -3px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: #f87171; }
 .penny-home .ph-ev {
-  border-radius: 10px; padding: 4px 8px; overflow: hidden; font-size: 16px; line-height: 1.2;
+  border-radius: 10px; padding: 2px 8px; overflow: hidden; font-size: 16px; line-height: 1.2;
   border-left: 5px solid; z-index: 2; text-align: left; display: block; min-width: 0;
 }
 .ph-ev b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ph-ev small { display: block; font-size: 13px; opacity: .8; white-space: nowrap; overflow: hidden; }
-.penny-home .ph-ev.short { padding: 2px 8px; display: flex; align-items: center; }
+.penny-home .ph-ev.tight { padding: 1px 8px; font-size: 15px; line-height: 1.1; }
+.ph-ev.tight small { font-size: 12px; }
+.penny-home .ph-ev.short { padding: 0 8px; display: flex; align-items: center; }
 .ph-ev.short small { display: none; }
 .ph-ev.short b { font-size: 14px; }
 .ph-ev.busy { background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(255,255,255,.04) 8px 16px); cursor: default; }

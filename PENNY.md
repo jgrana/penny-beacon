@@ -360,6 +360,8 @@ undo, new sheet, and the whale for a trick. **My drawings** has everything that 
 - **What's new** shows pull requests that wait for a yes (`Approve.tsx`): what they do, a picture, whether the tests passed, and
   "Merge and install" behind a PIN. Home Assistant checks the PIN and does the merging (penny-view-assist `penny/deploy.py`,
   `view_assist/penny_deploy`). Requests that were turned down are no longer listed.
+- **Calendar blocks never lie on each other** (`day-layout.ts`, 2027-01-01): short events are drawn taller than they last, so lanes go by the drawn
+  pixels, not by time; a short "Busy" keeps its true height without the word. Tested with random days.
 - **To-dos screen** (`TodoScreen.tsx`, 2027-01-01) instead of Beacon's Tasks view: everybody's lists in one, grouped by due date, filter by person,
   Undo after a tick, add and change (words, person, day), and what was finished in the last two weeks. The title of the to-dos on the dashboard opens it.
 - **Update available** (`Update.tsx`, 2026-12-31): a banner under the clock while an update waits, and a row at the top of Settings > General
