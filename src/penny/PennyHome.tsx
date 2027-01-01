@@ -47,6 +47,7 @@ interface Props {
   onOpenTimer?: () => void;
   onOpenCalendar: () => void;
   onOpenGrocery: () => void;
+  onOpenTodos?: () => void;
   onOpenMeals?: () => void;
   onOpenNotes?: () => void;
   onOpenChild?: (memberId: string) => void;
@@ -132,7 +133,7 @@ export function useForecasts(hass: Hass, entity: string) {
 
 /* ----------------------------------------------------------------- component */
 export function PennyHome({
-  hass: liveHass, members, events, config, calPage = 0, onCalPage, onOpenWeather, onOpenTimer, onOpenCalendar, onOpenGrocery, onOpenMeals, onOpenNotes, onOpenChild, onOpenResearch, onOpenWhatsNew, onEventClick,
+  hass: liveHass, members, events, config, calPage = 0, onCalPage, onOpenWeather, onOpenTimer, onOpenCalendar, onOpenGrocery, onOpenTodos, onOpenMeals, onOpenNotes, onOpenChild, onOpenResearch, onOpenWhatsNew, onEventClick,
 }: Props) {
   const hass = useTapped(liveHass);
   const cfg = useMemo(() => ({ ...PENNY_DEFAULTS, ...(config || {}) }), [config]);
@@ -173,7 +174,7 @@ export function PennyHome({
         <WeekCalendar cfg={cfg} st={st} members={members} events={events} page={calPage} onPage={onCalPage}
           onOpen={onOpenCalendar} onEventClick={onEventClick} />
         <DinnerStrip hass={hass} onOpenMeals={onOpenMeals} />
-        <BottomBoard hass={hass} cfg={cfg} member={member} tint={hexA} onOpenGrocery={onOpenGrocery} onNotes={onOpenNotes}
+        <BottomBoard hass={hass} cfg={cfg} member={member} tint={hexA} onOpenTodos={onOpenTodos} onOpenGrocery={onOpenGrocery} onNotes={onOpenNotes}
           feeding={<DogFeeding hass={liveHass} members={members} people={cfg.people.map((p) => p.name)}
             face={(m) => <Face photo={personPhoto(cfg, st, m.name)} fallback={m.avatar || m.name[0]} />} />}
           face={(t) => <Face photo={personPhoto(cfg, st, t.member)} fallback={member(t.member)?.avatar || t.title[0]} />} />
@@ -212,7 +213,7 @@ export function personPhoto(cfg: Cfg, st: St, name?: string): string | undefined
   return typeof pic === 'string' && pic ? pic : undefined;
 }
 
-function Face({ photo, fallback }: { photo?: string; fallback: ReactNode }) {
+export function Face({ photo, fallback }: { photo?: string; fallback: ReactNode }) {
   const [broken, setBroken] = useState(false);
   if (photo && !broken) return <img className="face" src={photo} alt="" onError={() => setBroken(true)} />;
   return <>{fallback}</>;

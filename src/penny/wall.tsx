@@ -10,10 +10,9 @@ import { minuteTrick, outfit, playDelight } from './delight';
 import { browserModId, type Hass } from './useParentHass';
 import './wall.css';
 
-/** Lists is for groceries, Tasks for the to-dos: the same Home Assistant lists as on the dashboard. */
+/** Lists is for groceries: the same Home Assistant list as on the dashboard. */
 const list = (name: string, label: string) => PENNY_DEFAULTS.tasks.filter((t) => t.title === name).map((t) => ({ id: t.entity, name: label }));
 export const GROCERY_LIST = list('Grocery', 'Grocery');
-export const TODO_LISTS = [...list('Family', 'Family'), ...list('John', 'John'), ...list('Steph', 'Steph')];
 
 /** The faces Home Assistant knows, by family member's name, for the Chores and Leaderboard screens. */
 export function usePhotos(hass: Hass | null): Record<string, string> {

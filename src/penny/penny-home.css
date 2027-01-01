@@ -199,7 +199,8 @@
 .ph-board { display: grid; grid-template-columns: minmax(0, 1fr) 332px; gap: 16px; min-height: 0; }
 .ph-todo { display: flex; flex-direction: column; padding: 14px 12px 10px 18px; min-width: 0; min-height: 0; overflow: hidden; }
 .ph-todo .hd { display: flex; align-items: center; gap: 14px; flex: none; margin-bottom: 6px; padding-right: 6px; }
-.ph-todo .hd > b { font-family: Fraunces, Georgia, serif; font-size: 32px; font-weight: 600; }
+.penny-home .ph-todo .ttl { display: flex; align-items: center; gap: 4px; min-height: 54px; margin: -6px 0; padding-right: 10px; font-family: Fraunces, Georgia, serif; font-size: 32px; font-weight: 600; }
+.ph-todo .ttl svg { color: #93c5fd; }
 .ph-todo .people { margin-left: auto; display: flex; gap: 8px; }
 .penny-home .ph-todo .pp { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px 0 6px; border-radius: 23px; background: rgba(255,255,255,.06); font-size: 18px; color: #cbd5e1; }
 .penny-home .ph-todo .pp.on { background: rgba(59,130,246,.3); color: #fff; }

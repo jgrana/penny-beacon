@@ -33,7 +33,7 @@
   .beacon--penny-drawer .voice-assist { display: none; }
 
   /* Beacon sizes these for a desk; from across the kitchen everything is a third bigger. */
-  .beacon--penny-drawer .beacon-main--grocery > *, .beacon--penny-drawer .beacon-main--tasks > *,
+  .beacon--penny-drawer .beacon-main--grocery > *, .beacon--penny-drawer .beacon-main--tasks > *:not(.td-view),
   .beacon--penny-drawer .beacon-main--chores > * { zoom: 1.3; }
   .beacon--penny-drawer .beacon-main--settings > * { zoom: 1.25; }
   .beacon--penny-drawer .slide-panel { zoom: 1.3; }

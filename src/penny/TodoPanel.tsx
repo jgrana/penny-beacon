@@ -4,7 +4,7 @@
  * note stuck to the dashboard with groceries under it.
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pin, StickyNote } from 'lucide-react';
+import { ChevronRight, Pin, StickyNote } from 'lucide-react';
 import type { FamilyMember } from '../types/family';
 import type { PennyConfig, PennyTaskList } from './config';
 import type { Hass } from './useParentHass';
@@ -16,12 +16,12 @@ const GROCERY = 'todo.shopping_list';
 const FILTER_MS = 2 * 60 * 1000;
 const PICK_MS = 30 * 1000;
 
-export function BottomBoard({ hass, cfg, member, face, tint, feeding, onOpenGrocery, onNotes }: {
+export function BottomBoard({ hass, cfg, member, face, tint, feeding, onOpenTodos, onOpenGrocery, onNotes }: {
   hass: Hass; cfg: PennyConfig; member: (n?: string) => FamilyMember | undefined;
   face: (list: PennyTaskList) => ReactNode; tint: (color: string | undefined, a: number) => string;
   /** The dog's meals, between the heading and the list. */
   feeding?: ReactNode;
-  onOpenGrocery: () => void; onNotes?: () => void;
+  onOpenTodos?: () => void; onOpenGrocery: () => void; onNotes?: () => void;
 }) {
   const { items, done, complete, move } = useTodoLists(hass, cfg.tasks);
   const { pinned, ready: notesReady } = useNotes(hass);
@@ -61,7 +61,7 @@ export function BottomBoard({ hass, cfg, member, face, tint, feeding, onOpenGroc
     <div className="ph-board">
       <div className="ph-card ph-todo">
         <div className="hd">
-          <b>To-dos</b>
+          <button type="button" className="ttl" onClick={onOpenTodos} aria-label="Open all to-dos">To-dos<ChevronRight size={28} /></button>
           <div className="people">
             {people.map((t) => {
               const n = (items[t.entity] || []).length;

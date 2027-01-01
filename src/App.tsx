@@ -10,7 +10,7 @@ import { pennyBusy } from './penny/config';
 import { pennyEventRange, pennyPageRange } from './penny/range';
 import { PENNY_DEFAULTS } from './penny/config';
 import { PennyMenuButton } from './penny/PennyMenuButton';
-import { GROCERY_LIST, PennyHomeButton, TODO_LISTS, useCooking, useIdleHome, usePennyDay, usePhotos } from './penny/wall';
+import { GROCERY_LIST, PennyHomeButton, useCooking, useIdleHome, usePennyDay, usePhotos } from './penny/wall';
 import { playDelight, trickFor } from './penny/delight';
 import { DelightLayer } from './penny/DelightLayer';
 import { MusicScreen } from './penny/MusicScreen';
@@ -19,6 +19,7 @@ import { WeatherScreen } from './penny/WeatherScreen';
 import { backToPenny, useBackForPopups, useNoTitleBar, useSteadyTouch, useWallHold } from './penny/web';
 import { PlexScreen } from './penny/PlexScreen';
 import { Draw } from './penny/Draw';
+import { TodoScreen } from './penny/TodoScreen';
 import { RecipesView } from './penny/RecipesView';
 import { PantryView } from './penny/PantryView';
 import { MemoryView } from './penny/MemoryView';
@@ -1168,6 +1169,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
               onOpenTimer={() => setActiveView('timer')}
               onOpenCalendar={() => setActiveView('calendar')}
               onOpenGrocery={() => setActiveView('grocery')}
+              onOpenTodos={() => setActiveView('tasks')}
               onOpenMeals={() => setActiveView('meals')}
               onOpenNotes={() => setActiveView('notes')}
               onOpenChild={(id) => { setPennyChildId(id); setActiveView('child'); }}
@@ -1290,8 +1292,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
             pinnedLists={pennyHomeOn ? GROCERY_LIST : undefined}
           />
         ) : activeView === 'tasks' ? (
-          <GroceryView key="tasks" mode="tasks" groceryListIds={settings.groceryListIds}
-            defaultListId={pennyHomeOn ? TODO_LISTS[0].id : undefined} pinnedLists={pennyHomeOn ? TODO_LISTS : undefined} />
+          pennyHomeOn && pennyHass ? <TodoScreen hass={pennyHass} members={members} /> /* Penny fork */
+            : <GroceryView key="tasks" mode="tasks" groceryListIds={settings.groceryListIds} />
         ) : activeView === 'timer' ? (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', padding: 24 }}>
             <Timer />

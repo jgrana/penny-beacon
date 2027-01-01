@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hourOffset } from '../components/WeekCalendar';
-import { GROCERY_LIST, TODO_LISTS, useCooking, useIdleHome } from './wall';
+import { GROCERY_LIST, useCooking, useIdleHome } from './wall';
 
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
@@ -35,9 +35,8 @@ describe('the wall between screens', () => {
 });
 
 describe('what the screens show', () => {
-  it('keeps groceries on Lists and to-dos on Tasks', () => {
+  it('keeps groceries on Lists', () => {
     expect(GROCERY_LIST.map((l) => l.id)).toEqual(['todo.shopping_list']);
-    expect(TODO_LISTS.map((l) => l.id)).toEqual(['todo.tasks', 'todo.john_tasks', 'todo.steph_tasks']);
   });
   it('places calendar events by the same hour height as the grid lines', () => {
     expect(hourOffset(5)).toBe('calc(5 * var(--hour-height))');
