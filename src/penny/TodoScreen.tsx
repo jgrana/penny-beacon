@@ -91,18 +91,18 @@ export function TodoScreen({ hass, members, person }: { hass: Hass; members: Fam
           <div className="td-none"><b>{one ? `Nothing for ${one.title}` : 'All done'} ✨</b><span>Say “Hey Penny, add call the dentist to {one && one !== FAMILY ? `${one.title}’s` : 'the to-do'} list”</span></div>
         )}
         {groups.map((g) => (
-          <section key={g.title} className={g.title === 'Overdue' ? 'late' : ''} aria-label={g.title}>
+          <section key={g.title} aria-label={g.title}>
             <h2>{g.title}<em>{g.items.length}</em></h2>
             {g.items.map((i) => {
               const due = when(i, now);
-              const plain = g.title === 'Today' || g.title === 'Tomorrow';
-              const note = g.title === 'Overdue' ? new Date(`${i.due!.slice(0, 10)}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-                : plain ? (due!.split(', ')[1] ?? null) : due;
+              const late = !!i.due && i.due.slice(0, 10) < dayFrom(now, 0);
+              const note = late ? `Overdue, ${new Date(`${i.due!.slice(0, 10)}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+                : g.title === 'Today' ? (due!.split(', ')[1] ?? null) : due;
               return (
                 <div key={`${i.list.entity}|${i.uid}`} className={`td-it ${done.has(i.uid) ? 'done' : ''}`}>
                   <button type="button" className="do" onClick={() => tick(i)}>
                     <span className="bx" /><span className="tx">{i.summary}{i.description && <small>{i.description}</small>}</span>
-                    {note && <span className="due">{note}</span>}
+                    {note && <span className={`due ${late ? 'late' : ''}`}>{note}</span>}
                   </button>
                   <button type="button" className="ed" disabled={done.has(i.uid)} aria-label={`Change “${i.summary}”, ${i.list.title}`} onClick={() => setSheet(i)}>{who(i.list)}<Pencil size={22} /></button>
                 </div>
