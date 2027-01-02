@@ -24,6 +24,8 @@ interface WeekCalendarProps {
   events: CalendarEvent[];
   hiddenCalendars: Set<string>;
   onEventClick: (event: CalendarEvent) => void;
+  /** Penny fork: shows an event's details somewhere else instead of in the small popover here. */
+  onEventOpen?: (event: CalendarEvent) => void;
   onSlotClick: (date: string, hour: number) => void;
   onEventReschedule?: (event: CalendarEvent, newDate: string, newHour: number) => void;
   /** Guests cannot create events. Hour cells stop opening the new-event form. */
@@ -79,7 +81,7 @@ interface MultiDaySpan {
   lane: number;
 }
 
-export function WeekCalendar({ events, hiddenCalendars, onEventClick, onSlotClick, onEventReschedule, allowCreate = true, allowEdit = true, onVisibleWeekChange, weekStartsOn, calendarLayout = 'week', onCalendarLayoutChange }: WeekCalendarProps) {
+export function WeekCalendar({ events, hiddenCalendars, onEventClick, onEventOpen, onSlotClick, onEventReschedule, allowCreate = true, allowEdit = true, onVisibleWeekChange, weekStartsOn, calendarLayout = 'week', onCalendarLayoutChange }: WeekCalendarProps) {
   // Civil today, not the current instant. The red time line reads the clock
   // separately so a start-of-day value does not scroll the grid to midnight.
   const today = useLocalCalendarDay();
@@ -309,6 +311,7 @@ export function WeekCalendar({ events, hiddenCalendars, onEventClick, onSlotClic
   // --- Inline event-detail handlers ---
   const handleEventBlockClick = useCallback(
     (event: CalendarEvent, e?: React.MouseEvent<HTMLElement>) => {
+      if (onEventOpen) { onEventOpen(event); return; }
       if (expandedEventId === event.id) {
         setExpandedEventId(null);
         setExpandedAnchor(null);
@@ -318,7 +321,7 @@ export function WeekCalendar({ events, hiddenCalendars, onEventClick, onSlotClic
       setExpandedEventId(event.id);
       setExpandedAnchor(rect ?? null);
     },
-    [expandedEventId],
+    [expandedEventId, onEventOpen],
   );
 
   const closeExpanded = useCallback(() => {

@@ -13,6 +13,9 @@ export interface CalendarEvent {
   color: string;
   recurrence?: RecurrenceFrequency;
   recurrenceEnd?: string;
+  /** Penny: the calendar's own repeat rule, and whether this is one of a series (Google gives only that). */
+  rrule?: string;
+  repeats?: boolean;
   /**
    * Whether this event has a real, stable UID from its calendar provider
    * (HA's `uid` or `recurrence_id`), as opposed to a synthetic composite
