@@ -73,6 +73,8 @@
 .ph-people.many { gap: 8px; }
 .ph-people.many .ph-person { width: 96px; padding-left: 4px; padding-right: 4px; }
 .penny-home .ph-person.kid { padding: 14px 4px 12px; text-align: center; background: rgba(59,130,246,.2); border: 1px solid rgba(96,165,250,.45); }
+.penny-home .ph-person.own { padding: 14px 4px 12px; text-align: center; background: rgba(59,130,246,.14); border: 1px solid rgba(96,165,250,.3); }
+.ph-person.own .s { display: flex; align-items: center; justify-content: center; }
 .ph-person.kid .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ph-person.kid .s { display: flex; align-items: center; justify-content: center; color: #93c5fd; }
 .ph-person.away .av { filter: grayscale(.6); opacity: .7; }

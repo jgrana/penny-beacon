@@ -27,6 +27,7 @@ import { NotesView } from './penny/NotesView';
 import { ChildView } from './penny/ChildView';
 import { EventSheet } from './penny/EventSheet';
 import { childrenOf } from './penny/child';
+import { PersonView } from './penny/PersonView';
 import { ResearchView } from './penny/ResearchView';
 import { WhatsNewView } from './penny/WhatsNewView';
 import { PennyMealsView } from './penny/PennyMealsView';
@@ -551,6 +552,10 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   const [pennyChildId, setPennyChildId] = useState<string | null>(null);
   const pennyChildren = childrenOf(members);
   const pennyChild = pennyChildren.find((m) => m.id === pennyChildId) ?? pennyChildren[0];
+  const [pennyPersonId, setPennyPersonId] = useState<string | null>(null);
+  const pennyPeople = members.filter((m) => PENNY_DEFAULTS.people.some((p) => p.name === m.name));
+  const pennyPerson = pennyPeople.find((m) => m.id === pennyPersonId) ?? pennyPeople[0];
+  const openPennyChild = (id: string) => { setPennyChildId(id); setActiveView('child'); };
   const eventRanges = useMemo(
     () => [
       ...rangesForView({
@@ -564,7 +569,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
       ...(pennyHomeOn && activeView === 'dashboard' ? [
         pennyEventRange(calendarToday), pennyPageRange(calendarToday, pennyCalPage, PENNY_DEFAULTS.calendar.days),
       ] : []),
-      ...(pennyHomeOn && activeView === 'child' ? [pennyEventRange(calendarToday)] : []),
+      ...(pennyHomeOn && (activeView === 'child' || activeView === 'person') ? [pennyEventRange(calendarToday)] : []),
     ],
     [activeView, dashboardDate, visibleWeekStart, settings.weekStartsOn, calendarLayout, visibleMonthStart, pennyHomeOn, calendarToday, pennyCalPage],
   );
@@ -1178,7 +1183,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
               onOpenTodos={() => setActiveView('tasks')}
               onOpenMeals={() => setActiveView('meals')}
               onOpenNotes={() => setActiveView('notes')}
-              onOpenChild={(id) => { setPennyChildId(id); setActiveView('child'); }}
+              onOpenChild={openPennyChild}
+              onOpenPerson={(id) => { setPennyPersonId(id); setActiveView('person'); }}
               onOpenResearch={(id) => { setPennyResearch(id ? { id } : null); setActiveView('research'); }}
               onOpenWhatsNew={() => setActiveView('whatsnew')}
               onEventClick={guest.canSee('editEvents') ? setOpenEvent : undefined}
@@ -1243,6 +1249,12 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
           <MemoryView hass={pennyHass} />
         ) : activeView === 'child' ? (
           pennyHass && pennyChild && <ChildView hass={pennyHass} child={pennyChild} events={dashboardEvents} />
+        ) : activeView === 'person' ? (
+          pennyHass && pennyPerson && (
+            <PersonView hass={pennyHass} me={pennyPerson} members={members} events={dashboardEvents} onPerson={setPennyPersonId}
+              onEventClick={guest.canSee('editEvents') ? handleEventClick : undefined}
+              onOpenChild={openPennyChild} onOpenMeals={() => setActiveView('meals')} onOpenGrocery={() => setActiveView('grocery')} onOpenWhatsNew={() => setActiveView('whatsnew')} />
+          )
         ) : activeView === 'notes' ? (
           <NotesView hass={pennyHass} />
         ) : activeView === 'pantry' ? (

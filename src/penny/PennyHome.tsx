@@ -52,6 +52,8 @@ interface Props {
   onOpenMeals?: () => void;
   onOpenNotes?: () => void;
   onOpenChild?: (memberId: string) => void;
+  /** A parent's face was tapped: their own page. */
+  onOpenPerson?: (memberId: string) => void;
   onOpenResearch?: (id?: string) => void;
   onOpenWhatsNew?: () => void;
   onEventClick?: (event: CalendarEvent) => void;
@@ -134,7 +136,7 @@ export function useForecasts(hass: Hass, entity: string) {
 
 /* ----------------------------------------------------------------- component */
 export function PennyHome({
-  hass: liveHass, members, events, config, calPage = 0, onCalPage, onOpenWeather, onOpenTimer, onOpenCalendar, onOpenGrocery, onOpenTodos, onOpenMeals, onOpenNotes, onOpenChild, onOpenResearch, onOpenWhatsNew, onEventClick,
+  hass: liveHass, members, events, config, calPage = 0, onCalPage, onOpenWeather, onOpenTimer, onOpenCalendar, onOpenGrocery, onOpenTodos, onOpenMeals, onOpenNotes, onOpenChild, onOpenPerson, onOpenResearch, onOpenWhatsNew, onEventClick,
 }: Props) {
   const hass = useTapped(liveHass);
   const cfg = useMemo(() => ({ ...PENNY_DEFAULTS, ...(config || {}) }), [config]);
@@ -162,7 +164,7 @@ export function PennyHome({
     <div className="penny-home">
       <div className="ph-wall">
         <Header onTimer={() => setTimersOpen(true)} cfg={cfg} st={st} member={member} onDoor={() => popup({ type: 'custom:penny-door' })}
-          onResearch={onOpenResearch} onWhatsNew={onOpenWhatsNew} kids={onOpenChild ? childrenOf(members) : []} onChild={onOpenChild}
+          onResearch={onOpenResearch} onWhatsNew={onOpenWhatsNew} kids={onOpenChild ? childrenOf(members) : []} onChild={onOpenChild} onPerson={onOpenPerson}
           onNoiseOff={() => {
             if (cfg.white_noise && hass.states[cfg.white_noise]?.state === 'on') toggle(cfg.white_noise, 'turn_off');
             else if (cfg.white_noise_player) toggle(cfg.white_noise_player, 'media_stop');
@@ -221,8 +223,8 @@ export function Face({ photo, fallback }: { photo?: string; fallback: ReactNode 
 }
 
 /* ------------------------------------------------------------------- header */
-function Header({ cfg, st, member, kids, onChild, onDoor, onNoiseOff, onTimer, onResearch, onWhatsNew }: {
-  cfg: Cfg; st: St; member: (n?: string) => FamilyMember | undefined; kids: FamilyMember[]; onChild?: (memberId: string) => void;
+function Header({ cfg, st, member, kids, onChild, onPerson, onDoor, onNoiseOff, onTimer, onResearch, onWhatsNew }: {
+  cfg: Cfg; st: St; member: (n?: string) => FamilyMember | undefined; kids: FamilyMember[]; onChild?: (memberId: string) => void; onPerson?: (memberId: string) => void;
   onDoor: () => void; onNoiseOff: () => void; onTimer: () => void; onResearch?: (id?: string) => void; onWhatsNew?: () => void;
 }) {
   const now = useNow(1000);
@@ -293,14 +295,19 @@ function Header({ cfg, st, member, kids, onChild, onDoor, onNoiseOff, onTimer, o
           const cls = state === 'home' ? 'home' : state === 'unknown' ? 'unknown' : 'away';
           const label = state === 'home' ? 'Home' : state === 'not_home' ? 'Away' : state === 'unknown' ? 'No phone' : state;
           const color = m?.color || '#64748b';
-          return (
-            <div key={p.person} className={`ph-card ph-person ${cls}`}>
+          const inner = (
+            <>
               <div className="av" style={{ background: hexA(color, 0.22), borderColor: color }}>
                 <Face photo={personPhoto(cfg, st, p.name)} fallback={m?.avatar || p.name[0]} />
               </div>
               <div className="n">{p.name}</div>
-              <div className="s">{label}</div>
-            </div>
+              <div className="s">{label}{m && onPerson && <ChevronRight size={18} />}</div>
+            </>
+          );
+          return m && onPerson ? (
+            <button key={p.person} type="button" className={`ph-card ph-person own ${cls}`} aria-label={`Open ${p.name}’s page, ${label}`} onClick={() => onPerson(m.id)}>{inner}</button>
+          ) : (
+            <div key={p.person} className={`ph-card ph-person ${cls}`}>{inner}</div>
           );
         })}
         {kids.map((k) => (

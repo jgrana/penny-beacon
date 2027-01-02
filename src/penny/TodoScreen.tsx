@@ -25,10 +25,11 @@ function when(i: SharedTodo, now: Date): string | null {
   return `${day}, ${d.toLocaleTimeString('en-US', d.getMinutes() ? { hour: 'numeric', minute: '2-digit' } : { hour: 'numeric' })}`;
 }
 
-export function TodoScreen({ hass, members }: { hass: Hass; members: FamilyMember[] }) {
+/** `person`: only that person's, as a card on their own page (PersonView.tsx). */
+export function TodoScreen({ hass, members, person }: { hass: Hass; members: FamilyMember[]; person?: string }) {
   const { items, finished, done, complete, reopen, add, remove, change } = useTodoLists(hass, LISTS);
   const [now, setNow] = useState(() => new Date());
-  const [only, setOnly] = useState<string | null>(null);
+  const [only, setOnly] = useState<string | null>(() => LISTS.find((l) => person && l.member === person)?.entity ?? null);
   const [sheet, setSheet] = useState<SharedTodo | 'new' | null>(null);
   const [history, setHistory] = useState(false);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
@@ -74,7 +75,7 @@ export function TodoScreen({ hass, members }: { hass: Hass; members: FamilyMembe
         <button type="button" className="td-new" onClick={() => setSheet('new')}><Plus size={30} />Add</button>
       </header>
 
-      <div className="td-tabs" role="group" aria-label="Whose">
+      {!person && <div className="td-tabs" role="group" aria-label="Whose">
         <button type="button" className={only ? '' : 'on'} aria-pressed={!only} onClick={() => setOnly(null)}>
           <i className="td-who all"><ListTodo size={26} /></i><b>All</b><em>{mergeTodos(LISTS, items).length || ''}</em>
         </button>
@@ -83,7 +84,7 @@ export function TodoScreen({ hass, members }: { hass: Hass; members: FamilyMembe
             {who(l)}<b>{l.title}</b><em>{items[l.entity]?.length || ''}</em>
           </button>
         ))}
-      </div>
+      </div>}
 
       <div className="td-scroll">
         {reachable && !todos.length && (

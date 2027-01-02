@@ -25,8 +25,8 @@ import beaconIcon from '../penny/penny-whale.svg';
 import { useTranslation, type TranslationKey } from '../i18n';
 import { isTabHidden, splitMobileTabs, type HideableTab } from '../display/hidden-tabs';
 
-// Penny fork: 'child' is opened with the child's avatar on the dashboard, not from this menu.
-export type SidebarView = HideableTab | 'settings' | 'child';
+// Penny fork: 'child' and 'person' are opened with a face on the dashboard, not from this menu.
+export type SidebarView = HideableTab | 'settings' | 'child' | 'person';
 
 interface SidebarProps {
   activeView: SidebarView;
