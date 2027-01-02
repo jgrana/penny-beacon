@@ -25,6 +25,7 @@ import { PantryView } from './penny/PantryView';
 import { MemoryView } from './penny/MemoryView';
 import { NotesView } from './penny/NotesView';
 import { ChildView } from './penny/ChildView';
+import { EventSheet } from './penny/EventSheet';
 import { childrenOf } from './penny/child';
 import { ResearchView } from './penny/ResearchView';
 import { WhatsNewView } from './penny/WhatsNewView';
@@ -427,6 +428,8 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   );
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [openEvent, setOpenEvent] = useState<CalendarEvent | null>(null); // Penny fork: the event sheet
+  const closeEvent = useCallback(() => setOpenEvent(null), []);
   const [showImport, setShowImport] = useState(false);
   const [prefillDate, setPrefillDate] = useState<string | null>(null);
   const [prefillTime, setPrefillTime] = useState<string | null>(null);
@@ -677,12 +680,14 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
             ? format(addDays(new Date(`${data.startDate}T00:00:00`), 1), 'yyyy-MM-dd')
             : data.endDate,
           description: data.description || undefined,
+          location: selectedEvent?.location || undefined, // Penny fork: the form has no place, and most calendars are changed by adding the event again
         }
       : {
           summary: data.summary,
           start_date_time: `${data.startDate}T${data.startTime}:00`,
           end_date_time: `${data.endDate}T${data.endTime}:00`,
           description: data.description || undefined,
+          location: selectedEvent?.location || undefined, // Penny fork: the form has no place, and most calendars are changed by adding the event again
         };
 
     // Build rrule if recurrence is set
@@ -953,6 +958,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
   const goHome = useCallback(() => setActiveView('dashboard'), []);
   useIdleHome(pennyDrawer, activeView, goHome);
   const pennyPhotos = usePhotos(pennyHass);
+  useEffect(closeEvent, [activeView, closeEvent]); // Penny fork: another screen came up, by voice or by itself
   const doneTodos = useDoneTodos(pennyHomeOn ? pennyHass : null, showLeaderboard); // Penny fork
   const pennyMood = usePennyDay(pennyHass, dashboardEvents, pennyDrawer && activeView === 'dashboard');
   useBackForPopups(pennyHass);
@@ -1175,7 +1181,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
               onOpenChild={(id) => { setPennyChildId(id); setActiveView('child'); }}
               onOpenResearch={(id) => { setPennyResearch(id ? { id } : null); setActiveView('research'); }}
               onOpenWhatsNew={() => setActiveView('whatsnew')}
-              onEventClick={guest.canSee('editEvents') ? handleEventClick : undefined}
+              onEventClick={guest.canSee('editEvents') ? setOpenEvent : undefined}
             />
           </>
         ) : activeView === 'dashboard' ? (
@@ -1358,7 +1364,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
                   <MonthCalendar
                     events={screenEvents}
                     hiddenCalendars={calendarsHiddenInView}
-                    onEventClick={handleEventClick}
+                    onEventClick={pennyHomeOn ? setOpenEvent : handleEventClick}
                     onSlotClick={handleSlotClick}
                     allowCreate={guest.canSee('createEvents')}
                     allowEdit={guest.canSee('editEvents')}
@@ -1373,6 +1379,7 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
                     events={screenEvents}
                     hiddenCalendars={calendarsHiddenInView}
                     onEventClick={handleEventClick}
+                    onEventOpen={pennyHomeOn ? setOpenEvent : undefined}
                     onSlotClick={handleSlotClick}
                     onEventReschedule={guest.canSee('editEvents') ? handleEventReschedule : undefined}
                     allowCreate={guest.canSee('createEvents')}
@@ -1408,6 +1415,18 @@ function BeaconApp({ usingBundledThisLaunch }: { usingBundledThisLaunch: boolean
           </>
         )}
       </div>
+
+      {/* Penny fork: everything about an event; its Edit button opens the form below. */}
+      {openEvent && pennyHomeOn && (
+        <EventSheet
+          event={openEvent}
+          hass={pennyHass}
+          members={members}
+          photos={pennyPhotos}
+          onClose={closeEvent}
+          onEdit={guest.canSee('editEvents') ? (event) => { setOpenEvent(null); handleEventClick(event); } : undefined}
+        />
+      )}
 
       {/* Event Modal */}
       {showModal && (

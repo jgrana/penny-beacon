@@ -118,6 +118,7 @@ export function useCalendarEvents(
             description?: string;
             location?: string;
             recurrence_id?: string;
+            rrule?: string;
           }>;
 
           for (const ev of (result || [])) {
@@ -144,6 +145,8 @@ export function useCalendarEvents(
               allDay,
               description: ev.description,
               location: ev.location,
+              rrule: ev.rrule,
+              repeats: !!(ev.rrule || ev.recurrence_id),
               calendarId: cal.id,
               calendarName: cal.name,
               color: cal.color,
